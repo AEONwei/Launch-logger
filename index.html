@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><style>body{margin:0}[hidden]{display:none!important}</style></head><body><title>Launch Logger</title>
-<meta name="claude:search" content="A Beyblade X launch power tracker that connects to a Bey Battle Pass over Bluetooth and logs every launch automatically. Opens on a home page of large buttons for Practice, Coach, Analysis, History and Settings. Coach runs a spoken warm-up, technique cues before each launch, and a hit-the-target power control drill. Shows the latest launch power in a huge number, session stats, a spin timer, voice countdown and announcements, and an analysis view with trends, distribution, streak calendar, milestones and launch shape from the speed curve. Shows a clear connection status, and takes launches pasted in from its standalone copy. Dark arena style, like a shoot power meter or practice log.">
+<meta name="claude:search" content="A Beyblade X launch power tracker that connects to a Bey Battle Pass over Bluetooth and logs every launch automatically. Opens on a home page of large buttons for Practice, Coach, Analysis, History and Settings. Coach runs a spoken warm-up, technique cues before each launch, and a hit-the-target power control drill. Shows the latest launch power in a huge number, session stats, a spin timer, voice countdown and announcements, and an analysis view with trends, distribution, streak calendar, milestones and launch shape from the speed curve. Shows a clear connection status and a live feed of every message from the Battle Pass, and takes launches pasted in from its standalone copy. Dark arena style, like a shoot power meter or practice log.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -619,9 +619,9 @@ async function connect() {
   let dev;
   try {
     cstat('busy', 'Choose your Battle Pass', 'Pick BEYBLADE_TOOL01 from the list, then tap Pair or Connect.'); step('Opening device list');
-    dev = await within(navigator.bluetooth.requestDevice({ filters: [{ namePrefix: 'BEYBLADE' }], optionalServices: svcs }), 30000, 'Device list');
+    dev = await within(navigator.bluetooth.requestDevice({ filters: [{ namePrefix: 'BEYBLADE' }], optionalServices: svcs }), 120000, 'Device list');
   } catch (e) {
-    if (/took too long/.test(e.message)) { step('Device list never answered the page' + (window.top !== window ? ' (page is embedded)' : '')); cstat('bad', 'The browser didn’t hand the Battle Pass to the page', 'Bluefy showed the list but never passed your pick back. Tell Claude: this needs the standalone version.'); return; }
+    if (/took too long/.test(e.message)) { step('Device list never answered the page' + (window.top !== window ? ' (page is embedded)' : '')); cstat('bad', 'The browser didn’t hand the Battle Pass to the page', 'Nothing came back from the device list within 2 minutes. Tap Connect and pick BEYBLADE_TOOL01 again.'); return; }
     step('Device list closed: ' + e.name + ' ' + e.message);
     cstat('bad', e.name === 'NotFoundError' ? 'No Battle Pass chosen' : 'Couldn’t open the device list', e.name === 'NotFoundError' ? 'Make sure it’s flashing green and orange, then tap Connect and pick BEYBLADE_TOOL01.' : e.message);
     return;
