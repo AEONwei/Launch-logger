@@ -374,7 +374,7 @@ function fig(id, draw) { const el = $(id); figs.set(el, draw); if (!el._ro) { el
 function drawCurve() {
   if (!lastCurve.length) { const l = [...shots].reverse().find(s => s.curve && s.curve.length); if (l) { lastCurve = l.curve; lastShape = l.shape; } }
   const sh = lastShape;
-  $('curveInfo').textContent = sh ? `Peak at tick ${sh.peakAt} · speeds up ${fmt(sh.rise)} per tick · fades ${sh.fade}% after release` : 'Speed through your pull, from the last live launch. Experimental.';
+  $('curveInfo').textContent = sh ? `Starts at ${fmt(sh.start)}, builds ${fmt(sh.rise)} per tick, peaks at ${fmt(sh.peak)} on tick ${sh.peakAt}` : 'Your speed through the pull, in launch-power units, from the last live launch.';
   fig('curveFig', (el, W, H) => {
     const v = speedOf(lastCurve); if (v.length < 3 || !W) { el.innerHTML = `<svg><text x="${W / 2}" y="${H / 2}" text-anchor="middle">Appears after a live launch</text></svg>`; return; }
     const mx = Math.max(...v), x = i => 6 + i / (v.length - 1) * (W - 12), y = d => H - 8 - d / (mx || 1) * (H - 20);
@@ -450,7 +450,7 @@ function renderShape(list) {
   if (live.length < 4) { $('shapeTbl').innerHTML = `<tr><td class="mute" style="white-space:normal">Needs at least 4 live launches over Bluetooth (${live.length} so far).</td></tr>`; return; }
   const k = Math.max(1, Math.round(live.length / 4)), top = live.slice(0, k), rest = live.slice(k);
   const row = (label, f, unit = '') => `<tr><td>${label}</td><td>${fmt(mean(top.map(f)))}${unit}</td><td>${fmt(mean(rest.map(f)))}${unit}</td></tr>`;
-  $('shapeTbl').innerHTML = `<tr><th></th><th>Top ${k}</th><th>Other ${rest.length}</th></tr>` + row('Launch power', s => s.sp) + row('Speed-up per tick', s => s.shape.rise) + row('Ticks to peak', s => s.shape.peakAt) + row('Fade after release', s => s.shape.fade, '%');
+  $('shapeTbl').innerHTML = `<tr><th></th><th>Top ${k}</th><th>Other ${rest.length}</th></tr>` + row('Launch power', s => s.sp) + row('Speed at start', s => s.shape.start || 0) + row('Build per tick', s => s.shape.rise) + row('Ticks to peak', s => s.shape.peakAt) ;
 }
 function median(a) { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
 
@@ -532,9 +532,9 @@ function onPage(p) {
   $('liveList').innerHTML = live.slice(-6).reverse().map(x => `<li>${esc(x)}</li>`).join('');
   buf.push(p); clearTimeout(flushT);
   if (p[0] === (expectHist ? 0xb7 : 0x73)) return flush();
-  flushT = setTimeout(flush, buf.some(x => x[0] !== 0xa0) ? 1000 : 150);
+  flushT = setTimeout(flush, buf.some(x => x[0] !== 0xa0) ? 2500 : 150);
 }
-let lastRaw = [];
+let lastRaw = [], lastLive = null;
 function flush() {
   clearTimeout(flushT); const pages = buf, hist = expectHist; buf = []; expectHist = false; if (!pages.length) return;
   lastRaw = pages.map(hex); log('Packet ' + lastRaw.join(' '));
@@ -545,6 +545,8 @@ const hex = p => [...p].map(b => b.toString(16).padStart(2, '0')).join('');
 function decode(pages) {
   if (pages.some(p => p[0] === 0xa1)) return { kind: 'reset' };
   if (pages.every(p => p[0] === 0xa0)) return { kind: 'headers', headers: pages.map(h => ({ attached: !!(h[3] & 4), counter: u16(h, 9), high: u16(h, 7), battery: Math.round(h[4] * 100 / 255) })) };
+  const curveOnly = () => { const c = []; pages.filter(p => p[0] >= 0x70 && p[0] <= 0x73).sort((a, b) => a[0] - b[0]).forEach(p => { for (let i = 1; i < p.length - 1; i += 2) c.push(u16(p, i)); }); return c; };
+  if (pages.every(p => (p[0] >= 0x70 && p[0] <= 0x73) || p[0] === 0xa0)) { const c = curveOnly(); return { kind: 'curve', curve: c, shape: shapeOf(c) }; }
   const body = []; pages.forEach(p => { if (p[0] >= 0xb0 && p[0] <= 0xb7) body[p[0] - 0xb0] = p; });
   if (body.filter(Boolean).length !== 8) throw new Error('pages incomplete');
   const n = body[6][11], vals = []; let sum = 0;
@@ -554,14 +556,22 @@ function decode(pages) {
   const head = pages.find(p => p[0] === 0xa0);
   return { kind: 'body', live: curve.length > 0, values: vals, counter: u16(body[6], 9), high: u16(body[6], 7), curve, shape: shapeOf(curve), mode: head ? (head[3] & 0x10 ? 'alt' : 'normal') : null, battery: head ? Math.round(head[4] * 100 / 255) : null };
 }
-/* The 70–73 pages look like time gaps between sensor ticks: short gap = fast.
-   Flipping them gives a speed curve that climbs during the pull, peaks at release, then fades. */
-function speedOf(raw) { return raw.slice(1).map(x => x > 0 ? 1e6 / x : 0); }
+/* The 70–73 pages are time gaps between sensor ticks: short gap = fast.
+   Checked against real launches: launch power = 7,500,000 / shortest gap (6009 ↔ 1248).
+   So each gap converts to launch-power units. The curve climbs through the pull, peaks at release, then fades.
+   Readings stop at the first zero or at a sudden long gap. */
+const SP_K = 7500000;
+function speedOf(raw) {
+  const g = []; for (const x of raw.slice(1)) { if (!x) break; g.push(x); }
+  let mi = 0; g.forEach((x, i) => { if (x < g[mi]) mi = i; });
+  let end = g.length; for (let i = mi + 1; i < g.length; i++) if (g[i] > g[i - 1] * 2.5) { end = i; break; }
+  return g.slice(0, end).map(x => SP_K / x);
+}
 function shapeOf(raw) {
   const v = speedOf(raw); if (v.length < 4) return null;
   let pk = 0; v.forEach((x, i) => { if (x > v[pk]) pk = i; });
   const end = v[v.length - 1];
-  return { peakAt: pk + 1, rise: Math.round((v[pk] - v[0]) / Math.max(1, pk)), fade: Math.round((v[pk] - end) / v[pk] * 100), peak: Math.round(v[pk]) };
+  return { peakAt: pk + 1, rise: Math.round((v[pk] - v[0]) / Math.max(1, pk)), fade: Math.round((v[pk] - end) / v[pk] * 100), peak: Math.round(v[pk]), start: Math.round(v[0]) };
 }
 function handle(r, hist) {
   if (r.kind === 'reset') { log('Battle Pass memory cleared'); conn.counter = 0; return; }
@@ -575,13 +585,19 @@ function handle(r, hist) {
     });
     tiles(); return;
   }
+  if (r.kind === 'curve') {
+    const s = lastLive && Date.now() - lastLive.t < 10000 ? shots.find(x => x.id === lastLive.id) : null;
+    if (r.curve.length) { lastCurve = r.curve; lastShape = r.shape; }
+    if (s && r.curve.length) { const upd = { ...s, curve: r.curve, shape: r.shape, raw: (s.raw || []).concat(lastRaw) }; Object.assign(s, upd); saveShot(upd); }
+    renderAll(); return;
+  }
   if (r.battery) conn.battery = r.battery;
   conn.attached = false; clearTimeout(cdTimer); tiles();
-  if (r.live && r.values.length) {
+  if (!hist && r.values.length) {
     if (conn.counter == null || r.counter !== conn.counter) {
       const sp = r.values[r.values.length - 1];
       lastCurve = r.curve; lastShape = r.shape;
-      const s = addShot(sp, { n: r.counter, src: 'live', curve: r.curve, shape: r.shape, mode: r.mode, raw: lastRaw });
+      const s = addShot(sp, { n: r.counter, src: 'live', curve: r.curve, shape: r.shape, mode: r.mode, raw: lastRaw }); lastLive = s;
       startTimer(s);
       afterLaunch(s);
       if (sp > 0 && sp >= allBest()) beep(1320, .3);
@@ -814,7 +830,7 @@ cfg = { ...cfg, ...lsGet('ll_cfg', {}) };
 shots = lsGet('ll_shots', []); sortShots();
 if (!navigator.bluetooth) $('bleNote').innerHTML = '<div class="note">Bluetooth isn’t available here. On iPhone, open this page in the free Bluefy browser to connect your Battle Pass. Everything else works here.</div>';
 pickTarget(); tiles(); renderAll();
-window.__ll = { decode, handle, addShot, get shots() { return shots; } };
+window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } };
 (async () => {
   if (!window.claude?.use) return;
   claude.use('tts').then(t => { tts = t; }).catch(() => {});
