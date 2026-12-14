@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><style>body{margin:0}[hidden]{display:none!important}</style></head><body><title>Launch Logger</title>
-<meta name="claude:search" content="A Beyblade X launch power tracker that connects to a Bey Battle Pass over Bluetooth and logs every launch automatically. Opens on a home page of large buttons for Practice, Coach, Analysis, History and Settings. Coach runs a spoken warm-up, technique cues before each launch, and a hit-the-target power control drill. Shows the latest launch power in a huge number, session stats, a spin timer, voice countdown and announcements, and an analysis view with trends, distribution, streak calendar, milestones and launch shape from the speed curve. Shows a clear connection status. Dark arena style, like a shoot power meter or practice log.">
+<meta name="claude:search" content="A Beyblade X launch power tracker that connects to a Bey Battle Pass over Bluetooth and logs every launch automatically. Opens on a home page of large buttons for Practice, Coach, Analysis, History and Settings. Coach runs a spoken warm-up, technique cues before each launch, and a hit-the-target power control drill. Shows the latest launch power in a huge number, session stats, a spin timer, voice countdown and announcements, and an analysis view with trends, distribution, streak calendar, milestones and launch shape from the speed curve. Shows a clear connection status, and takes launches pasted in from its standalone copy. Dark arena style, like a shoot power meter or practice log.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -138,6 +138,13 @@ nav button.on{color:var(--acc)}
       <div class="tile">Bey<b id="tBey">—</b></div>
     </div>
     <div class="cstat off" id="cStat"><b id="cStatT">Not connected</b><span id="cStatS">Turn the Battle Pass on, hold its button until it flashes green and orange, then tap Connect.</span></div>
+    <div class="panel" id="liveBox">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Live data</h2><span class="tag" id="liveCount">0 messages</span></div>
+      <p class="mute" id="liveLast" style="font-size:14px;margin:6px 0 8px">Nothing received yet. Once connected, every message from the Battle Pass shows here.</p>
+      <ol id="liveList" style="font:12px ui-monospace,monospace;margin:0 0 10px;padding-left:20px;overflow-wrap:anywhere;color:var(--mute)"></ol>
+      <div class="row"><button class="small" id="btnPing">Test the link</button><button class="small" id="btnDbg">Copy info for Claude</button></div>
+      <textarea id="dbgOut" hidden readonly style="margin-top:8px"></textarea>
+    </div>
     <details class="panel" id="cLogBox" style="padding:10px 14px"><summary class="mute" style="cursor:pointer">Connection steps</summary><ol id="cLog" class="mute" style="font-size:13px;margin:8px 0 0;padding-left:20px"></ol></details>
     <div id="capWarn"></div>
     <div class="panel readout">
@@ -515,8 +522,14 @@ function stopTimer(discard) {
 /* ---------- Battle Pass over Bluetooth ---------- */
 function log(m) { const d = $('debug'); d.textContent = (new Date().toLocaleTimeString() + ' ' + m + '\n' + d.textContent).slice(0, 4000); }
 const u16 = (p, i) => p[i] | (p[i + 1] << 8);
-let buf = [], flushT = null, expectHist = false;
+let buf = [], flushT = null, expectHist = false, liveN = 0;
+const live = [];
+const KIND = b => b === 0xa0 ? 'status' : b === 0xa1 ? 'reset' : b >= 0xb0 && b <= 0xb7 ? 'launch list' : b >= 0x70 && b <= 0x73 ? 'speed curve' : 'unknown';
 function onPage(p) {
+  liveN++; live.push(new Date().toLocaleTimeString() + ' ' + KIND(p[0]) + ' ' + hex(p)); if (live.length > 40) live.shift();
+  $('liveCount').textContent = liveN + ' message' + (liveN === 1 ? '' : 's');
+  $('liveLast').textContent = 'Last: ' + KIND(p[0]) + ' at ' + new Date().toLocaleTimeString() + (p.length !== 17 ? ` (${p.length} bytes, expected 17)` : '');
+  $('liveList').innerHTML = live.slice(-6).reverse().map(x => `<li>${esc(x)}</li>`).join('');
   buf.push(p); clearTimeout(flushT);
   if (p[0] === (expectHist ? 0xb7 : 0x73)) return flush();
   flushT = setTimeout(flush, buf.some(x => x[0] !== 0xa0) ? 1000 : 150);
@@ -744,6 +757,18 @@ $('nav').addEventListener('click', e => { const b = e.target.closest('button'); 
 document.querySelector('.home').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
 $('btnConnect').onclick = connect;
 $('btnSync').onclick = syncHistory;
+$('btnPing').onclick = async () => {
+  if (!conn.wr) { $('liveLast').textContent = 'Connect first.'; return; }
+  const before = liveN;
+  try { await write(0x51); step('Test: asked for status'); } catch (e) { $('liveLast').textContent = 'Couldn’t send to the Battle Pass: ' + e.message; step('Test write failed: ' + e.message); return; }
+  setTimeout(() => { if (liveN === before) { $('liveLast').textContent = 'Sent a request but got no answer in 3 seconds. The app can talk to it but isn’t hearing back.'; step('Test: no reply'); } else step('Test: got a reply'); }, 3000);
+};
+$('btnDbg').onclick = async () => {
+  const txt = ['Launch Logger debug', new Date().toString(), navigator.userAgent, 'Connected: ' + !!conn.wr + ', write channel: ' + (conn.wr && conn.wr !== true), 'Messages: ' + liveN, '--- steps', ...steps, '--- messages', ...live].join('\n');
+  let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {}
+  if (!ok) { const o = $('dbgOut'); o.hidden = false; o.value = txt; o.select(); }
+  $('liveLast').textContent = ok ? 'Copied. Paste it into your chat with Claude.' : 'Copy the text below and paste it into your chat with Claude.';
+};
 $('btnStop').onclick = () => stopTimer(false);
 $('btnStartT').onclick = () => startTimer(shots[shots.length - 1]);
 $('combos').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; cfg.combo = b.dataset.c; saveCfg(); renderPractice(); });
