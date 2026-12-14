@@ -94,6 +94,9 @@ nav button.on{color:var(--acc)}
 .cues li{padding:6px 0;color:var(--ink);border-bottom:1px solid var(--line)}
 .cues li button{float:right;margin-top:-4px}
 .tag:empty{display:none}
+.tests{display:grid;gap:8px}
+.test{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:var(--panel2);border-radius:12px;padding:10px 12px}
+.test b{display:block}.test small{color:var(--mute);font-size:13px}
 [hidden]{display:none!important}
 .cstat{border-radius:14px;padding:12px 14px;margin-bottom:12px;border:1px solid var(--line);background:var(--panel)}
 .cstat b{display:block;font:800 24px/1.1 "Barlow Condensed",sans-serif}
@@ -108,6 +111,7 @@ nav button.on{color:var(--acc)}
 .hb small{display:block;color:var(--mute);font-size:14px;font-weight:500;margin-top:4px}
 .hb-main{grid-column:1/-1;flex-direction:row;align-items:center;min-height:120px;background:var(--acc);border-color:var(--acc);color:#04121c}
 .hb-main svg{width:48px;height:48px;stroke:#04121c}
+.hb:last-child:nth-child(even){grid-column:1/-1;flex-direction:row;align-items:center;min-height:88px}
 .hb-main b{font-size:40px}.hb-main small{color:#0b3a52}
 @media(max-width:600px){.home{grid-template-columns:repeat(2,minmax(0,1fr))}.hb{min-height:130px}}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
@@ -123,6 +127,7 @@ nav button.on{color:var(--acc)}
     <div class="home">
       <button class="hb hb-main" data-go="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span><b>Practice</b><small>Connect your Battle Pass and launch</small></span></button>
       <button class="hb" data-go="coach"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>Coach</b><small>Warm-up and launch cues</small></span></button>
+      <button class="hb" data-go="lab"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg><span><b>Test lab</b><small>Decode more from the Battle Pass</small></span></button>
       <button class="hb" data-go="analysis"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16l4-5 3 3 5-7"/></svg><span><b>Analysis</b><small>Level, trends, milestones</small></span></button>
       <button class="hb" data-go="history"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span><b>History</b><small>Every launch, export</small></span></button>
       <button class="hb" data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span><b>Settings</b><small>Goal, daily limit, voice</small></span></button>
@@ -215,6 +220,31 @@ nav button.on{color:var(--acc)}
       <div class="set"><span>Counts as a hit within<small>Plus or minus</small></span><input type="number" id="sTtol" step="50"></div>
       <button class="small" id="tNew" style="margin-top:8px">New target</button>
     </div>
+  </section>
+
+  <section id="tab-lab" hidden>
+    <h1>Test lab</h1>
+    <p class="mute" id="labConn" style="margin:-6px 0 12px"></p>
+    <div class="panel">
+      <h2>Guided tests</h2>
+      <p class="mute" style="font-size:14px;margin:0 0 8px">Pick a test, follow the steps, then tap Done. Everything the Battle Pass sends during it is tagged with the test’s name.</p>
+      <div class="note" id="labNow" hidden></div>
+      <div class="tests" id="labTests"></div>
+    </div>
+    <div class="panel">
+      <h2>Device info</h2>
+      <p class="mute" style="font-size:14px;margin:0 0 8px">Reads the Battle Pass’s built-in info, like maker, model and firmware. Safe, read only.</p>
+      <button class="small" id="btnInfo">Read device info</button>
+      <div id="devInfo" class="mute" style="font-size:14px;margin-top:8px"></div>
+    </div>
+    <div class="panel">
+      <h2>Command explorer</h2>
+      <p class="mute" style="font-size:14px;margin:0 0 8px">Sends one command at a time and records what comes back, to find hidden features. Known so far: 51 status, 74 launch list, 75 erase memory. Skipped always: 75 erase, plus anything that disconnects the Battle Pass stops the run. Unknown commands are usually ignored, but there’s a small chance one changes a setting; turning the Battle Pass off and on resets most things.</p>
+      <div class="set"><span>Range</span><select id="prRange"><option value="near">Near the known ones (50–5F, 70–7F)</option><option value="all">Everything (00–FF)</option></select></div>
+      <div class="row" style="margin-top:10px"><button class="pri" id="btnProbe">Start</button><button id="btnProbeStop">Stop</button><span class="mute" id="prProg"></span></div>
+      <ol id="prOut" style="font:12px ui-monospace,monospace;margin:10px 0 0;padding-left:20px;overflow-wrap:anywhere"></ol>
+    </div>
+    <div class="panel"><button class="pri" id="btnLabCopy">Copy lab results for Claude</button><p class="mute" id="labCopyMsg" style="font-size:14px;margin:8px 0 0"></p><textarea id="labOut" hidden readonly style="margin-top:8px"></textarea></div>
   </section>
 
   <section id="tab-analysis" hidden>
@@ -490,7 +520,7 @@ function renderHome() {
   $('homeSnap').innerHTML = [['Launches today', td.length], ['Best today', fmt(td.length ? Math.max(...td) : null)], ['All-time best', fmt(allBest() || null)]].map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');
 }
 function go(t) { tab = t; document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x.dataset.t === t)); document.querySelectorAll('section').forEach(s => s.hidden = s.id !== 'tab-' + t); window.scrollTo(0, 0); renderAll(); }
-function renderAll() { if (tab === 'home') renderHome(); if (tab === 'coach') renderCoach(); if (tab === 'practice') renderPractice(); if (tab === 'analysis') renderAnalysis(); if (tab === 'history') renderHistory(); if (tab === 'settings') renderSettings(); }
+function renderAll() { if (tab === 'home') renderHome(); if (tab === 'lab') renderLab(); if (tab === 'coach') renderCoach(); if (tab === 'practice') renderPractice(); if (tab === 'analysis') renderAnalysis(); if (tab === 'history') renderHistory(); if (tab === 'settings') renderSettings(); }
 
 /* ---------- voice + sound ---------- */
 let actx = null;
@@ -526,7 +556,7 @@ let buf = [], flushT = null, expectHist = false, liveN = 0;
 const live = [];
 const KIND = b => b === 0xa0 ? 'status' : b === 0xa1 ? 'reset' : b >= 0xb0 && b <= 0xb7 ? 'launch list' : b >= 0x70 && b <= 0x73 ? 'speed curve' : 'unknown';
 function onPage(p) {
-  liveN++; live.push(new Date().toLocaleTimeString() + ' ' + KIND(p[0]) + ' ' + hex(p)); if (live.length > 40) live.shift();
+  liveN++; live.push(new Date().toLocaleTimeString() + (lab.test ? ' [' + lab.test + ']' : '') + ' ' + KIND(p[0]) + ' ' + hex(p)); lab.log.push({ t: Date.now(), test: lab.test, probe: lab.probeByte, hex: hex(p) }); if (lab.log.length > 3000) lab.log.shift(); if (live.length > 40) live.shift();
   $('liveCount').textContent = liveN + ' message' + (liveN === 1 ? '' : 's');
   $('liveLast').textContent = 'Last: ' + KIND(p[0]) + ' at ' + new Date().toLocaleTimeString() + (p.length !== 17 ? ` (${p.length} bytes, expected 17)` : '');
   $('liveList').innerHTML = live.slice(-6).reverse().map(x => `<li>${esc(x)}</li>`).join('');
@@ -538,6 +568,7 @@ let lastRaw = [], lastLive = null;
 function flush() {
   clearTimeout(flushT); const pages = buf, hist = expectHist; buf = []; expectHist = false; if (!pages.length) return;
   lastRaw = pages.map(hex); log('Packet ' + lastRaw.join(' '));
+  if (lab.probing) return;
   if (cfg.rawlog && db) db.doc('packets/p' + Date.now().toString(36)).set({ t: Date.now(), day: today(), pages: lastRaw, hist }).catch(() => {});
   try { handle(decode(pages), hist); } catch (e) { log('Decode: ' + e.message); }
 }
@@ -599,7 +630,7 @@ function handle(r, hist) {
     if (conn.counter == null || r.counter !== conn.counter) {
       const sp = r.values[r.values.length - 1];
       const shp = shapeOf(r.curve, sp); lastCurve = shp ? r.curve : []; lastShape = shp;
-      const s = addShot(sp, { n: r.counter, src: 'live', curve: r.curve, shape: shp, mode: r.mode, raw: lastRaw }); lastLive = s;
+      const s = addShot(sp, { n: r.counter, src: 'live', curve: r.curve, shape: shp, mode: r.mode, raw: lastRaw }); lastLive = s; if (lab.test) { s.test = lab.test; saveShot({ ...s }); }
       startTimer(s);
       afterLaunch(s);
       if (sp > 0 && sp >= allBest()) beep(1320, .3);
@@ -633,7 +664,7 @@ const within = (p, ms, what) => Promise.race([p, new Promise((_, rej) => setTime
 async function connect() {
   if (conn.wr) { step('Disconnecting by request'); try { conn.dev.gatt.disconnect(); } catch (e) {} return; }
   if (!navigator.bluetooth) { cstat('bad', 'Bluetooth not available here', 'On iPhone, open this page in the Bluefy browser. On a computer or Android, use Chrome.'); step('No Bluetooth in this browser'); return; }
-  const svcs = [...new Set([cfg.svc.trim().toLowerCase(), ...SVC_GUESS].filter(Boolean))];
+  const svcs = [...new Set([cfg.svc.trim().toLowerCase(), ...SVC_GUESS, 'device_information'].filter(Boolean))];
   let dev;
   try {
     cstat('busy', 'Choose your Battle Pass', 'Pick BEYBLADE_TOOL01 from the list, then tap Pair or Connect.'); step('Opening device list');
@@ -647,7 +678,7 @@ async function connect() {
   try {
     step('Chose ' + (dev.name || 'a device')); conn.dev = dev; dev.addEventListener('gattserverdisconnected', onDisc);
     cstat('busy', 'Connecting…', 'Talking to ' + (dev.name || 'your Battle Pass') + '. Keep it close.');
-    const server = await within(dev.gatt.connect(), 15000, 'Connecting'); step('Bluetooth link open');
+    const server = await within(dev.gatt.connect(), 15000, 'Connecting'); conn.server = server; step('Bluetooth link open');
     cstat('busy', 'Finding launch data…', 'Almost there.');
     let services = [];
     try { services = await within(server.getPrimaryServices(), 8000, 'Listing services'); } catch (e) { step('List services failed: ' + e.message); }
@@ -676,6 +707,65 @@ async function syncHistory() {
   if (!conn.wr) { $('bigSub').textContent = 'Connect first to pull launches'; return; }
   try { await write(0x51); await new Promise(r => setTimeout(r, 700)); expectHist = true; await write(0x74); $('bigSub').textContent = 'Pulling launches…'; } catch (e) { expectHist = false; log('Sync: ' + e.message); }
 }
+
+/* ---------- test lab ---------- */
+const lab = { test: null, log: [], probing: false, probeByte: null, results: [], info: {} };
+const TESTS = [
+  ['slow', 'Slow pull', 'Load a Bey and pull the string slowly and smoothly, about half speed. Do 2.'],
+  ['fast', 'Fast pull', 'Normal full pull, relaxed and fast. Do 2.'],
+  ['hold', 'Hold at the end', 'Pull, then hold the string out for 2 seconds before letting it go back. Do 2.'],
+  ['noload', 'Load, no launch', 'Load a Bey, wait 3 seconds, take it off without launching. Do it twice.'],
+  ['dry', 'Pull with no Bey', 'Pull the string with nothing attached. Do 2.'],
+  ['still', 'Sit still', 'Leave the Battle Pass connected and untouched for 30 seconds.']
+];
+function renderLab() {
+  $('labConn').textContent = conn.wr ? 'Battle Pass connected' : 'Connect on the Practice page first.';
+  $('labTests').innerHTML = TESTS.map(([id, name, how]) => `<div class="test"><span><b>${name}</b><small>${how}</small></span><button class="small${lab.test === id ? ' pri' : ''}" data-test="${id}">${lab.test === id ? 'Done' : 'Start'}</button></div>`).join('');
+  const t = TESTS.find(x => x[0] === lab.test);
+  $('labNow').hidden = !t; if (t) $('labNow').textContent = 'Running: ' + t[1] + '. ' + t[2];
+  $('prOut').innerHTML = lab.results.map(r => `<li>${esc(r)}</li>`).join('');
+}
+async function readInfo() {
+  if (!conn.server) { $('devInfo').textContent = 'Connect first.'; return; }
+  const names = { '2a29': 'Maker', '2a24': 'Model', '2a25': 'Serial', '2a26': 'Firmware', '2a27': 'Hardware', '2a28': 'Software', '2a23': 'System ID', '2a50': 'PnP ID' };
+  try {
+    const svc = await within(conn.server.getPrimaryService('device_information'), 5000, 'Info');
+    const chars = await svc.getCharacteristics(); const out = [];
+    for (const c of chars) { const k = c.uuid.slice(4, 8); try { const v = await c.readValue(); const b = new Uint8Array(v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength)); const txt = new TextDecoder().decode(b).replace(/[^\x20-\x7e]/g, ''); lab.info[names[k] || k] = txt + ' (' + hex(b) + ')'; out.push((names[k] || k) + ': ' + txt); } catch (e) { out.push((names[k] || k) + ': unreadable'); } }
+    $('devInfo').textContent = out.join(' · ') || 'Nothing to read.'; step('Device info: ' + out.join('; '));
+  } catch (e) { $('devInfo').textContent = 'Couldn’t read device info: ' + e.message; }
+}
+async function probe() {
+  if (!conn.wr || conn.wr === true) { $('prProg').textContent = 'Connect first.'; return; }
+  const bytes = []; const add = (a, b) => { for (let i = a; i <= b; i++) bytes.push(i); };
+  if ($('prRange').value === 'all') add(0, 255); else { add(0x50, 0x5f); add(0x70, 0x7f); }
+  lab.probing = true; lab.results = []; step('Command explorer started');
+  for (const b of bytes) {
+    if (!lab.probing) break;
+    const h = b.toString(16).padStart(2, '0');
+    if (b === 0x75) { lab.results.push(h + ': skipped (erase)'); continue; }
+    if (!conn.wr) { lab.results.push('Battle Pass disconnected, stopped'); break; }
+    $('prProg').textContent = 'Trying ' + h + '…';
+    const from = lab.log.length; lab.probeByte = h;
+    try { await write(b); } catch (e) { lab.results.push(h + ': send failed ' + e.message); break; }
+    await new Promise(r => setTimeout(r, 1200));
+    const got = lab.log.slice(from);
+    if (!conn.wr) { lab.results.push(h + ': Battle Pass disconnected after this one. Stopped.'); step('Probe ' + h + ' disconnected the Battle Pass'); break; }
+    lab.results.push(h + ': ' + (got.length ? got.length + ' replies, ' + [...new Set(got.map(x => KIND(parseInt(x.hex.slice(0, 2), 16))))].join(', ') + ' · ' + got[0].hex : 'no reply'));
+    renderLab();
+  }
+  lab.probing = false; lab.probeByte = null; $('prProg').textContent = 'Finished'; step('Command explorer finished'); renderLab();
+}
+$('labTests').addEventListener('click', e => { const b = e.target.closest('[data-test]'); if (!b) return; lab.test = lab.test === b.dataset.test ? null : b.dataset.test; step(lab.test ? 'Test started: ' + lab.test : 'Test finished'); renderLab(); });
+$('btnInfo').onclick = readInfo;
+$('btnProbe').onclick = () => { if (!lab.probing) probe(); };
+$('btnProbeStop').onclick = () => { lab.probing = false; };
+$('btnLabCopy').onclick = async () => {
+  const txt = JSON.stringify({ lab: 1, when: new Date().toString(), info: lab.info, probe: lab.results, steps: steps.slice(-30), messages: lab.log.map(x => [Math.round(x.t / 1000) % 100000, x.test || '', x.probe || '', x.hex]) });
+  let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {}
+  if (!ok) { const o = $('labOut'); o.hidden = false; o.value = txt; o.select(); }
+  $('labCopyMsg').textContent = ok ? `Copied ${lab.log.length} messages. Paste them into your chat with Claude.` : 'Copy the text below and paste it into your chat with Claude.';
+};
 
 /* ---------- coach: cues, warm-up, targets ---------- */
 const DEFAULT_CUES = ['Half-kneel, lean forward, back flat', 'Breathe out, shoulders down', 'Soft grip', 'Launcher level, pull straight', 'Smooth start, fastest at the end', 'Pull all the way through'];
