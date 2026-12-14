@@ -1,0 +1,807 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><style>body{margin:0}[hidden]{display:none!important}</style></head><body><title>Launch Logger</title>
+<meta name="claude:search" content="A Beyblade X launch power tracker that connects to a Bey Battle Pass over Bluetooth and logs every launch automatically. Opens on a home page of large buttons for Practice, Coach, Analysis, History and Settings. Coach runs a spoken warm-up, technique cues before each launch, and a hit-the-target power control drill. Shows the latest launch power in a huge number, session stats, a spin timer, voice countdown and announcements, and an analysis view with trends, distribution, streak calendar, milestones and launch shape from the speed curve. Shows a clear connection status. Dark arena style, like a shoot power meter or practice log.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, sport practice tool
+   IDEA a stadium shoot-power meter: one huge readout, a power gauge, a log
+   PICTURE the latest launch power drawn huge over a gauge from 2,000 to 18,000 with the goal mark
+   COLOUR night arena #0b0f1a, ink #eef2ff, electric cyan #2fd3ff, record gold #ffc24a, warning #ff5d5d
+   TYPE Barlow Condensed for numbers + Inter
+   LAYOUT phone first: status row, readout, today strip, combo chips, timer, log; tabs at the bottom */
+:root{color-scheme:dark;--bg:#0b0f1a;--panel:#141a2a;--panel2:#1b2337;--line:#273149;--ink:#eef2ff;--mute:#9aa5c4;--acc:#2fd3ff;--gold:#ffc24a;--bad:#ff5d5d;--good:#4ee38b}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:12px max(4vw,16px,env(safe-area-inset-right,0px)) calc(96px + env(safe-area-inset-bottom,0px)) max(4vw,16px,env(safe-area-inset-left,0px))}
+h1{font:800 30px/1.05 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:6px 0 12px}
+h2{font:700 21px/1.1 "Barlow Condensed",sans-serif;margin:0 0 10px}
+.num{font-family:"Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tiles{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:58px;display:flex;flex-direction:column;justify-content:center;font-size:13px;color:var(--mute)}
+.tile b{color:var(--ink);font-size:15px}
+button{font:600 15px Inter,sans-serif;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:active{transform:scale(.98)}
+button.pri{background:var(--acc);color:#04121c;border-color:var(--acc)}
+button.small{min-height:34px;padding:6px 10px;font-size:13px}
+button.danger{color:var(--bad)}
+.connect{background:var(--acc);color:#04121c;border:0;font-weight:700;text-align:left}
+.connect.on{background:#123a2a;color:var(--good);border:1px solid #1e6b47}
+.readout{position:relative;text-align:center;padding:18px 10px 12px}
+.big{font:800 clamp(88px,26vw,150px)/.9 "Barlow Condensed",sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.big.gold{color:var(--gold)}
+.sub{color:var(--mute);font-size:14px;min-height:21px}
+.gauge{height:14px;border-radius:7px;background:var(--panel2);position:relative;margin:14px 0 4px;overflow:hidden}
+.gauge i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#1a8bd6,var(--acc));border-radius:7px;transition:width .5s}
+.gauge s{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--gold)}
+.gscale{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stat{background:var(--panel2);border-radius:12px;padding:8px 10px}
+.stat small{display:block;color:var(--mute);font-size:12px}
+.stat b{font:700 26px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.warn{background:#3a1717;border:1px solid #6b2626;color:#ffd0d0;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.note{background:#10263a;border:1px solid #1d4a6b;color:#cfeaff;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border-radius:999px;min-height:36px;padding:6px 12px;font-size:14px}
+.chip.on{background:var(--acc);color:#04121c;border-color:var(--acc)}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px}
+input[type=checkbox]{min-height:0;width:22px;height:22px;accent-color:var(--acc)}
+textarea{font:15px Inter,sans-serif;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;min-height:90px}
+.log{display:flex;flex-direction:column;gap:6px}
+.shot{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;background:var(--panel2);border-radius:12px;padding:8px 12px}
+.shot .n{color:var(--mute);font-size:13px;min-width:44px}
+.shot .v{font:700 24px/1 "Barlow Condensed",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.shot .m{color:var(--mute);font-size:12px;white-space:nowrap}
+.shot.pb{outline:1px solid var(--gold)}.shot.pb .v{color:var(--gold)}
+.shot.lo .v{color:var(--bad)}
+.timer{font:800 64px/1 "Barlow Condensed",sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+.fig{position:relative;height:220px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.sm{height:120px}
+svg text{fill:var(--mute);font:12px Inter,sans-serif}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:3px;overflow-x:auto}
+.heat i{width:14px;height:14px;border-radius:3px;background:var(--panel2)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:500;font-size:12px}
+.lvl{display:flex;justify-content:space-between;align-items:end;gap:10px}
+.lvl b{font:800 44px/1 "Barlow Condensed",sans-serif}
+.tag{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--gold)}
+.ladder{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.ladder div{background:var(--panel2);border-radius:10px;padding:8px 4px;text-align:center}
+.ladder small{display:block;color:var(--mute);font-size:12px}
+.ladder b{font:700 22px "Barlow Condensed",sans-serif}
+.ladder .hit{outline:1px solid var(--acc)}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border-bottom:0}
+.set span small{display:block;color:var(--mute);font-size:13px}
+.set input[type=number]{width:110px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#0e1322ee;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px max(4vw,8px) calc(6px + env(safe-area-inset-bottom,0px));backdrop-filter:blur(8px);z-index:5}
+nav button{background:none;border:0;color:var(--mute);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;padding:4px}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+nav button.on{color:var(--acc)}
+.mute{color:var(--mute)}
+.snap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.home{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.wnow{text-align:center;padding:6px 0 4px}
+.wname{font:800 34px/1.05 "Barlow Condensed",sans-serif;margin:4px 0 6px}
+.wlist,.cues{margin:12px 0 0;padding-left:22px;color:var(--mute);font-size:14px}
+.wlist li{padding:3px 0}.wlist li.now{color:var(--acc);font-weight:600}.wlist li.done{text-decoration:line-through}
+.cues li{padding:6px 0;color:var(--ink);border-bottom:1px solid var(--line)}
+.cues li button{float:right;margin-top:-4px}
+.tag:empty{display:none}
+[hidden]{display:none!important}
+.cstat{border-radius:14px;padding:12px 14px;margin-bottom:12px;border:1px solid var(--line);background:var(--panel)}
+.cstat b{display:block;font:800 24px/1.1 "Barlow Condensed",sans-serif}
+.cstat span{color:var(--mute);font-size:14px}
+.cstat.busy{border-color:#1d4a6b;background:#10263a}.cstat.busy b{color:var(--acc)}
+.cstat.ok{border-color:#1e6b47;background:#0f2a1f}.cstat.ok b{color:var(--good)}
+.cstat.bad{border-color:#6b2626;background:#2a1212}.cstat.bad b{color:var(--bad)}
+.set select{min-width:130px}
+.hb{display:flex;flex-direction:column;align-items:flex-start;gap:14px;text-align:left;padding:18px;border-radius:18px;min-height:150px;background:var(--panel)}
+.hb svg{width:34px;height:34px;stroke:var(--acc);fill:none;stroke-width:2}
+.hb b{display:block;font:800 30px/1 "Barlow Condensed",sans-serif}
+.hb small{display:block;color:var(--mute);font-size:14px;font-weight:500;margin-top:4px}
+.hb-main{grid-column:1/-1;flex-direction:row;align-items:center;min-height:120px;background:var(--acc);border-color:var(--acc);color:#04121c}
+.hb-main svg{width:48px;height:48px;stroke:#04121c}
+.hb-main b{font-size:40px}.hb-main small{color:#0b3a52}
+@media(max-width:600px){.home{grid-template-columns:repeat(2,minmax(0,1fr))}.hb{min-height:130px}}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}.ladder{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.gauge i{transition:none}}
+</style>
+
+<div class="wrap">
+  <section id="tab-home">
+    <h1 style="font-size:40px;margin-top:10px">Launch Logger</h1>
+    <p class="mute" id="homeStatus" style="margin:-6px 0 14px"></p>
+    <div class="snap" id="homeSnap"></div>
+    <div class="home">
+      <button class="hb hb-main" data-go="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span><b>Practice</b><small>Connect your Battle Pass and launch</small></span></button>
+      <button class="hb" data-go="coach"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>Coach</b><small>Warm-up and launch cues</small></span></button>
+      <button class="hb" data-go="analysis"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16l4-5 3 3 5-7"/></svg><span><b>Analysis</b><small>Level, trends, milestones</small></span></button>
+      <button class="hb" data-go="history"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span><b>History</b><small>Every launch, export</small></span></button>
+      <button class="hb" data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span><b>Settings</b><small>Goal, daily limit, voice</small></span></button>
+    </div>
+  </section>
+
+  <section id="tab-practice" hidden>
+    <h1>Practice</h1>
+    <div id="bleNote"></div>
+    <div class="tiles">
+      <button class="connect" id="btnConnect">Connect Battle Pass</button>
+      <div class="tile">Battery<b id="tBat">—</b></div>
+      <div class="tile">Bey<b id="tBey">—</b></div>
+    </div>
+    <div class="cstat off" id="cStat"><b id="cStatT">Not connected</b><span id="cStatS">Turn the Battle Pass on, hold its button until it flashes green and orange, then tap Connect.</span></div>
+    <details class="panel" id="cLogBox" style="padding:10px 14px"><summary class="mute" style="cursor:pointer">Connection steps</summary><ol id="cLog" class="mute" style="font-size:13px;margin:8px 0 0;padding-left:20px"></ol></details>
+    <div id="capWarn"></div>
+    <div class="panel readout">
+      <div class="mute">Latest launch power</div>
+      <div class="big" id="big">0</div>
+      <div class="sub" id="bigSub">Load a Bey and launch</div>
+      <div class="tag" id="targetLine" style="margin-top:6px"></div>
+      <div class="gauge"><i id="gFill" style="width:0"></i><s id="gGoal"></s></div>
+      <div class="gscale"><span>2,000</span><span id="gGoalLbl"></span><span>18,000</span></div>
+    </div>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Today</h2><span class="mute" id="todayCount"></span></div>
+      <div class="stats" id="todayStats"></div>
+    </div>
+    <div class="panel">
+      <h2>Combo for the next launches</h2>
+      <div class="chips" id="combos"></div>
+      <form class="row" id="comboForm" style="margin-top:10px"><input id="comboIn" placeholder="Add a combo, e.g. Wizard Rod 9-60 Ball" style="flex:1"><button class="small">Add</button></form>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <h2>Spin timer</h2>
+        <div class="timer" id="timer">0.00</div>
+        <p class="mute" id="timerHint" style="text-align:center;margin:6px 0 10px">Starts on its own when you launch</p>
+        <div class="row" style="justify-content:center"><button class="pri" id="btnStop">Stop</button><button id="btnStartT">Start by hand</button></div>
+      </div>
+      <div class="panel">
+        <h2>Launch curve</h2>
+        <div class="fig sm" id="curveFig"></div>
+        <p class="mute" style="font-size:13px;margin:6px 0 0" id="curveInfo"></p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Latest launches</h2><button class="small" id="btnSync">Pull last 50 from Battle Pass</button></div>
+      <div class="log" id="recent"></div>
+      <form class="row" id="quickForm" style="margin-top:10px"><input id="quickIn" type="number" inputmode="numeric" placeholder="Type a launch by hand" style="flex:1"><button class="small">Add</button></form>
+    </div>
+  </section>
+
+  <section id="tab-coach" hidden>
+    <h1>Coach</h1>
+    <div class="panel">
+      <h2>Warm-up</h2>
+      <div class="wnow">
+        <div class="mute" id="wStepNo">About 6 minutes, gentle on the shoulder</div>
+        <div class="wname" id="wName">Ready when you are</div>
+        <div class="timer" id="wTime"></div>
+        <p id="wTip" class="mute" style="margin:6px 0 12px">Each step is read out loud. Launch steps move on by themselves when your Battle Pass is connected.</p>
+        <div class="row" style="justify-content:center"><button class="pri" id="wStart">Start warm-up</button><button id="wNext">Next step</button><button id="wStop">Stop</button></div>
+      </div>
+      <ol class="wlist" id="wList"></ol>
+    </div>
+    <div class="panel">
+      <h2>Launch cues</h2>
+      <p class="mute" style="font-size:14px;margin:0 0 6px">Spoken when you load a Bey, right before the 3, 2, 1 countdown.</p>
+      <div class="set"><span>Before each launch<small>One cue rotates each launch, or all of them quickly</small></span><select id="sCueMode"><option value="off">Off</option><option value="one">One cue</option><option value="all">All cues</option></select></div>
+      <div class="set"><span>Reset reminder after a drop<small>Says a reset cue when a launch lands under your low mark</small></span><input type="checkbox" id="sReset"></div>
+      <ol class="cues" id="cueList"></ol>
+      <form class="row" id="cueForm" style="margin-top:8px"><input id="cueIn" placeholder="Add your own cue" style="flex:1" maxlength="80"><button class="small">Add</button></form>
+      <div class="row" style="margin-top:10px"><button id="cueTest">Hear the cues</button><button class="small" id="cueReset">Restore defaults</button></div>
+    </div>
+    <div class="panel">
+      <h2>Hit the number</h2>
+      <p class="mute" style="font-size:14px;margin:0 0 6px">Trains control: the app calls a target before the countdown, then tells you how close you got. Results build up in Analysis under Control.</p>
+      <div class="set"><span>Mode</span><select id="sTmode"><option value="off">Off</option><option value="fixed">Same target</option><option value="random">Random target</option></select></div>
+      <div class="set" id="tFixedRow"><span>Target</span><input type="number" id="sTfixed" step="100"></div>
+      <div class="set" id="tRandRow"><span>Random between<small>Rounded to the nearest 100</small></span><span class="row" style="flex-wrap:nowrap"><input type="number" id="sTmin" step="500" style="width:96px"><input type="number" id="sTmax" step="500" style="width:96px"></span></div>
+      <div class="set"><span>Counts as a hit within<small>Plus or minus</small></span><input type="number" id="sTtol" step="50"></div>
+      <button class="small" id="tNew" style="margin-top:8px">New target</button>
+    </div>
+  </section>
+
+  <section id="tab-analysis" hidden>
+    <div class="row" style="justify-content:space-between"><h1>Analysis</h1>
+      <select id="range"><option value="1">Today</option><option value="7">7 days</option><option value="30" selected>30 days</option><option value="0">All time</option></select></div>
+    <div class="panel"><div class="lvl"><div><div class="mute">Level, from your last 50 launches</div><b id="lvlName">—</b></div><span class="tag" id="lvlAvg"></span></div>
+      <div class="gauge"><i id="lvlFill" style="width:0"></i></div><div class="mute" id="lvlNext" style="font-size:14px"></div></div>
+    <div class="panel"><h2>Key stats</h2><div class="stats" id="keyStats"></div></div>
+    <div class="panel"><h2>Milestones</h2><div class="ladder" id="ladder"></div><p class="mute" style="font-size:13px;margin:8px 0 0">Launches at or above each mark in this range.</p></div>
+    <div class="panel"><h2 id="trendTitle">Daily average and best</h2><div class="fig" id="trendFig"></div></div>
+    <div class="panel"><h2>Where your launches land</h2><div class="fig" id="distFig"></div></div>
+    <div class="panel"><h2>Practice calendar</h2><div class="heat" id="heat"></div><p class="mute" style="font-size:13px;margin:8px 0 0" id="streak"></p></div>
+    <div class="panel"><h2>Sessions</h2><div class="tbl"><table id="sessTbl"></table></div></div>
+    <div class="panel"><h2>By combo</h2><div class="tbl"><table id="comboTbl"></table></div></div>
+    <div class="panel"><h2>Control</h2><div class="stats" id="ctrlStats" style="margin-bottom:10px"></div><div class="tbl"><table id="ctrlTbl"></table></div></div>
+    <div class="panel"><h2>Launch shape</h2><p class="mute" style="font-size:14px;margin:0 0 8px">How your best launches differ from the rest, from the speed curve of live launches. Experimental.</p><div class="tbl"><table id="shapeTbl"></table></div></div>
+  </section>
+
+  <section id="tab-history" hidden>
+    <div class="row" style="justify-content:space-between"><h1>History</h1><select id="histDay"></select></div>
+    <div class="panel"><div class="row" style="justify-content:space-between"><span class="mute" id="histInfo"></span><button class="small" id="btnExport">Export CSV</button></div></div>
+    <div class="panel" id="sendBox" hidden>
+      <h2>Send to my log</h2>
+      <p class="mute" style="font-size:14px;margin:0 0 8px" id="sendInfo"></p>
+      <div class="row"><button class="pri" id="btnSend">Copy new launches</button><a id="mainLink" href="https://claude.ai/artifact/RigcxYguzgbau84vDfT8Cq" style="color:var(--acc)">Open my main log</a></div>
+      <p class="mute" style="font-size:13px;margin:8px 0 0">Then in your main log, go to History, paste into Paste launches and tap Add launches.</p>
+      <textarea id="sendOut" hidden readonly style="margin-top:8px"></textarea>
+    </div>
+    <div class="log" id="histList"></div>
+    <div class="panel" style="margin-top:12px">
+      <h2>Paste launches</h2>
+      <p class="mute" style="margin:0 0 8px;font-size:14px">Paste numbers from another app, oldest first, separated by spaces or new lines.</p>
+      <form id="importForm"><textarea id="importIn" placeholder="9339 9493 9481 10040"></textarea>
+      <div class="row" style="margin-top:8px"><input type="date" id="importDate"><button class="pri">Add launches</button></div></form>
+      <p class="mute" id="importMsg" style="font-size:14px"></p>
+    </div>
+    <textarea id="csvOut" hidden readonly></textarea>
+  </section>
+
+  <section id="tab-settings" hidden>
+    <h1>Settings</h1>
+    <div class="panel">
+      <div class="set"><span>Goal line<small>Marked on the gauge and charts</small></span><input type="number" id="sGoal" step="100"></div>
+      <div class="set"><span>Daily launch limit<small>Warns you when you pass it, to protect your shoulder</small></span><input type="number" id="sCap" step="5"></div>
+      <div class="set"><span>Auto countdown<small>Says 3, 2, 1, go when a Bey is loaded</small></span><input type="checkbox" id="sCount"></div>
+      <div class="set"><span>Countdown delay<small>Seconds after loading before it starts</small></span><input type="number" id="sDelay" step="0.5" min="0"></div>
+      <div class="set"><span>Announce launch power<small>Reads each number out loud</small></span><input type="checkbox" id="sVoice"></div>
+      <div class="set"><span>Low launch mark<small>Launches under this count as drops</small></span><input type="number" id="sLow" step="500"></div>
+    </div>
+    <div class="panel">
+      <h2>Connection</h2>
+      <p class="mute" style="font-size:14px;margin:0 0 10px" id="connInfo"></p>
+      <div class="set"><span>Record raw data<small>Saves everything the Battle Pass sends, so Claude can decode more</small></span><input type="checkbox" id="sRaw"></div>
+      <div class="set"><span>Service ID override<small>Only if connecting fails to find launch data</small></span><input id="sSvc" placeholder="leave blank" style="width:180px"></div>
+      <pre id="debug" class="mute" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:200px;overflow:auto;margin:10px 0 0"></pre>
+    </div>
+    <div class="panel"><h2>Storage</h2><p class="mute" id="storeInfo" style="margin:0;font-size:14px"></p></div>
+  </section>
+</div>
+
+<nav id="nav">
+  <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
+  <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
+  <button data-t="coach"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Coach</button>
+  <button data-t="analysis"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16l4-5 3 3 5-7"/></svg>Analysis</button>
+  <button data-t="history"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>History</button>
+</nav>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n == null || isNaN(n) ? '—' : Math.round(n).toLocaleString('en-US');
+const pad = n => String(n).padStart(2, '0');
+const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const today = () => dayKey(Date.now());
+const NOTIFY = '55c4f002-f8eb-11ec-b939-0242ac120002';
+const WRITE = '55c4f001-f8eb-11ec-b939-0242ac120002';
+const SVC_GUESS = ['55c4f000-f8eb-11ec-b939-0242ac120002', NOTIFY, WRITE];
+const TIERS = [['Rookie', 0], ['Amateur', 8000], ['Skilled', 9500], ['Expert', 11000], ['Master', 12500], ['Legend', 14000]];
+
+let shots = [];
+let cfg = { goal: 10000, cap: 40, countdown: true, delay: 1, voice: true, low: 6000, combos: [], combo: '', svc: '', rawlog: true, cues: null, cueMode: 'one', resetCue: true, tmode: 'off', tfixed: 9000, tmin: 8000, tmax: 11000, ttol: 300 };
+let db = null, tts = null, downloads = null, store = 'local';
+const conn = { dev: null, wr: null, attached: false, battery: null, counter: null };
+let lastCurve = [], lastShape = null;
+
+/* ---------- storage ---------- */
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function sortShots() { shots.sort((a, b) => a.t - b.t); }
+async function saveShot(s) {
+  if (db) { try { await db.doc('shots/' + s.id).set(s); return; } catch (e) { log('Save failed: ' + (e.code || e.message)); } }
+  const i = shots.findIndex(x => x.id === s.id); if (i < 0) shots.push(s); else shots[i] = s;
+  sortShots(); lsSet('ll_shots', shots); renderAll();
+}
+async function removeShot(id) {
+  if (db) { try { await db.doc('shots/' + id).delete(); return; } catch (e) { log('Delete failed'); } }
+  shots = shots.filter(s => s.id !== id); lsSet('ll_shots', shots); renderAll();
+}
+function saveCfg() {
+  lsSet('ll_cfg', cfg);
+  if (db) db.doc('config/main').set({ ...cfg }).catch(() => {});
+}
+function addShot(sp, extra = {}) {
+  const t = extra.t || Date.now();
+  const s = { id: (extra.n != null ? 'c' + extra.n + '-' : 'm') + t.toString(36) + Math.random().toString(36).slice(2, 5), sp: Math.round(sp), t, day: dayKey(t), n: extra.n ?? null, combo: extra.combo ?? cfg.combo ?? '', spin: null, src: extra.src || 'manual' };
+  if (extra.curve) Object.assign(s, { curve: extra.curve, shape: extra.shape || null, mode: extra.mode || null, raw: extra.raw || [] });
+  if (extra.src === 'live' || extra.src === 'manual') { warmHook(s); if (!s.warm && cfg.tmode !== 'off' && target) { s.target = target; s.tol = cfg.ttol; } }
+  if (!db) { shots.push(s); sortShots(); lsSet('ll_shots', shots); renderAll(); } else { shots.push(s); sortShots(); renderAll(); saveShot(s); }
+  return s;
+}
+
+/* ---------- stats ---------- */
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const sd = a => { if (a.length < 2) return null; const m = mean(a); return Math.sqrt(mean(a.map(x => (x - m) ** 2))); };
+function inRange(days) { const r = shots.filter(s => !s.warm); if (!+days) return r; const from = new Date(); from.setHours(0, 0, 0, 0); from.setDate(from.getDate() - (+days - 1)); return r.filter(s => s.t >= from.getTime()); }
+const allBest = () => shots.reduce((m, s) => Math.max(m, s.sp), 0);
+
+/* ---------- practice view ---------- */
+function renderPractice() {
+  const td = shots.filter(s => s.day === today() && !s.warm);
+  const vals = td.map(s => s.sp);
+  const last = shots[shots.length - 1];
+  const best = allBest();
+  const big = $('big');
+  big.textContent = last ? fmt(last.sp) : '0';
+  big.classList.toggle('gold', !!last && last.sp === best && best > 0);
+  if (last) {
+    const prev = shots.slice(0, -1).reduce((m, s) => Math.max(m, s.sp), 0);
+    let sub = last.day === today() ? '' : 'From ' + last.day + ' · ';
+    sub += last.sp > prev && prev > 0 ? 'New personal best!' : (vals.length > 1 ? (last.sp >= mean(vals) ? '+' : '') + fmt(last.sp - mean(vals)) + ' vs today’s average' : 'Personal best ' + fmt(best));
+    $('bigSub').textContent = sub;
+  }
+  const pct = v => Math.max(0, Math.min(100, (v - 2000) / 16000 * 100));
+  $('gFill').style.width = (last ? pct(last.sp) : 0) + '%';
+  $('gGoal').style.left = pct(cfg.goal) + '%';
+  $('gGoalLbl').textContent = 'Goal ' + fmt(cfg.goal);
+  $('todayCount').textContent = vals.length + ' of ' + cfg.cap + ' launches';
+  const over = vals.filter(v => v >= cfg.goal).length;
+  $('todayStats').innerHTML = [['Average', fmt(mean(vals))], ['Best', fmt(vals.length ? Math.max(...vals) : null)], ['At goal', vals.length ? Math.round(over / vals.length * 100) + '%' : '—'], ['Drops', vals.filter(v => v < cfg.low).length]].map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');
+  $('capWarn').innerHTML = vals.length >= cfg.cap ? `<div class="warn">You’re at ${vals.length} launches today, past your limit of ${cfg.cap}. Time to rest that shoulder.</div>` : '';
+  $('combos').innerHTML = ['', ...cfg.combos].map(c => `<button class="chip${c === cfg.combo ? ' on' : ''}" data-c="${esc(c)}">${c ? esc(c) : 'No combo'}</button>`).join('');
+  $('recent').innerHTML = shots.slice(-10).reverse().map(s => shotRow(s, best)).join('') || '<p class="mute" style="margin:0">No launches yet. Connect and launch, or type one by hand.</p>';
+  drawCurve();
+}
+function shotRow(s, best, del) {
+  const idx = s.app_no ?? shots.filter(x => x.day === s.day && x.t <= s.t).length;
+  const time = new Date(s.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const meta = [time, s.warm ? 'warm-up' : '', s.target ? 'target ' + fmt(s.target) : '', s.combo, s.spin ? s.spin.toFixed(1) + ' s spin' : ''].filter(Boolean).map(esc).join(' · ');
+  return `<div class="shot${s.sp === best ? ' pb' : ''}${s.sp < cfg.low ? ' lo' : ''}"><span class="n">#${idx}</span><span class="m">${meta}</span><span class="v">${fmt(s.sp)}${s.sp === best ? ' ★' : ''}</span>${del ? `<button class="small danger" data-del="${esc(s.id)}">Delete</button>` : '<span></span>'}</div>`;
+}
+
+/* ---------- charts ---------- */
+const figs = new Map();
+function fig(id, draw) { const el = $(id); figs.set(el, draw); if (!el._ro) { el._ro = new ResizeObserver(() => { const f = figs.get(el); if (f) f(el, el.clientWidth, el.clientHeight); }); el._ro.observe(el); } draw(el, el.clientWidth, el.clientHeight); }
+function drawCurve() {
+  if (!lastCurve.length) { const l = [...shots].reverse().find(s => s.curve && s.curve.length); if (l) { lastCurve = l.curve; lastShape = l.shape; } }
+  const sh = lastShape;
+  $('curveInfo').textContent = sh ? `Peak at tick ${sh.peakAt} · speeds up ${fmt(sh.rise)} per tick · fades ${sh.fade}% after release` : 'Speed through your pull, from the last live launch. Experimental.';
+  fig('curveFig', (el, W, H) => {
+    const v = speedOf(lastCurve); if (v.length < 3 || !W) { el.innerHTML = `<svg><text x="${W / 2}" y="${H / 2}" text-anchor="middle">Appears after a live launch</text></svg>`; return; }
+    const mx = Math.max(...v), x = i => 6 + i / (v.length - 1) * (W - 12), y = d => H - 8 - d / (mx || 1) * (H - 20);
+    const pk = v.indexOf(mx);
+    el.innerHTML = `<svg><rect x="6" y="0" width="${x(pk) - 6}" height="${H}" fill="var(--acc)" opacity=".08"/><polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${v.map((d, i) => x(i) + ',' + y(d)).join(' ')}"/><circle cx="${x(pk)}" cy="${y(mx)}" r="4" fill="var(--gold)"/><text x="${Math.max(30, x(pk) / 2)}" y="${H - 10}" text-anchor="middle">pull</text><text x="${(x(pk) + W) / 2}" y="${H - 10}" text-anchor="middle">after release</text></svg>`;
+  });
+}
+function drawTrend(list) {
+  const byDay = groupDays(list);
+  $('trendTitle').textContent = byDay.length > 1 ? `Daily average ${trendWord(byDay)}` : 'Daily average and best';
+  fig('trendFig', (el, W, H) => {
+    if (!byDay.length || !W) { el.innerHTML = '<svg><text x="10" y="20">No launches in this range</text></svg>'; return; }
+    const L = 44, R = 12, T = 12, B = 26, all = byDay.flatMap(d => [d.avg, d.best]).concat(cfg.goal);
+    const lo = Math.floor(Math.min(...all) / 1000) * 1000, hi = Math.ceil(Math.max(...all) / 1000) * 1000;
+    const x = i => byDay.length === 1 ? (L + W - R) / 2 : L + i / (byDay.length - 1) * (W - L - R), y = v => T + (hi - v) / ((hi - lo) || 1) * (H - T - B);
+    let g = '';
+    for (let v = lo; v <= hi; v += 1000) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v / 1000}k</text>`;
+    g += `<line x1="${L}" x2="${W - R}" y1="${y(cfg.goal)}" y2="${y(cfg.goal)}" stroke="var(--gold)" stroke-dasharray="4 4"/>`;
+    g += `<polyline fill="none" stroke="var(--acc)" stroke-width="3" points="${byDay.map((d, i) => x(i) + ',' + y(d.avg)).join(' ')}"/>`;
+    g += byDay.map((d, i) => `<circle cx="${x(i)}" cy="${y(d.avg)}" r="3.5" fill="var(--acc)"/><circle cx="${x(i)}" cy="${y(d.best)}" r="3.5" fill="var(--gold)"/>`).join('');
+    const step = Math.ceil(byDay.length / Math.max(1, Math.floor(W / 70)));
+    g += byDay.map((d, i) => i % step && i !== byDay.length - 1 ? '' : `<text x="${x(i)}" y="${H - 6}" text-anchor="${byDay.length > 1 && i === byDay.length - 1 ? 'end' : i === 0 && byDay.length > 1 ? 'start' : 'middle'}">${d.day.slice(5)}</text>`).join('');
+    g += `<text x="${W - R}" y="${T + 10}" text-anchor="end"><tspan fill="var(--acc)">● average</tspan>  <tspan fill="var(--gold)">● best</tspan></text>`;
+    el.innerHTML = `<svg>${g}</svg>`;
+  });
+}
+function trendWord(d) { const a = d[0].avg, b = d[d.length - 1].avg, diff = b - a; return Math.abs(diff) < 150 ? 'is holding steady' : (diff > 0 ? 'is up ' : 'is down ') + fmt(Math.abs(diff)); }
+function drawDist(list) {
+  fig('distFig', (el, W, H) => {
+    if (!list.length || !W) { el.innerHTML = '<svg></svg>'; return; }
+    const bins = []; for (let b = 3000; b < 16000; b += 1000) bins.push({ b, n: list.filter(s => s.sp >= b && s.sp < b + 1000).length });
+    bins[0].n += list.filter(s => s.sp < 3000).length; bins[bins.length - 1].n += list.filter(s => s.sp >= 16000).length;
+    while (bins.length > 4 && !bins[bins.length - 1].n) bins.pop();
+    while (bins.length > 4 && !bins[0].n) bins.shift();
+    const mx = Math.max(...bins.map(b => b.n)), B = 26, T = 18, bw = W / bins.length;
+    el.innerHTML = `<svg>${bins.map((b, i) => { const h = b.n / (mx || 1) * (H - B - T); const col = b.b >= cfg.goal ? 'var(--acc)' : b.b < cfg.low ? 'var(--bad)' : '#3d5b8a'; return `<rect x="${i * bw + 3}" y="${H - B - h}" width="${bw - 6}" height="${h}" rx="4" fill="${col}"/>${b.n ? `<text x="${i * bw + bw / 2}" y="${H - B - h - 5}" text-anchor="middle">${b.n}</text>` : ''}<text x="${i * bw + bw / 2}" y="${H - 7}" text-anchor="middle">${b.b / 1000}k</text>`; }).join('')}</svg>`;
+  });
+}
+function groupDays(list) {
+  const m = new Map(); list.forEach(s => { if (!m.has(s.day)) m.set(s.day, []); m.get(s.day).push(s.sp); });
+  return [...m.entries()].sort().map(([day, v]) => ({ day, n: v.length, avg: mean(v), best: Math.max(...v), sd: sd(v), goal: v.filter(x => x >= cfg.goal).length, drops: v.filter(x => x < cfg.low).length }));
+}
+
+/* ---------- analysis view ---------- */
+function renderAnalysis() {
+  const list = inRange($('range').value), v = list.map(s => s.sp);
+  const last50 = shots.slice(-50).map(s => s.sp), a50 = mean(last50) || 0;
+  let ti = 0; TIERS.forEach((t, i) => { if (a50 >= t[1]) ti = i; });
+  $('lvlName').textContent = shots.length ? TIERS[ti][0] : '—';
+  $('lvlAvg').textContent = shots.length ? 'Average ' + fmt(a50) : 'No launches yet';
+  const nxt = TIERS[ti + 1];
+  $('lvlFill').style.width = nxt ? Math.max(0, (a50 - TIERS[ti][1]) / (nxt[1] - TIERS[ti][1]) * 100) + '%' : '100%';
+  $('lvlNext').textContent = !shots.length ? '' : nxt ? `${fmt(nxt[1] - a50)} more on your average to reach ${nxt[0]}` : 'Top level';
+  const s = sd(v);
+  $('keyStats').innerHTML = [['Launches', v.length], ['Average', fmt(mean(v))], ['Best', fmt(v.length ? Math.max(...v) : null)], ['Consistency', s ? '±' + fmt(s) : '—'], ['At goal', v.length ? Math.round(v.filter(x => x >= cfg.goal).length / v.length * 100) + '%' : '—'], ['Median', fmt(median(v))], ['Lowest', fmt(v.length ? Math.min(...v) : null)], ['Drops', v.filter(x => x < cfg.low).length]].map(([k, x]) => `<div class="stat"><small>${k}</small><b>${x}</b></div>`).join('');
+  $('ladder').innerHTML = [10000, 11000, 12000, 13000, 14000, 15000].map(m => { const n = v.filter(x => x >= m).length; return `<div class="${n ? 'hit' : ''}"><small>${m / 1000}k+</small><b>${n}</b></div>`; }).join('');
+  drawTrend(list); drawDist(list); renderShape(list); renderControl(list);
+  const counts = new Map(); shots.forEach(x => counts.set(x.day, (counts.get(x.day) || 0) + 1));
+  const start = new Date(); start.setHours(12, 0, 0, 0); start.setDate(start.getDate() - 90 - start.getDay());
+  let h = ''; const mx = Math.max(1, ...counts.values());
+  for (let d = new Date(start); d <= new Date(); d.setDate(d.getDate() + 1)) { const n = counts.get(dayKey(d)) || 0; h += `<i title="${dayKey(d)}: ${n}" style="${n ? `background:color-mix(in srgb,var(--acc) ${25 + n / mx * 75}%,var(--panel2))` : ''}"></i>`; }
+  $('heat').innerHTML = h;
+  let streak = 0; const d = new Date(); if (!counts.get(dayKey(d))) d.setDate(d.getDate() - 1);
+  while (counts.get(dayKey(d))) { streak++; d.setDate(d.getDate() - 1); }
+  $('streak').textContent = `${streak} day streak · practised on ${[...counts.keys()].filter(k => k >= dayKey(start)).length} of the last 91 days`;
+  const days = groupDays(list).reverse();
+  $('sessTbl').innerHTML = '<tr><th>Day</th><th>Launches</th><th>Average</th><th>Best</th><th>At goal</th><th>±</th></tr>' + days.map(x => `<tr><td>${x.day}</td><td>${x.n}</td><td>${fmt(x.avg)}</td><td>${fmt(x.best)}</td><td>${Math.round(x.goal / x.n * 100)}%</td><td>${x.sd ? fmt(x.sd) : '—'}</td></tr>`).join('');
+  const cm = new Map(); list.forEach(x => { const k = x.combo || 'No combo'; if (!cm.has(k)) cm.set(k, []); cm.get(k).push(x.sp); });
+  $('comboTbl').innerHTML = '<tr><th>Combo</th><th>Launches</th><th>Average</th><th>Best</th></tr>' + [...cm.entries()].sort((a, b) => mean(b[1]) - mean(a[1])).map(([k, a]) => `<tr><td>${esc(k)}</td><td>${a.length}</td><td>${fmt(mean(a))}</td><td>${fmt(Math.max(...a))}</td></tr>`).join('');
+}
+function renderShape(list) {
+  const live = list.filter(s => s.shape).sort((a, b) => b.sp - a.sp);
+  if (live.length < 4) { $('shapeTbl').innerHTML = `<tr><td class="mute" style="white-space:normal">Needs at least 4 live launches over Bluetooth (${live.length} so far).</td></tr>`; return; }
+  const k = Math.max(1, Math.round(live.length / 4)), top = live.slice(0, k), rest = live.slice(k);
+  const row = (label, f, unit = '') => `<tr><td>${label}</td><td>${fmt(mean(top.map(f)))}${unit}</td><td>${fmt(mean(rest.map(f)))}${unit}</td></tr>`;
+  $('shapeTbl').innerHTML = `<tr><th></th><th>Top ${k}</th><th>Other ${rest.length}</th></tr>` + row('Launch power', s => s.sp) + row('Speed-up per tick', s => s.shape.rise) + row('Ticks to peak', s => s.shape.peakAt) + row('Fade after release', s => s.shape.fade, '%');
+}
+function median(a) { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+
+/* ---------- history view ---------- */
+function renderHistory() {
+  const sel = $('histDay'), days = [...new Set(shots.map(s => s.day))].sort().reverse(), cur = sel.value;
+  sel.innerHTML = '<option value="">All days</option>' + days.map(d => `<option${d === cur ? ' selected' : ''}>${d}</option>`).join('');
+  const list = shots.filter(s => !sel.value || s.day === sel.value).slice().reverse(), best = allBest();
+  $('histInfo').textContent = `${list.length} launches` + (list.length > 300 ? ' · showing newest 300' : '');
+  $('histList').innerHTML = list.slice(0, 300).map(s => shotRow(s, best, true)).join('') || '<p class="mute">No launches saved yet.</p>';
+  if (!$('importDate').value) $('importDate').value = today();
+  $('sendBox').hidden = store === 'db';
+  const sent = lsGet('ll_sent', []), unsent = shots.filter(s => !sent.includes(s.id));
+  $('sendInfo').textContent = unsent.length ? `${unsent.length} launches here aren’t in your main log yet.` : 'Everything here is already in your main log.';
+}
+$('btnSend').onclick = async () => {
+  const sent = lsGet('ll_sent', []), unsent = shots.filter(s => !sent.includes(s.id));
+  if (!unsent.length) return;
+  const txt = JSON.stringify({ ll: 1, shots: unsent.map(({ raw, ...s }) => s) });
+  let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {}
+  if (!ok) { const o = $('sendOut'); o.hidden = false; o.value = txt; o.select(); }
+  lsSet('ll_sent', sent.concat(unsent.map(s => s.id)));
+  $('sendInfo').textContent = ok ? `Copied ${unsent.length} launches. Now paste them into your main log.` : 'Copy the text below, then paste it into your main log.';
+};
+
+/* ---------- settings view ---------- */
+function renderSettings() {
+  $('sGoal').value = cfg.goal; $('sCap').value = cfg.cap; $('sCount').checked = cfg.countdown; $('sDelay').value = cfg.delay; $('sVoice').checked = cfg.voice; $('sLow').value = cfg.low; $('sSvc').value = cfg.svc; $('sRaw').checked = cfg.rawlog !== false;
+  $('storeInfo').textContent = store === 'db' ? `Saved to your Claude account (${shots.length} launches). Claude can read this log to coach you.` : `Saved only in this browser (${shots.length} launches). Open the page signed in to Claude to save to your account.`;
+  $('connInfo').textContent = navigator.bluetooth ? 'Bluetooth is available in this browser.' : 'This browser can’t use Bluetooth. On iPhone, open this page in the free Bluefy browser. On a computer or Android, use Chrome.';
+}
+let tab = 'home';
+const real = () => shots.filter(s => !s.warm);
+function renderHome() {
+  const td = shots.filter(s => s.day === today()).map(s => s.sp);
+  $('homeStatus').textContent = conn.wr ? 'Battle Pass connected' : $('cStatT').textContent === 'Not connected' ? 'Battle Pass not connected' : $('cStatT').textContent;
+  $('homeSnap').innerHTML = [['Launches today', td.length], ['Best today', fmt(td.length ? Math.max(...td) : null)], ['All-time best', fmt(allBest() || null)]].map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');
+}
+function go(t) { tab = t; document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x.dataset.t === t)); document.querySelectorAll('section').forEach(s => s.hidden = s.id !== 'tab-' + t); window.scrollTo(0, 0); renderAll(); }
+function renderAll() { if (tab === 'home') renderHome(); if (tab === 'coach') renderCoach(); if (tab === 'practice') renderPractice(); if (tab === 'analysis') renderAnalysis(); if (tab === 'history') renderHistory(); if (tab === 'settings') renderSettings(); }
+
+/* ---------- voice + sound ---------- */
+let actx = null;
+function beep(f = 880, d = .15) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.25, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + d); o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + d); } catch (e) {} }
+function say(text) {
+  if (tts) { tts.speak(text).catch(() => sayLocal(text)); return; }
+  sayLocal(text);
+}
+function sayLocal(text) { try { const u = new SpeechSynthesisUtterance(text); u.rate = 1.1; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+let cdTimer = null;
+function countdown() {
+  clearTimeout(cdTimer);
+  const steps = [['3', 660], ['2', 660], ['1', 660], ['Go, shoot!', 1100]];
+  let i = 0;
+  const next = () => { if (!conn.attached) return; const [w, f] = steps[i]; beep(f, i === 3 ? .4 : .15); say(w); $('bigSub').textContent = w; if (++i < steps.length) cdTimer = setTimeout(next, 900); };
+  cdTimer = setTimeout(async () => { await preLaunch(); if (cfg.countdown) next(); }, Math.max(0, cfg.delay) * 1000);
+}
+
+/* ---------- spin timer ---------- */
+let tStart = 0, tRaf = 0, tShot = null;
+function startTimer(shot) { tStart = performance.now(); tShot = shot || null; cancelAnimationFrame(tRaf); const tick = () => { const s = (performance.now() - tStart) / 1000; $('timer').textContent = s.toFixed(2); if (s > 180) return stopTimer(true); tRaf = requestAnimationFrame(tick); }; tick(); $('timerHint').textContent = 'Tap Stop when your Bey stops spinning'; }
+function stopTimer(discard) {
+  if (!tStart) return; cancelAnimationFrame(tRaf); const s = (performance.now() - tStart) / 1000; tStart = 0;
+  $('timerHint').textContent = discard ? 'Timer reset' : 'Spin time saved';
+  if (!discard && tShot) { const sh = shots.find(x => x.id === tShot.id); if (sh) { const upd = { ...sh, spin: +s.toFixed(2) }; Object.assign(sh, upd); saveShot(upd); renderAll(); } }
+  tShot = null;
+}
+
+/* ---------- Battle Pass over Bluetooth ---------- */
+function log(m) { const d = $('debug'); d.textContent = (new Date().toLocaleTimeString() + ' ' + m + '\n' + d.textContent).slice(0, 4000); }
+const u16 = (p, i) => p[i] | (p[i + 1] << 8);
+let buf = [], flushT = null, expectHist = false;
+function onPage(p) {
+  buf.push(p); clearTimeout(flushT);
+  if (p[0] === (expectHist ? 0xb7 : 0x73)) return flush();
+  flushT = setTimeout(flush, buf.some(x => x[0] !== 0xa0) ? 1000 : 150);
+}
+let lastRaw = [];
+function flush() {
+  clearTimeout(flushT); const pages = buf, hist = expectHist; buf = []; expectHist = false; if (!pages.length) return;
+  lastRaw = pages.map(hex); log('Packet ' + lastRaw.join(' '));
+  if (cfg.rawlog && db) db.doc('packets/p' + Date.now().toString(36)).set({ t: Date.now(), day: today(), pages: lastRaw, hist }).catch(() => {});
+  try { handle(decode(pages), hist); } catch (e) { log('Decode: ' + e.message); }
+}
+const hex = p => [...p].map(b => b.toString(16).padStart(2, '0')).join('');
+function decode(pages) {
+  if (pages.some(p => p[0] === 0xa1)) return { kind: 'reset' };
+  if (pages.every(p => p[0] === 0xa0)) return { kind: 'headers', headers: pages.map(h => ({ attached: !!(h[3] & 4), counter: u16(h, 9), high: u16(h, 7), battery: Math.round(h[4] * 100 / 255) })) };
+  const body = []; pages.forEach(p => { if (p[0] >= 0xb0 && p[0] <= 0xb7) body[p[0] - 0xb0] = p; });
+  if (body.filter(Boolean).length !== 8) throw new Error('pages incomplete');
+  const n = body[6][11], vals = []; let sum = 0;
+  for (let k = 0; k < 7; k++) { for (let i = 1; i < body[k].length - 1; i += 2) if (vals.length < n) vals.push(u16(body[k], i)); for (let i = 1; i < body[k].length; i++) sum += body[k][i]; }
+  if (sum % 256 !== body[7][16]) throw new Error('checksum');
+  const curve = []; pages.filter(p => p[0] >= 0x70 && p[0] <= 0x73).sort((a, b) => a[0] - b[0]).forEach(p => { for (let i = 1; i < p.length - 1; i += 2) curve.push(u16(p, i)); });
+  const head = pages.find(p => p[0] === 0xa0);
+  return { kind: 'body', live: curve.length > 0, values: vals, counter: u16(body[6], 9), high: u16(body[6], 7), curve, shape: shapeOf(curve), mode: head ? (head[3] & 0x10 ? 'alt' : 'normal') : null, battery: head ? Math.round(head[4] * 100 / 255) : null };
+}
+/* The 70–73 pages look like time gaps between sensor ticks: short gap = fast.
+   Flipping them gives a speed curve that climbs during the pull, peaks at release, then fades. */
+function speedOf(raw) { return raw.slice(1).map(x => x > 0 ? 1e6 / x : 0); }
+function shapeOf(raw) {
+  const v = speedOf(raw); if (v.length < 4) return null;
+  let pk = 0; v.forEach((x, i) => { if (x > v[pk]) pk = i; });
+  const end = v[v.length - 1];
+  return { peakAt: pk + 1, rise: Math.round((v[pk] - v[0]) / Math.max(1, pk)), fade: Math.round((v[pk] - end) / v[pk] * 100), peak: Math.round(v[pk]) };
+}
+function handle(r, hist) {
+  if (r.kind === 'reset') { log('Battle Pass memory cleared'); conn.counter = 0; return; }
+  if (r.kind === 'headers') {
+    r.headers.forEach(h => {
+      if (h.battery) conn.battery = h.battery;
+      const was = conn.attached; conn.attached = h.attached;
+      if (h.attached && !was) { $('bigSub').textContent = 'Bey loaded'; if (cfg.countdown || cfg.cueMode !== 'off' || cfg.tmode !== 'off') countdown(); }
+      if (!h.attached && was && conn.counter != null && h.counter <= conn.counter) { clearTimeout(cdTimer); $('bigSub').textContent = 'Bey removed'; }
+      if (conn.counter == null) conn.counter = h.counter;
+    });
+    tiles(); return;
+  }
+  if (r.battery) conn.battery = r.battery;
+  conn.attached = false; clearTimeout(cdTimer); tiles();
+  if (r.live && r.values.length) {
+    if (conn.counter == null || r.counter !== conn.counter) {
+      const sp = r.values[r.values.length - 1];
+      lastCurve = r.curve; lastShape = r.shape;
+      const s = addShot(sp, { n: r.counter, src: 'live', curve: r.curve, shape: r.shape, mode: r.mode, raw: lastRaw });
+      startTimer(s);
+      afterLaunch(s);
+      if (sp > 0 && sp >= allBest()) beep(1320, .3);
+    }
+    conn.counter = r.counter; return;
+  }
+  if (hist) {
+    let added = 0; const N = r.values.length, now = Date.now();
+    r.values.forEach((sp, i) => { const n = r.counter - N + 1 + i; if (!shots.some(s => s.n === n && s.sp === sp)) { addShot(sp, { n, src: 'sync', t: now - (N - i) * 1000, combo: '' }); added++; } });
+    $('bigSub').textContent = added ? `Pulled ${added} launches from the Battle Pass` : 'Already up to date';
+    conn.counter = r.counter;
+  }
+}
+function tiles() {
+  $('tBat').textContent = conn.battery != null ? conn.battery + '%' : '—';
+  $('tBey').textContent = conn.dev ? (conn.attached ? 'Loaded' : 'Not loaded') : '—';
+  const b = $('btnConnect'); b.classList.toggle('on', !!conn.wr); b.textContent = conn.wr ? 'Connected · tap to disconnect' : 'Connect Battle Pass';
+}
+async function write(byte) { if (!conn.wr || conn.wr === true) throw new Error('no write channel'); const d = new Uint8Array([byte]); if (conn.wr.writeValueWithoutResponse) await conn.wr.writeValueWithoutResponse(d); else await conn.wr.writeValue(d); }
+function cstat(kind, title, sub) {
+  const el = $('cStat'); el.className = 'cstat ' + kind; $('cStatT').textContent = title; $('cStatS').textContent = sub || '';
+  const h = $('homeStatus'); if (h) h.textContent = title;
+}
+const steps = [];
+function step(m) {
+  steps.push(new Date().toLocaleTimeString() + ' ' + m); if (steps.length > 60) steps.shift();
+  $('cLog').innerHTML = steps.slice(-12).map(x => `<li>${esc(x)}</li>`).join(''); log(m);
+  if (db) db.doc('debug/connect').set({ updated: Date.now(), ua: navigator.userAgent.slice(0, 200), steps: steps.slice(-60) }).catch(() => {});
+}
+const within = (p, ms, what) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(what + ' took too long')), ms))]);
+async function connect() {
+  if (conn.wr) { step('Disconnecting by request'); try { conn.dev.gatt.disconnect(); } catch (e) {} return; }
+  if (!navigator.bluetooth) { cstat('bad', 'Bluetooth not available here', 'On iPhone, open this page in the Bluefy browser. On a computer or Android, use Chrome.'); step('No Bluetooth in this browser'); return; }
+  const svcs = [...new Set([cfg.svc.trim().toLowerCase(), ...SVC_GUESS].filter(Boolean))];
+  let dev;
+  try {
+    cstat('busy', 'Choose your Battle Pass', 'Pick BEYBLADE_TOOL01 from the list, then tap Pair or Connect.'); step('Opening device list');
+    dev = await within(navigator.bluetooth.requestDevice({ filters: [{ namePrefix: 'BEYBLADE' }], optionalServices: svcs }), 30000, 'Device list');
+  } catch (e) {
+    if (/took too long/.test(e.message)) { step('Device list never answered the page' + (window.top !== window ? ' (page is embedded)' : '')); cstat('bad', 'The browser didn’t hand the Battle Pass to the page', 'Bluefy showed the list but never passed your pick back. Tell Claude: this needs the standalone version.'); return; }
+    step('Device list closed: ' + e.name + ' ' + e.message);
+    cstat('bad', e.name === 'NotFoundError' ? 'No Battle Pass chosen' : 'Couldn’t open the device list', e.name === 'NotFoundError' ? 'Make sure it’s flashing green and orange, then tap Connect and pick BEYBLADE_TOOL01.' : e.message);
+    return;
+  }
+  try {
+    step('Chose ' + (dev.name || 'a device')); conn.dev = dev; dev.addEventListener('gattserverdisconnected', onDisc);
+    cstat('busy', 'Connecting…', 'Talking to ' + (dev.name || 'your Battle Pass') + '. Keep it close.');
+    const server = await within(dev.gatt.connect(), 15000, 'Connecting'); step('Bluetooth link open');
+    cstat('busy', 'Finding launch data…', 'Almost there.');
+    let services = [];
+    try { services = await within(server.getPrimaryServices(), 8000, 'Listing services'); } catch (e) { step('List services failed: ' + e.message); }
+    if (!services.length) for (const u of svcs) { try { services.push(await within(server.getPrimaryService(u), 4000, 'Service ' + u)); } catch (e) {} }
+    step('Services: ' + (services.map(s => s.uuid).join(', ') || 'none found'));
+    let nc = null, wc = null;
+    for (const s of services) {
+      try { const cs = await s.getCharacteristics(); step('In ' + s.uuid.slice(0, 8) + ': ' + cs.map(c => c.uuid.slice(0, 8)).join(', ')); } catch (e) {}
+      try { nc = nc || await s.getCharacteristic(NOTIFY); } catch (e) {} try { wc = wc || await s.getCharacteristic(WRITE); } catch (e) {}
+    }
+    if (!nc) throw new Error('Linked up, but the launch data channel wasn’t found. Claude can see these steps and will fix it.');
+    nc.addEventListener('characteristicvaluechanged', e => { const v = e.target.value; onPage(new Uint8Array(v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength))); });
+    await within(nc.startNotifications(), 8000, 'Subscribing'); step('Listening for launches');
+    conn.wr = wc || true; tiles();
+    cstat('ok', 'Connected', (dev.name || 'Battle Pass') + ' is ready. Load a Bey and launch.');
+    beep(990, .12); setTimeout(() => beep(1320, .2), 140); say('Battle Pass connected');
+    if (wc) { try { await write(0x51); step('Asked for status'); } catch (e) { step('Status request failed: ' + e.message); } } else step('No write channel, so Pull last 50 won’t work');
+  } catch (e) {
+    conn.wr = null; tiles(); step('Failed: ' + e.message);
+    try { dev && dev.gatt.connected && dev.gatt.disconnect(); } catch (x) {}
+    cstat('bad', 'Not connected', e.message + ' Close BeyGear and BeyMate, put the Battle Pass back in pairing mode and tap Connect again.');
+  }
+}
+function onDisc() { const was = !!conn.wr; conn.wr = null; conn.attached = false; tiles(); step('Disconnected'); if (was) { cstat('bad', 'Disconnected', 'The Battle Pass dropped the connection. Tap Connect to link it again.'); say('Battle Pass disconnected'); } }
+async function syncHistory() {
+  if (!conn.wr) { $('bigSub').textContent = 'Connect first to pull launches'; return; }
+  try { await write(0x51); await new Promise(r => setTimeout(r, 700)); expectHist = true; await write(0x74); $('bigSub').textContent = 'Pulling launches…'; } catch (e) { expectHist = false; log('Sync: ' + e.message); }
+}
+
+/* ---------- coach: cues, warm-up, targets ---------- */
+const DEFAULT_CUES = ['Half-kneel, lean forward, back flat', 'Breathe out, shoulders down', 'Soft grip', 'Launcher level, pull straight', 'Smooth start, fastest at the end', 'Pull all the way through'];
+const W = [
+  { name: 'Breathing', secs: 40, say: 'Slow breaths. In through your nose, long breath out. Let your shoulders drop.' },
+  { name: 'Shoulder rolls', secs: 30, say: 'Slow shoulder rolls. Small circles, backwards, then forwards.' },
+  { name: 'Arm swings', secs: 30, say: 'Gentle arm swings across your body. Small and easy, no forcing.' },
+  { name: 'Wrists and hands', secs: 20, say: 'Shake out your hands and circle your wrists.' },
+  { name: 'Hip openers', secs: 40, say: 'Half-kneel and ease your hips forward. Switch sides halfway.' },
+  { name: 'Torso turns', secs: 30, say: 'Easy turns from your hips. Stay in a comfortable range.' },
+  { name: 'Shadow pulls', secs: 30, say: 'Practise the pull without a Bey. Smooth start, fast finish, stay relaxed.' },
+  { name: 'Easy launches', launches: 5, say: 'Five easy launches at about half effort. Focus on a straight, smooth pull.' },
+  { name: 'Build-up launches', launches: 3, say: 'Three launches at about eighty percent. Breathe out before each one.' }
+];
+const warm = { on: false, i: -1, left: 0, count: 0, iv: null };
+let cueIdx = 0, target = null;
+const cues = () => cfg.cues && cfg.cues.length ? cfg.cues : DEFAULT_CUES;
+function sayWait(text) {
+  return new Promise(res => {
+    const done = () => { clearTimeout(t); res(); }, t = setTimeout(res, 1200 + text.length * 70);
+    if (tts) { tts.speak(text).then(done, () => { sayLocal(text); }); return; }
+    try { const u = new SpeechSynthesisUtterance(text); u.rate = 1.1; u.onend = done; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { done(); }
+  });
+}
+async function preLaunch() {
+  const lines = [];
+  if (cfg.tmode !== 'off' && target) lines.push('Target ' + target.toLocaleString('en-US'));
+  if (cfg.cueMode === 'one') { lines.push(cues()[cueIdx % cues().length]); cueIdx++; }
+  if (cfg.cueMode === 'all') lines.push(cues().join('. '));
+  for (const l of lines) { if (!conn.attached) return; $('bigSub').textContent = l; await sayWait(l); }
+}
+function pickTarget() {
+  if (cfg.tmode === 'fixed') target = cfg.tfixed;
+  else if (cfg.tmode === 'random') { const lo = Math.min(cfg.tmin, cfg.tmax), hi = Math.max(cfg.tmin, cfg.tmax); target = Math.round((lo + Math.random() * (hi - lo)) / 100) * 100; }
+  else target = null;
+  const el = $('targetLine'); if (el) el.textContent = target ? `Target ${fmt(target)} ±${fmt(cfg.ttol)}` : '';
+}
+function afterLaunch(s) {
+  const parts = [];
+  if (cfg.voice) parts.push(String(s.sp));
+  if (s.target) { const e = s.sp - s.target; parts.push(Math.abs(e) <= cfg.ttol ? 'Hit' : (e > 0 ? 'Over by ' : 'Under by ') + Math.abs(e)); }
+  if (cfg.resetCue && s.sp < cfg.low && !s.warm) parts.push('Reset. Breathe out, soft grip');
+  if (parts.length) setTimeout(() => say(parts.join('. ')), 250);
+  if (cfg.tmode !== 'off') pickTarget();
+}
+function warmRender() {
+  $('wList').innerHTML = W.map((s, i) => `<li class="${i === warm.i ? 'now' : i < warm.i ? 'done' : ''}">${esc(s.name)} · ${s.secs ? s.secs + ' s' : s.launches + ' launches'}</li>`).join('');
+  const s = W[warm.i];
+  $('wStart').hidden = warm.on; $('wNext').hidden = $('wStop').hidden = !warm.on;
+  if (!warm.on) return;
+  $('wStepNo').textContent = `Step ${warm.i + 1} of ${W.length}`;
+  $('wName').textContent = s.name; $('wTip').textContent = s.say;
+  $('wTime').textContent = s.secs ? Math.ceil(warm.left) + ' s' : `${warm.count} / ${s.launches}`;
+}
+function warmStep(i) {
+  clearInterval(warm.iv);
+  if (i >= W.length) { warm.on = false; warm.i = W.length; $('wStepNo').textContent = 'Done'; $('wName').textContent = 'Warmed up'; $('wTime').textContent = ''; $('wTip').textContent = 'Stay loose. Head to Practice when you’re ready.'; say('Warm-up done. Stay loose. You’re ready.'); beep(1100, .4); warmRender(); return; }
+  warm.i = i; warm.count = 0; const s = W[i]; beep(880, .15); say(s.name + '. ' + s.say);
+  if (s.secs) { warm.left = s.secs; const end = Date.now() + s.secs * 1000; warm.iv = setInterval(() => { warm.left = (end - Date.now()) / 1000; if (warm.left <= 0) warmStep(i + 1); else warmRender(); }, 250); }
+  warmRender();
+}
+function warmHook(s) {
+  if (!warm.on || !W[warm.i] || !W[warm.i].launches) return;
+  s.warm = true; warm.count++;
+  if (warm.count >= W[warm.i].launches) setTimeout(() => warmStep(warm.i + 1), 1500); else warmRender();
+}
+function renderCoach() {
+  $('sCueMode').value = cfg.cueMode; $('sReset').checked = !!cfg.resetCue;
+  $('cueList').innerHTML = cues().map((c, i) => `<li>${esc(c)}<button class="small danger" data-cue="${i}">Remove</button></li>`).join('');
+  $('sTmode').value = cfg.tmode; $('sTfixed').value = cfg.tfixed; $('sTmin').value = cfg.tmin; $('sTmax').value = cfg.tmax; $('sTtol').value = cfg.ttol;
+  $('tFixedRow').hidden = cfg.tmode !== 'fixed'; $('tRandRow').hidden = cfg.tmode !== 'random';
+  warmRender();
+}
+function renderControl(list) {
+  const t = list.filter(s => s.target);
+  if (!t.length) { $('ctrlStats').innerHTML = '<p class="mute" style="margin:0">Turn on Hit the number in Coach to see how well you control your power.</p>'; $('ctrlTbl').innerHTML = ''; return; }
+  const errs = t.map(s => s.sp - s.target), hits = t.filter(s => Math.abs(s.sp - s.target) <= (s.tol || cfg.ttol)).length, bias = mean(errs);
+  $('ctrlStats').innerHTML = [['Attempts', t.length], ['Hit rate', Math.round(hits / t.length * 100) + '%'], ['Typical miss', '±' + fmt(mean(errs.map(Math.abs)))], ['Tendency', (bias >= 0 ? '+' : '') + fmt(bias)]].map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');
+  const bands = [[0, 8000, 'Under 8k'], [8000, 9500, '8k–9.5k'], [9500, 11000, '9.5k–11k'], [11000, 99999, '11k+']];
+  $('ctrlTbl').innerHTML = '<tr><th>Target</th><th>Tries</th><th>Hit rate</th><th>Average miss</th><th>Tendency</th></tr>' + bands.map(([a, b, l]) => { const x = t.filter(s => s.target >= a && s.target < b); if (!x.length) return ''; const e = x.map(s => s.sp - s.target), h = x.filter(s => Math.abs(s.sp - s.target) <= (s.tol || cfg.ttol)).length, m = mean(e); return `<tr><td>${l}</td><td>${x.length}</td><td>${Math.round(h / x.length * 100)}%</td><td>±${fmt(mean(e.map(Math.abs)))}</td><td>${m >= 0 ? 'over ' : 'under '}${fmt(Math.abs(m))}</td></tr>`; }).join('');
+}
+
+/* ---------- events ---------- */
+$('wStart').onclick = () => { warm.on = true; warmStep(0); };
+$('wNext').onclick = () => { if (warm.on) warmStep(warm.i + 1); };
+$('wStop').onclick = () => { clearInterval(warm.iv); warm.on = false; warm.i = -1; $('wStepNo').textContent = 'Stopped'; $('wName').textContent = 'Ready when you are'; $('wTime').textContent = ''; $('wTip').textContent = 'Start again any time.'; warmRender(); };
+$('sCueMode').onchange = () => { cfg.cueMode = $('sCueMode').value; saveCfg(); };
+$('sReset').onchange = () => { cfg.resetCue = $('sReset').checked; saveCfg(); };
+$('cueList').addEventListener('click', e => { const b = e.target.closest('[data-cue]'); if (!b) return; cfg.cues = cues().filter((_, i) => i !== +b.dataset.cue); saveCfg(); renderCoach(); });
+$('cueForm').addEventListener('submit', e => { e.preventDefault(); const v = $('cueIn').value.trim(); if (v) { cfg.cues = [...cues(), v]; saveCfg(); } $('cueIn').value = ''; renderCoach(); });
+$('cueTest').onclick = async () => { for (const c of cues()) await sayWait(c); };
+$('cueReset').onclick = () => { cfg.cues = [...DEFAULT_CUES]; saveCfg(); renderCoach(); };
+$('sTmode').onchange = () => { cfg.tmode = $('sTmode').value; saveCfg(); pickTarget(); renderCoach(); };
+[['sTfixed', 'tfixed'], ['sTmin', 'tmin'], ['sTmax', 'tmax'], ['sTtol', 'ttol']].forEach(([id, k]) => $(id).addEventListener('change', () => { const v = +$(id).value; if (v > 0) { cfg[k] = v; saveCfg(); pickTarget(); } }));
+$('tNew').onclick = () => { pickTarget(); if (target) say('Target ' + target); };
+$('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.t); });
+document.querySelector('.home').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+$('btnConnect').onclick = connect;
+$('btnSync').onclick = syncHistory;
+$('btnStop').onclick = () => stopTimer(false);
+$('btnStartT').onclick = () => startTimer(shots[shots.length - 1]);
+$('combos').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; cfg.combo = b.dataset.c; saveCfg(); renderPractice(); });
+$('comboForm').addEventListener('submit', e => { e.preventDefault(); const v = $('comboIn').value.trim().slice(0, 60); if (v && !cfg.combos.includes(v)) { cfg.combos.push(v); cfg.combo = v; saveCfg(); } $('comboIn').value = ''; renderPractice(); });
+$('quickForm').addEventListener('submit', e => { e.preventDefault(); const v = +$('quickIn').value; if (v > 0 && v < 30000) { const s = addShot(v, { src: 'manual' }); afterLaunch(s); $('quickIn').value = ''; } });
+let delArm = null;
+$('histList').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; if (delArm === b.dataset.del) { removeShot(b.dataset.del); delArm = null; } else { delArm = b.dataset.del; b.textContent = 'Tap again'; } });
+$('histDay').onchange = renderHistory;
+$('range').onchange = renderAnalysis;
+$('importForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const raw = $('importIn').value.trim();
+  if (raw.startsWith('{')) {
+    try {
+      const pack = JSON.parse(raw); if (!pack.ll || !Array.isArray(pack.shots)) throw new Error();
+      let n = 0; pack.shots.forEach(s => { if (s && s.id && typeof s.sp === 'number' && s.sp > 0 && s.sp < 30000) { const c = { ...s, id: String(s.id).replace(/[^\w.-]/g, '').slice(0, 60), src: s.src || 'standalone' }; if (!db) { if (!shots.some(x => x.id === c.id)) shots.push(c); } else saveShot(c); n++; } });
+      if (!db) { sortShots(); lsSet('ll_shots', shots); renderAll(); }
+      $('importIn').value = ''; $('importMsg').textContent = `Added ${n} launches from Bluefy. Repeats are skipped.`;
+    } catch (x) { $('importMsg').textContent = 'That doesn’t look like launches copied from the standalone app.'; }
+    return;
+  }
+  const nums = $('importIn').value.split(/[\s,;]+/).map(x => +x.replace(/[^\d]/g, '')).filter(x => x > 500 && x < 30000);
+  if (!nums.length) { $('importMsg').textContent = 'No launch numbers found.'; return; }
+  const [Y, M, D] = $('importDate').value.split('-').map(Number), base = new Date(Y, M - 1, D, 12).getTime();
+  nums.forEach((v, i) => addShot(v, { t: base + i * 1000, src: 'import', combo: '' }));
+  $('importIn').value = ''; $('importMsg').textContent = `Added ${nums.length} launches to ${$('importDate').value}.`;
+});
+$('btnExport').onclick = async () => {
+  const rows = [['day', 'time', 'launch_power', 'combo', 'spin_seconds', 'source']].concat(shots.map(s => [s.day, new Date(s.t).toLocaleTimeString(), s.sp, s.combo, s.spin ?? '', s.src]));
+  const csv = rows.map(r => r.map(c => /[",\n]/.test(String(c)) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(',')).join('\n');
+  if (downloads) { try { await downloads.save({ filename: 'launches-' + today() + '.csv', data: new Blob([csv], { type: 'text/csv' }) }); return; } catch (e) { if (e.code === 'declined') return; } }
+  const o = $('csvOut'); o.hidden = false; o.value = csv; o.select();
+};
+const num = (id, k, min) => $(id).addEventListener('change', () => { const v = +$(id).value; if (!isNaN(v) && v >= min) { cfg[k] = v; saveCfg(); renderAll(); } });
+num('sGoal', 'goal', 1000); num('sCap', 'cap', 1); num('sDelay', 'delay', 0); num('sLow', 'low', 0);
+$('sCount').onchange = () => { cfg.countdown = $('sCount').checked; saveCfg(); };
+$('sVoice').onchange = () => { cfg.voice = $('sVoice').checked; saveCfg(); };
+$('sRaw').onchange = () => { cfg.rawlog = $('sRaw').checked; saveCfg(); };
+$('sSvc').onchange = () => { cfg.svc = $('sSvc').value.trim(); saveCfg(); };
+
+/* ---------- start ---------- */
+cfg = { ...cfg, ...lsGet('ll_cfg', {}) };
+shots = lsGet('ll_shots', []); sortShots();
+if (!navigator.bluetooth) $('bleNote').innerHTML = '<div class="note">Bluetooth isn’t available here. On iPhone, open this page in the free Bluefy browser to connect your Battle Pass. Everything else works here.</div>';
+pickTarget(); tiles(); renderAll();
+window.__ll = { decode, handle, addShot, get shots() { return shots; } };
+(async () => {
+  if (!window.claude?.use) return;
+  claude.use('tts').then(t => { tts = t; }).catch(() => {});
+  claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
+  const d = await claude.use('db').catch(() => null);
+  if (!d) return;
+  db = d; store = 'db';
+  d.doc('config/main').get().then(s => { if (s.exists) { cfg = { ...cfg, ...s.data() }; lsSet('ll_cfg', cfg); pickTarget(); renderAll(); } }).catch(() => {});
+  d.collection('shots').onSnapshot(snap => {
+    shots = snap.docs.map(x => ({ ...x.data(), id: x.id })); sortShots(); renderAll();
+  }, err => { log('Storage: ' + (err.code || err.message)); });
+})();
+}
+</script>
+</body></html>
