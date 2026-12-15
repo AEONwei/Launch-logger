@@ -127,6 +127,8 @@ nav button.on{color:var(--acc)}
 .brace{position:absolute;left:6%;right:6%;bottom:12%;z-index:3;background:rgba(10,8,7,.82);border:2px solid #FF2A1A;padding:8px 10px;text-align:center;animation:pulse .6s ease-in-out infinite alternate}
 .brace b{display:block;font:400 26px/1 "IM Fell English SC",serif;color:#FF2A1A;letter-spacing:.12em}.brace span{display:block;font:13px Inter,sans-serif;color:var(--bone);margin:4px 0}.brace em{font:600 14px Inter,sans-serif;color:#F2C98A;font-style:normal}
 .bb{position:relative;height:14px;background:#2a1210;margin:6px 0;border:1px solid #5a2a22}.bb .zone{position:absolute;top:0;bottom:0;left:73%;width:23%;background:rgba(242,201,138,.35);border-left:2px solid #F2C98A;border-right:2px solid #F2C98A}.bb i{position:absolute;top:-3px;bottom:-3px;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 8px #fff}
+.aim{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 4px}.aim span{font:700 11px Inter,sans-serif;letter-spacing:.15em;color:#FF2A1A}.aim button{background:#1a1110;border:1px solid #5a2a22;color:#d9c8b4;padding:6px 10px;font:600 13px Inter,sans-serif;border-radius:3px}.aim button.on{background:#FF2A1A;color:#0b0a10;border-color:#FF2A1A}.aim small{font-weight:400;opacity:.85}
+.aimhelp{font:13px/1.4 Inter,sans-serif!important;color:#c9a27a!important;margin:0 0 10px!important}
 .lg{height:6px;background:#1c1412;border:1px solid #3a2a26;margin:3px 0;width:110px}.lg i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fd1a8,#7a5cff,#ff6fd8);transition:width .4s}.lg.full{box-shadow:0 0 10px #7a5cff;animation:lgp .5s ease-in-out infinite alternate}@keyframes lgp{to{box-shadow:0 0 18px #3fd1a8}}
 .limbtn{background:linear-gradient(90deg,#3fd1a8,#7a5cff,#ff6fd8)!important;color:#0b0a10!important;font-weight:700;animation:lgp .5s ease-in-out infinite alternate}
 .brace.lim{border-color:#7a5cff;animation:none;box-shadow:0 0 18px rgba(122,92,255,.6)}.brace.lim b{color:#b9a6ff}.brace.ult{border-color:#3fd1a8;box-shadow:0 0 28px rgba(63,209,168,.8)}.brace.ult b{color:#9ff5dc}
@@ -351,7 +353,7 @@ nav button.on{color:var(--acc)}
 
   <section id="tab-battle" hidden>
     <div class="bhead"><h1>Battle</h1><div class="seg" id="bView"><button data-v="2d">2D</button><button data-v="25d">2.5D</button><button data-v="3d">3D</button></div></div>
-    <div class="bconn"><span id="bConnTxt">Battle Pass not connected</span><button class="small" id="bConn">Connect</button></div>
+    <div class="bconn"><span id="bConnTxt">Battle Pass not connected</span><span class="row" style="gap:6px"><button class="small" id="bMusic">♪ Music on</button><button class="small" id="bConn">Connect</button></span></div>
     <div class="seg wide" id="bMode"><button data-m="hunt" class="on">Hunt</button><button data-m="run">The Long Night · run</button></div>
     <div class="bstage" id="bStage"><canvas id="bCanvas" width="400" height="250"></canvas><div id="b3d" hidden></div><div class="grain"></div><div id="bFlash"></div><div class="bfx" id="bFx"></div>
       <div class="brace" id="bBrace" hidden><b>LIMIT BREAK</b><span id="bBraceTxt"></span><div class="bb"><span class="zone"></span><i id="bBraceBar"></i></div><em id="bBraceSec"></em></div></div>
@@ -360,7 +362,7 @@ nav button.on{color:var(--acc)}
       <div class="bme"><b id="bHeroName">Grei</b><div class="hearts" id="bHearts"></div><div class="lg"><i id="bLim"></i></div><small id="bTurns"></small></div>
       <div class="bfoe"><img id="bFoePor" src="battle/oni_face_idle.webp" alt=""><div><b id="bMonName"></b><div class="hp"><i id="bHp"></i></div><small id="bHpTxt"></small></div></div>
     </div>
-    <div class="bmsg"><p id="bMsg"></p><p class="relicline" id="bRelics"></p><div id="bPick" hidden></div>
+    <div class="bmsg"><p id="bMsg"></p><p class="relicline" id="bRelics"></p><div class="aim" id="bAim"><span>AIM</span><button data-a="core" class="on">Core</button><button data-a="head">Head <small id="bAimT"></small></button><button data-a="arms">Arms</button><button data-a="legs">Legs</button></div><p class="aimhelp" id="bAimHelp"></p><div id="bPick" hidden></div>
       <div class="row"><button class="pri" id="bStart">Fight</button><button class="pri limbtn" id="bLimit" hidden>LIMIT ✦</button><form id="bManual" class="row"><input id="bIn" type="number" inputmode="numeric" placeholder="Enter RPM"><button class="small">Strike</button></form></div></div>
     <h2 class="bh2">What you stand against</h2>
     <div class="mons" id="bMons"></div>
@@ -1395,4 +1397,5 @@ window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } }
 }
 </script>
 <script src="battle.js"></script>
+<script src="music.js"></script>
 </body></html>

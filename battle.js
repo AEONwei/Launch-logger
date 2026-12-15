@@ -56,17 +56,28 @@
 
   /* ---------- fight logic ---------- */
   const has = id => run && run.relics.includes(id);
+  // AIM (VATS-style): pick a body part before you rip. Each asks for a different launch.
+  let aim = 'core';
+  const rollT = () => 8500 + 500 * Math.floor(Math.random() * 6);
+  const AIMS = {
+    core: { n: 'Core', d: () => 'Full damage. No conditions.' },
+    head: { n: 'Head', d: () => `Precision: land within 500 of ${fmt(fight ? fight.aimT : 10000)} for ×2 damage through armour. Miss the band and it only grazes (×0.6).` },
+    arms: { n: 'Arms', d: () => 'Disarm: 9,000+ weakens its next strike by 1,500, easier to block. Under 9,000 does ×0.8.' },
+    legs: { n: 'Legs', d: () => 'Cripple: ×0.8 damage, but at 7,000+ it can’t strike back this turn.' }
+  };
+  function aimUI() { document.querySelectorAll('#bAim [data-a]').forEach(b => b.classList.toggle('on', b.dataset.a === aim));
+    $('bAimT').textContent = fight && !fight.over ? fmt(fight.aimT) : ''; $('bAimHelp').textContent = AIMS[aim].d(); }
   function foe() { const m = MON[fight ? fight.mi : sel]; if (!run) return m; const k = 1 + .12 * (run.stage - 1); return { ...m, hp: Math.round(m.hp * k / 1000) * 1000, turns: m.turns + (has('patience') ? 1 : 0) }; }
   function start() {
     if (mode === 'run' && !run) { run = { stage: 1, relics: [], hearts: 3, coins: 0, last: 0, mom: 0, venge: false, limit: 0 }; }
     if (mode === 'run') sel = (run.stage - 1) % MON.length;
     else if (!unlocked(sel)) return;
     const m = foe();
-    fight = { mi: sel, hp: m.hp, max: m.hp, turns: m.turns, turn: 0, hearts: run ? run.hearts : 3, over: false, result: null, log: [], warded: false, limit: run ? run.limit : 0 };
+    fight = { mi: sel, hp: m.hp, max: m.hp, turns: m.turns, turn: 0, hearts: run ? run.hearts : 3, over: false, result: null, log: [], warded: false, limit: run ? run.limit : 0, aimT: rollT(), disarm: 0 };
     Object.assign(A, { hero: 'idle', mon: 'idle', hx: 0, mx: 0, fade: 1, q: [] });
     msg(`${run ? 'Stage ' + run.stage + '. ' : ''}${m.name} stands before you. ${m.why} ${m.note}`);
     LL.say((run ? 'Stage ' + run.stage + '. ' : '') + m.name);
-    hud(); portrait('determined'); $('bPick').hidden = true;
+    hud(); portrait('determined'); $('bPick').hidden = true; $('bStart').textContent = 'Restart';
   }
   function hit(sp, isPB) {
     if (!fight || fight.over) return false;
@@ -81,13 +92,18 @@
       if (has('blade')) dmg *= 1.15;
       if (has('echo')) dmg *= 1.25;
       if (m.half && sp < m.half && !has('pierce')) { dmg /= 2; tag = 'RESISTED'; }
-      if (m.armor && !has('pierce')) dmg -= m.armor;
+      let noArmor = false;
+      if (aim === 'head') { if (Math.abs(sp - fight.aimT) <= 500) { dmg *= 2; tag = 'HEADSHOT'; noArmor = true; } else { dmg *= .6; tag = tag || 'GRAZED'; } fight.aimT = rollT(); }
+      else if (aim === 'arms') { if (sp >= 9000) { fight.disarm += 1500; tag = tag || 'DISARMED'; } else dmg *= .8; }
+      else if (aim === 'legs') { dmg *= .8; if (sp >= 7000) { fight.crippled = true; tag = tag || 'CRIPPLED'; } }
+      if (m.armor && !has('pierce') && !noArmor) dmg -= m.armor;
       dmg = Math.max(0, Math.round(dmg));
     }
     fight.hp = Math.max(0, fight.hp - dmg); fight.turn++;
     if (run) { run.last = sp; if (has('mom')) run.mom += 600; }
     gain(25 * Math.min(1.5, sp / 10000));
     let counter = fight.hp > 0 && sp < m.guard;
+    if (fight.crippled) { fight.crippled = false; if (counter) { counter = false; tag = 'CRIPPLED'; } }
     if (counter && has('ward') && !fight.warded) { fight.warded = true; counter = false; tag = tag || 'WARDED'; }
     const win = fight.hp <= 0, lose = !win && !counter && fight.turn >= m.turns;
     fight.log.push({ sp, dmg, tag });
@@ -117,11 +133,12 @@
     if (!fight || fight.over) return;
     const now = performance.now(), strike = now + WIND_MS;
     const pow = Math.round(((m.strike || 10000) + (run ? 300 * Math.floor((run.stage - 1) / MON.length) : 0) + (Math.random() - .5) * 1000) / 100) * 100;
-    fight.brace = { start: now, strike, until: strike + WIN_MS, m, pow, said: {} };
+    const dis = fight.disarm; fight.disarm = 0; const pw = Math.max(6000, pow - dis);
+    fight.brace = { start: now, strike, until: strike + WIN_MS, m, pow: pw, said: {} };
     A.mon = 'attack'; A.mx = .5; portrait('determined');
-    boxShow('COUNTER · ' + fmt(pow), `It strikes with ${fmt(pow)}. Rip on “NOW” with ${fmt(pow)}+ to block it.`);
-    msg(`${m.name} winds up a ${fmt(pow)} strike. Load up. Time your rip to the blow and beat ${fmt(pow)} to block it and throw it back.`);
-    LL.say(`Incoming ${fmt(pow)}. Load up`); LL.beep(700, .1); setTimeout(() => LL.beep(900, .12), 140);
+    boxShow('COUNTER · ' + fmt(pw), `It strikes with ${fmt(pw)}${dis ? ` (disarmed −${fmt(dis)})` : ''}. Rip on “NOW” with ${fmt(pw)}+ to block it.`);
+    msg(`${m.name} winds up a ${fmt(pw)} strike. Load up. Time your rip to the blow and beat ${fmt(pw)} to block it and throw it back.`);
+    LL.say(`Incoming ${fmt(pw)}. Load up`); LL.beep(700, .1); setTimeout(() => LL.beep(900, .12), 140);
   }
   // LIMIT: FF8-style chain. Three timed rips, each on-beat rip raises the multiplier;
   // land all three on the beat and the ultimate opens.
@@ -211,7 +228,7 @@
     const turns = fight ? fight.turns : m.turns;
     $('bTurns').textContent = (run ? `Stage ${run.stage} · ` : '') + (fight && !fight.over ? `${turns - fight.turn} of ${turns} launches left` : `${turns} launches`);
     $('bRelics').innerHTML = run && run.relics.length ? run.relics.map(id => `<span class="rchip" title="${RELICS.find(r => r.id === id).name}">${icon(id, 30)}</span>`).join('') : (mode === 'run' ? `Best run: ${LL.cfg.bestRun || 0} stages` : '');
-    $('bHeroName').textContent = LL.cfg.name || 'Grei';
+    $('bHeroName').textContent = LL.cfg.name || 'Grei'; aimUI();
     const lim = fight ? fight.limit : (run ? run.limit : 0); $('bLim').style.width = lim + '%'; $('bLim').parentNode.classList.toggle('full', lim >= 100);
     $('bLimit').hidden = !(fight && !fight.over && lim >= 100 && !fight.brace && !fight.chain);
   }
@@ -431,14 +448,17 @@
   $('bView').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) setView(b.dataset.v); });
   $('bMons').addEventListener('click', e => { const b = e.target.closest('[data-mi]'); if (!b || b.disabled) return; sel = +b.dataset.mi; if (!fight || fight.over) { fight = null; A.fade = 1; A.hero = 'idle'; } renderList(); hud(); msg(MON[sel].note); });
   $('bLimit').onclick = limitStart;
+  $('bAim').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; aim = b.dataset.a; LL.beep(800, .05); aimUI(); });
+  $('bMusic').onclick = () => { const o = window.LLMusic && LLMusic.toggle(); $('bMusic').textContent = o ? '♪ Music on' : '♪ Music off'; };
   $('bStart').onclick = () => { if (!run && fight && fight.over && fight.result === 'win' && MON[fight.mi + 1]) sel = fight.mi + 1; start(); renderList(); $('bStart').textContent = 'Restart'; };
   $('bMode').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m; run = null; fight = null; A.fade = 1; A.hero = 'idle'; $('bPick').hidden = true; $('bStart').hidden = false; $('bStart').textContent = mode === 'run' ? 'Begin run' : 'Fight';
     document.querySelectorAll('#bMode button').forEach(x => x.classList.toggle('on', x === b)); if (mode === 'run') sel = 0; renderList(); hud();
     msg(mode === 'run' ? 'A run: face each foe in turn. Between stages, choose a relic that bends the rules. Foes grow stronger each stage. One run ends when your hearts do.' : `Choose a foe. ${MON[sel].why}`); });
   $('bManual').addEventListener('submit', e => { e.preventDefault(); const v = +$('bIn').value; if (!(v > 0 && v < 30000)) return; if (!$('bPick').hidden) { msg('Choose a relic first, then launch.'); return; } if (!fight || (fight.over && !fight.brace && !fight.chain)) start(); LL.afterLaunch(LL.addShot(v, { src: 'manual' })); $('bIn').value = ''; });
   window.LLBattle = {
-    render() { renderList(); hud(); setView(view); if (!fight) msg(`Pick a monster and tap Fight. Every real launch is an attack: your launch power is the damage. ${MON[sel].note}`); },
+    render() { $('bMusic').textContent = (window.LLMusic ? LLMusic.on() : true) ? '♪ Music on' : '♪ Music off'; renderList(); hud(); setView(view); if (!fight) msg(`Pick a monster and tap Fight. Every real launch is an attack: your launch power is the damage. ${MON[sel].note}`); },
     onLaunch(s, isPB) { const sec = $('tab-battle'); if (!sec || sec.hidden || s.warm) return; if (!$('bPick').hidden) { msg('Choose a relic first, then launch.'); return; } if (fight && fight.brace) { braceResolve(s.sp); return; } if (fight && fight.chain) { chainResolve(s.sp); return; } if (!fight || fight.over) start(); hit(s.sp, isPB); },
+    state() { return fight && !fight.over ? 'fight' : fight && fight.result === 'win' ? 'win' : 'idle'; },
     quick() { const i = MON.map((_, k) => k).filter(unlocked).pop(); sel = i; start(); }
   };
 })();

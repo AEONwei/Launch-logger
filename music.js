@@ -1,0 +1,106 @@
+// Original score for Launch Logger, synthesized live with Web Audio (no recordings).
+// title: a slow harp-and-flute theme in A minor for the home screen.
+// battle: a four-beat fanfare, then a driving D-minor loop. win: a short major flourish.
+(() => {
+  const $ = id => document.getElementById(id);
+  let ctx = null, master = null, cur = null, want = null, timer = null, unlocked = false;
+  const on = () => { try { return (window.LL && LL.cfg.music) !== false; } catch (e) { return true; } };
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+
+  /* ---------- voices ---------- */
+  function env(g, t, a, peak, d) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + d); }
+  function osc(type, m, t, dur, peak, a, cut) {
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = hz(m);
+    let node = o; if (cut) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; o.connect(f); node = f; }
+    node.connect(g); g.connect(master); env(g, t, a, peak, dur); o.start(t); o.stop(t + dur + .05);
+  }
+  const V = {
+    harp: (m, t, d) => { osc('triangle', m, t, Math.max(d, 1.2), .16, .005); osc('sine', m + 12, t, .6, .04, .005); },
+    flute: (m, t, d) => { osc('sine', m, t, d, .13, .12); osc('triangle', m, t, d, .03, .15); },
+    pad: (m, t, d) => { osc('sawtooth', m, t, d, .025, .4, 900); },
+    bass: (m, t, d) => { osc('triangle', m, t, d, .22, .01, 700); },
+    brass: (m, t, d) => { osc('sawtooth', m, t, d, .09, .02, 1800); osc('square', m - 12, t, d, .03, .02, 900); },
+    lead: (m, t, d) => { osc('square', m, t, d, .06, .01, 2400); osc('sawtooth', m + .08, t, d, .04, .01, 2000); },
+    kick: (m, t) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + .15); o.connect(g).connect(master); env(g, t, .002, .5, .2); o.start(t); o.stop(t + .25); },
+    snare: (m, t) => noise(t, .14, .22, 1800),
+    hat: (m, t) => noise(t, .04, .06, 7000),
+    timp: (m, t, d) => { osc('sine', m, t, d, .4, .005); noise(t, .08, .1, 400); }
+  };
+  let nbuf = null;
+  function noise(t, d, peak, hp) {
+    if (!nbuf) { nbuf = ctx.createBuffer(1, ctx.sampleRate * .5, ctx.sampleRate); const a = nbuf.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; }
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = nbuf; f.type = 'highpass'; f.frequency.value = hp;
+    s.connect(f).connect(g).connect(master); env(g, t, .002, peak, d); s.start(t); s.stop(t + d + .02);
+  }
+
+  /* ---------- score ---------- */
+  // each event: [step, midi, lengthInSteps, voice]
+  function seq(notes, voice, oct = 0) { const out = []; let s = 0; notes.forEach(([m, l]) => { if (m != null) out.push([s, m + oct, l, voice]); s += l; }); return out; }
+  const TITLE = (() => {
+    const arps = [[57, 64, 69, 72, 76, 72, 69, 64], [53, 60, 65, 69, 72, 69, 65, 60], [50, 57, 62, 65, 69, 65, 62, 57], [52, 59, 64, 68, 71, 68, 64, 59],
+      [48, 55, 60, 64, 67, 64, 60, 55], [55, 62, 67, 71, 74, 71, 67, 62], [57, 64, 69, 72, 76, 72, 69, 64], [52, 59, 64, 68, 71, 68, 64, 59]];
+    const ev = [];
+    arps.forEach((a, bar) => { a.forEach((m, i) => ev.push([bar * 8 + i, m, 2, 'harp'])); ev.push([bar * 8, a[0] - 12, 8, 'bass']); ev.push([bar * 8, a[2], 8, 'pad']); });
+    const mel = [[null, 8], [76, 4], [74, 2], [72, 2], [72, 6], [69, 2], [74, 4], [72, 2], [69, 2], [68, 8], [72, 4], [74, 2], [76, 2], [79, 6], [77, 2], [76, 4], [72, 4]];
+    return { bpm: 76, sub: 2, len: 64, intro: [], loop: ev.concat(seq(mel, 'flute').filter(e => e[0] < 64)) };
+  })();
+  const BATTLE = (() => {
+    // fanfare: dun, dun, dun... DUNNN (16th steps, 150 bpm)
+    const intro = []; const chord = [62, 65, 69, 74];
+    [[0, 2], [4, 2], [6, 2], [8, 8]].forEach(([s, l]) => { chord.forEach(m => intro.push([s, m, l, 'brass'])); intro.push([s, 38, l, 'timp']); });
+    [[12, 1], [13, 1], [14, 1], [15, 1]].forEach(([s]) => intro.push([s, 0, 1, 'snare']));
+    const ev = [], roots = [38, 34, 36, 33], pads = [[62, 65, 69], [58, 62, 65], [60, 64, 67], [61, 64, 69]];
+    roots.forEach((r, bar) => {
+      const b = bar * 16; [0, 0, 12, 0, 0, 12, 0, 10, 0, 0, 12, 0, 0, 12, 7, 12].forEach((o, i) => ev.push([b + i, r + o, 1, 'bass']));
+      pads[bar].forEach(m => ev.push([b, m, 16, 'pad']));
+      [0, 8].forEach(s => ev.push([b + s, 0, 1, 'kick'])); [4, 12].forEach(s => ev.push([b + s, 0, 1, 'snare']));
+      for (let s = 0; s < 16; s += 2) ev.push([b + s, 0, 1, 'hat']);
+    });
+    const N = null, mel = [[74, 2], [74, 2], [77, 2], [76, 2], [74, 2], [72, 2], [74, 4], [70, 4], [72, 2], [74, 2], [77, 2], [74, 2], [72, 2], [70, 2],
+      [72, 2], [72, 2], [76, 2], [74, 2], [72, 2], [70, 2], [72, 4], [73, 4], [76, 4], [79, 2], [77, 2], [76, 2], [73, 2]];
+    return { bpm: 150, sub: 4, len: 64, intro, introLen: 16, loop: ev.concat(seq(mel, 'lead')) };
+  })();
+  const WIN = { bpm: 150, sub: 4, len: 0, intro: [[0, 62, 1, 'brass'], [1, 66, 1, 'brass'], [2, 69, 1, 'brass'], [3, 74, 1, 'brass'], [4, 62, 12, 'brass'], [4, 66, 12, 'brass'], [4, 69, 12, 'brass'], [4, 74, 12, 'brass'], [4, 38, 12, 'timp'], [4, 78, 12, 'flute']], introLen: 16, loop: [] };
+  const TRACKS = { title: TITLE, battle: BATTLE, win: WIN };
+
+  /* ---------- scheduler ---------- */
+  function play(name) {
+    stop(); const tr = TRACKS[name]; if (!tr || !ctx) return;
+    const stepS = 60 / tr.bpm / tr.sub; let t0 = ctx.currentTime + .08, step = 0;
+    const introLen = tr.introLen || 0;
+    cur = { name, tr, stepS, t0, step };
+    master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(.0001, ctx.currentTime); master.gain.linearRampToValueAtTime(vol(), ctx.currentTime + .4);
+    timer = setInterval(() => {
+      const horizon = ctx.currentTime + .25;
+      while (cur.t0 + cur.step * stepS < horizon) {
+        const s = cur.step, t = cur.t0 + s * stepS;
+        if (s < introLen) tr.intro.forEach(e => { if (e[0] === s) V[e[3]](e[1], t, e[2] * stepS); });
+        else if (tr.len) { const ls = (s - introLen) % tr.len; tr.loop.forEach(e => { if (e[0] === ls) V[e[3]](e[1], t, e[2] * stepS); }); }
+        else if (s >= introLen + 24) { stop(); return; }
+        cur.step++;
+      }
+    }, 60);
+  }
+  const vol = () => .55;
+  function stop() { clearInterval(timer); timer = null; if (ctx && master) { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(.0001, ctx.currentTime, .15); } cur = null; }
+  function unlock() {
+    if (unlocked) return; try { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = .0001;
+      const comp = ctx.createDynamicsCompressor(); master.connect(comp).connect(ctx.destination); ctx.resume(); unlocked = true; } catch (e) {}
+  }
+  addEventListener('pointerdown', unlock, { capture: true }); addEventListener('keydown', unlock, { capture: true });
+
+  /* ---------- what should be playing ---------- */
+  function desired() {
+    if (!on()) return null;
+    const vis = id => { const s = $('tab-' + id); return s && !s.hidden; };
+    if (vis('home')) return 'title';
+    if (vis('battle')) { const st = window.LLBattle && LLBattle.state ? LLBattle.state() : 'idle'; return st === 'fight' ? 'battle' : st === 'win' ? 'win' : 'title'; }
+    return null;
+  }
+  setInterval(() => {
+    if (!unlocked) return; const d = desired();
+    if (d === want) return; want = d;
+    if (!d) stop(); else if (d === 'win') { if (!cur || cur.name !== 'win') play('win'); } else play(d);
+  }, 300);
+  window.LLMusic = { toggle() { LL.cfg.music = !on(); LL.saveCfg(); if (!on()) { stop(); want = null; } else want = undefined; return on(); }, on };
+})();
