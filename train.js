@@ -28,7 +28,13 @@
 
   /* ---------- sensor check: a reading much faster than the recorded launch can't be real ---------- */
   function blip(s) { if (!s.curve || !s.curve.length || !s.sp) return false; let n = s.curve.length; while (n && !s.curve[n - 1]) n--; const lim = 7500000 / s.sp * .9; return s.curve.slice(1, n).some(x => x < lim); }
-  function sensor() { const l = LL().shots.filter(s => s.src === 'live' && s.curve && s.curve.length).slice(-20), n = l.filter(blip).length; return { of: l.length, n, bad: l.length >= 8 && n / l.length >= .25 }; }
+  function sensor() { const l = LL().shots.filter(s => s.src === 'live' && s.curve && s.curve.length).slice(-20), n = l.filter(blip).length; return { of: l.length, n, list: l, bad: l.length >= 8 && n / l.length >= .25 }; }
+  function sensorCard() {
+    const b = sensor(), few = b.of < 8, state = few ? 'few' : b.bad ? 'bad' : b.n > 2 ? 'mid' : 'ok', T = { few: ['Not enough yet', `It needs 8 launches from a connected Battle Pass. You have ${b.of}.`], ok: ['Sensor looks good', b.n ? `${b.n} of your last ${b.of} launches had a stray reading. That’s normal.` : `Your last ${b.of} launches all read cleanly.`], mid: ['Keep an eye on it', `${b.n} of your last ${b.of} launches had a stray reading.`], bad: ['Needs a clean', `${b.n} of your last ${b.of} launches had a stray reading. That’s more than usual.`] }[state];
+    return `<div class="panel tksens ${state}" id="tkSensor"><h2>Sensor check</h2><b class="tkst1">${T[0]}</b><p>${T[1]}</p>${b.of ? `<div class="tksdots" role="img" aria-label="${b.n} of ${b.of} launches had stray readings">${b.list.map(s => `<i class="${blip(s) ? 'x' : ''}"></i>`).join('')}</div><p class="tkkey"><span class="cl">Clean</span><span class="cut">Stray reading</span><span>Newest on the right</span></p>` : ''}
+      <details><summary>What this checks</summary><p>The Battle Pass times the launcher as it spins. A stray reading is one that says you went much faster than your launch really was, which can’t be right. Dust, a loose fit or a shaky hold can cause it.</p><p>Your RPM is usually still correct. The speed chart and pull check are what can go wrong.</p></details>
+      ${state === 'bad' || state === 'mid' ? '<p class="tkfix"><b>Try this</b>Wipe the launcher and the Battle Pass where they meet, and click the Battle Pass on until it’s tight. Then do 5 launches. The dots on the right should turn clean.</p>' : ''}</div>`;
+  }
 
   /* ---------- sessions: a break of 15 minutes starts a new one ---------- */
   const BREAK = 15 * 60e3;
@@ -39,12 +45,14 @@
   const r250 = v => Math.round(v / 250) * 250, smart = () => cfg().smart !== false;
   function level() { const v = mine().slice(-60).map(s => s.sp).sort((a, b) => a - b); return v.length < 10 ? null : Math.max(3000, Math.min(cfg().goal, r250(v[Math.floor(v.length * .8)]))); }
   function goal() { if (!smart()) return cfg().goal || 10000; return Math.min(cfg().step || level() || cfg().goal, cfg().goal) || 10000; }
-  let climb = [];
+  const climb = () => cfg().climb || [];
   function stepUp(s, prev) {
     if (!smart()) return; const c = cfg();
-    if (!c.step || !prev || s.t - prev.t > BREAK) { const l = level(); climb = []; if (l) { const n = c.step ? Math.max(l, c.step - 500) : l; if (n !== c.step) { c.step = Math.min(n, c.goal); LL().saveCfg(); } } }
-    if (!c.step) return; climb.push(s.sp >= c.step); climb = climb.slice(-5);
-    if (climb.filter(Boolean).length >= 3 && c.step < c.goal) { c.step = Math.min(c.goal, c.step + 250); climb = []; LL().saveCfg(); setTimeout(() => { LL().toast('Step goal up: ' + fmt(c.step)); LL().beep(1320, .2); LL().say('Step goal up. ' + c.step); }, 2600); }
+    if (!c.step || !prev || s.t - prev.t > BREAK) { const l = level(); c.climb = []; if (l) { const n = c.step ? Math.max(l, c.step - 500) : l; if (n !== c.step) { c.step = Math.min(n, c.goal); LL().saveCfg(); } } }
+    if (!c.step) return; c.climb = climb().concat(s.sp >= c.step ? 1 : 0).slice(-8); const last5 = c.climb.slice(-5);
+    // it moves both ways: 3 hits in 5 raises it, 8 misses in a row eases it down
+    if (c.climb.length >= 8 && !c.climb.some(Boolean) && c.step > 3000) { c.step = Math.max(3000, c.step - 250); c.climb = []; LL().saveCfg(); setTimeout(() => LL().toast('Step goal eased to ' + fmt(c.step)), 2600); return; }
+    LL().saveCfg(); if (last5.filter(Boolean).length >= 3 && c.step < c.goal) { c.step = Math.min(c.goal, c.step + 250); c.climb = []; LL().saveCfg(); setTimeout(() => { LL().toast('Step goal up: ' + fmt(c.step)); LL().beep(1320, .2); LL().say('Step goal up. ' + c.step); }, 2600); }
   }
 
   /* ---------- launch count from the Battle Pass's own counter, and rest ---------- */
@@ -83,17 +91,19 @@
     ['full', () => 'Make 5 full pulls in a row', 5, l => { let b = 0, r = 0; l.forEach(s => { const p = pull(s); if (p === 'full') r++; else if (p) r = 0; b = Math.max(b, r); }); return b; }],
     ['near', g => `Land 4 launches within 400 of ${fmt(g.near)}`, 4, (l, g) => l.filter(s => Math.abs(s.sp - g.near) <= 400).length],
     ['row', g => `Get 4 in a row over ${fmt(g.over)}`, 4, (l, g) => { let b = 0, r = 0; l.forEach(s => { r = s.sp >= g.over ? r + 1 : 0; b = Math.max(b, r); }); return b; }],
-    ['warm', () => 'Finish a warm-up', 8, (l, g, d) => LL().shots.filter(s => s.warm && s.day === d).length],
-    ['foe', () => 'Beat one foe', 1, (l, g, d) => (cfg().wins || []).filter(w => w.t && dayOf(w.t) === d && w.m !== 'oneshot' && w.m !== 'rhythm').length],
+    ['warm', g => `Make 8 easy launches under ${fmt(g.low)}`, 8, (l, g, d) => LL().shots.filter(s => s.day === d && s.player !== 2 && !s.bad && (s.warm || s.sp < g.low)).length],
+    ['sum', g => `Rip ${fmt(g.over * 12)} RPM in total`, g => g.over * 12, l => l.reduce((a, s) => a + s.sp, 0)],
     ['calm', g => `Land 3 in a row within 500 of each other, all over ${fmt(g.low)}`, 3, (l, g) => { let b = 0; for (let i = 0; i < l.length; i++) { let lo = l[i].sp, hi = lo, n = 0; for (let j = i; j < l.length; j++) { lo = Math.min(lo, l[j].sp); hi = Math.max(hi, l[j].sp); if (hi - lo > 500 || lo < g.low) break; n++; } b = Math.max(b, n); } return b; }]
   ];
   const REWARD = 60;
   function quest() {
     const d = dayOf(Date.now()); let q = store('ll_quest'); if (!q || q.d !== d || !QUESTS.some(x => x[0] === q.id)) { const g = goal(), i = Math.floor(new Date(d + 'T12:00:00').getTime() / 864e5); q = { d, id: QUESTS[i % QUESTS.length][0], g: { over: r250(g * .9), near: r250(g * .85), low: r250(g * .7) } }; if (mine().length >= 10 || LL().shots.length) store('ll_quest', q); }
-    const Q = QUESTS.find(x => x[0] === q.id), l = mine().filter(s => s.day === d), v = Math.min(Q[2], Q[3](l, q.g, d)), got = !!((cfg().quests || {})[d]);
-    return { id: q.id, d, text: Q[1](q.g), v: got ? Q[2] : v, of: Q[2], got, done: got || v >= Q[2] };
+    const Q = QUESTS.find(x => x[0] === q.id), l = mine().filter(s => s.day === d), of = typeof Q[2] === 'function' ? Q[2](q.g) : Q[2], v = Math.min(of, Q[3](l, q.g, d)), got = !!((cfg().quests || {})[d]);
+    return { id: q.id, d, text: Q[1](q.g), v: got ? of : v, of, got, done: got || v >= of };
   }
-  function checkQuest() { const q = quest(); if (!q.done || q.got) return; const c = cfg(); c.quests = { ...(c.quests || {}), [q.d]: REWARD }; LL().saveCfg(); LL().refreshGame(true); setTimeout(() => { LL().toast(`Daily quest done: +${REWARD} aurora`); LL().say('Daily quest done'); [880, 1100, 1480].forEach((f, i) => setTimeout(() => LL().beep(f, .14), i * 110)); }, 2000); }
+  // Every quest is counted from launches made anywhere in the app, and pays by itself. Nothing to start or claim.
+  let freshAt = 0;
+  function checkQuest() { if (LL().loading) return; const q = quest(); if (!q.done || q.got) return; const c = cfg(); freshAt = Date.now(); c.quests = { ...(c.quests || {}), [q.d]: REWARD }; LL().saveCfg(); LL().refreshGame(true); setTimeout(() => { LL().toast(`Daily quest done. The chest opened: +${REWARD} aurora`); LL().say('Daily quest done'); [880, 1100, 1480].forEach((f, i) => setTimeout(() => LL().beep(f, .14), i * 110)); }, 2000); }
 
   /* ---------- streak bonus for battles: consistency pays ---------- */
   let flow = 0; const flowAt = () => Math.round(goal() * .8);
@@ -111,10 +121,9 @@
   const tabOn = t => { const e = $('tab-' + t); return e && !e.hidden; };
 
   /* ---------- screens ---------- */
-  const st = (k, v, c = '') => `<div class="stat"><small>${k}</small><b${c ? ` class="${c}"` : ''}>${v}</b></div>`;
   function bars(l, g) { const mx = Math.max(g, ...l.map(s => s.sp)); return `<div class="tkbars" role="img" aria-label="${l.length} launches, best ${fmt(Math.max(...l.map(s => s.sp)))}"><s style="bottom:${g / mx * 100}%"></s>${l.map(s => `<i class="${s.sp >= g ? 'hi' : pull(s) === 'cut' ? 'cut' : ''}" style="height:${Math.max(3, s.sp / mx * 100)}%"></i>`).join('')}</div>`; }
   function facts(l) {
-    const v = l.map(s => s.sp), judged = l.filter(s => pull(s)), cut = judged.filter(s => pull(s) === 'cut').length, gaps = l.slice(1).map((s, i) => (s.t - l[i].t) / 1000), third = Math.floor(v.length / 3);
+    const v = l.map(s => s.sp), judged = l.filter(s => pull(s)), cut = judged.filter(s => pull(s) === 'cut').length, gaps = l.slice(1).map((s, i) => s.est || l[i].est ? null : (s.t - l[i].t) / 1000).filter(x => x != null), third = Math.floor(v.length / 3);
     const f = { n: l.length, avg: avg(v), best: Math.max(...v), run: bestRun(l, 10) || bestRun(l, 5), full: judged.length ? Math.round((1 - cut / judged.length) * 100) : null, gap: med(gaps), sd: dev(v), fall: third >= 4 ? avg(v.slice(-third)) / avg(v.slice(0, third)) - 1 : 0, blips: l.filter(blip).length };
     f.tip = f.full != null && f.full < 70 && judged.length >= 6 ? ['Finish the pull', `${cut} of ${judged.length} pulls were still speeding up when the Bey left. Pull all the way through before you think about power.`]
       : f.gap && f.gap < 4 && f.n >= 10 ? ['Slow down', `You reloaded about every ${f.gap.toFixed(1)} seconds. Wait for the pace cue so each pull gets a full setup.`]
@@ -123,28 +132,56 @@
       : ['Keep this rhythm', `Steady set. Your launches stayed within about ±${fmt(f.sd)} of each other.`];
     return f;
   }
+  // what each number in the report measures, and what this session's value means
+  const EXPLAIN = {
+    run: f => ['Best in a row', `The highest average you held across ${f.run ? f.run.list.length : 1} launches back to back. One lucky rip can't lift it much.`, `This is your dependable power. You can repeat about ${fmt(f.run ? f.run.avg : f.best)} when you're locked in.`],
+    n: f => ['Launches', 'How many launches you made in this session. A break of 15 minutes starts a new one. Warm-ups don’t count.', f.n >= 60 ? `${f.n} is a big session. Quality usually drops before you notice, so check if your bars get shorter toward the end.` : f.n >= 20 ? `${f.n} is a solid amount to learn from.` : `${f.n} is a short session, so treat the averages as a rough guide.`],
+    avg: f => ['Average', 'Every launch added up, then divided by how many you made. Weak and cut-short pulls bring it down.', `You averaged ${fmt(f.avg)}, and your best was ${fmt(f.best)}. ${f.avg / f.best > .8 ? 'That’s a small gap, so you’re consistent.' : 'That gap is the room you can gain by repeating your good pulls.'}`],
+    best: f => ['Best', 'Your single strongest launch of the session, in true RPM. Game bonuses are never included.', `${fmt(f.best)} is what your body can do right now. The goal is to bring your average closer to it.`],
+    full: f => ['Not cut short', 'How many of your pulls reached top speed before the Bey left. A cut-short pull was still speeding up, so power was left behind. Unclear readings are skipped.', f.full == null ? 'There weren’t enough clear readings this time.' : f.full >= 85 ? `${f.full}% is strong. Keep pulling all the way through.` : `${f.full}% means about ${Math.max(1, Math.round((100 - f.full) / 10))} in 10 pulls ended early. Finishing those is the easiest power to gain.`],
+    gap: f => ['Pace', 'The usual time between one launch and the next. It’s the middle value, so one long break doesn’t change it.', !f.gap ? 'There weren’t enough launches to tell.' : f.gap < 4 ? `${f.gap.toFixed(1)} seconds is quick. Around 6 gives you time to reset your grip and stance.` : f.gap <= 10 ? `${f.gap.toFixed(1)} seconds gives you time to set up each pull.` : `${f.gap.toFixed(1)} seconds is relaxed, which is good for full-power pulls.`],
+    sd: f => ['Spread', 'How far your launches usually land from your average. Smaller means steadier.', `Most of your launches landed between about ${fmt(f.avg - f.sd)} and ${fmt(f.avg + f.sd)}. ${f.sd / f.avg > .22 ? 'That’s wide, so work on repeating one pull before adding power.' : 'That’s steady.'}`]
+  };
+  let tell = '';
+  const big = (k, label, v, c = '') => `<button class="stat${tell === k ? ' on' : ''}" data-tk="tell-${k}" aria-expanded="${tell === k}"><small>${label}</small><b${c ? ` class="${c}"` : ''}>${v}</b></button>`;
+  const explain = (f, keys) => { if (!keys.includes(tell)) return ''; const [t, what, you] = EXPLAIN[tell](f); return `<div class="tkexp" role="status"><b>${t}</b><p>${what}</p><p class="me">${you}</p></div>`; };
   let pick = null;
   function renderSession() {
-    const el = $('tkSession'); if (!el) return; const all = sessions(); if (!all.length) { el.innerHTML = '<div class="panel"><p class="mute" style="margin:0">Your first session shows up here after a few launches.</p></div>'; return; }
+    const el = $('tkSession'); if (!el) return; const all = sessions(); if (!all.length) { el.innerHTML = '<div class="panel"><p class="mute" style="margin:0">Your first session shows up here after a few launches.</p></div>' + sensorCard(); return; }
     const i = pick == null || pick >= all.length ? all.length - 1 : pick, l = all[i], f = facts(l), p = all[i - 1] && facts(all[i - 1]), d = p ? f.avg - p.avg : 0, c = count(l[0].day);
     el.innerHTML = `<div class="tkpick"><button class="small" data-tk="prev" ${i ? '' : 'disabled'} aria-label="Earlier session">‹</button><b>${new Date(l[0].t).toLocaleDateString([], { month: 'short', day: 'numeric' })}, ${clock(l[0].t)}–${clock(l[l.length - 1].t)}</b><button class="small" data-tk="next" ${i < all.length - 1 ? '' : 'disabled'} aria-label="Later session">›</button></div>
-      <div class="panel tkhero"><small>Best ${f.run ? f.run.list.length : 1} in a row</small><b>${fmt(f.run ? f.run.avg : f.best)}</b><span>${p ? `Average ${d >= 0 ? 'up' : 'down'} ${fmt(Math.abs(d))} on the session before` : 'Your first session on record'}</span></div>
-      <div class="stats" style="margin-bottom:12px">${st('Launches', f.n)}${st('Average', fmt(f.avg))}${st('Best', fmt(f.best), 'gold')}${st('Not cut short', f.full == null ? '—' : f.full + '%')}${st('Pace', f.gap ? f.gap.toFixed(1) + ' s' : '—')}${st('Spread', '±' + fmt(f.sd))}</div>
+      <button class="panel tkhero${tell === 'run' ? ' on' : ''}" data-tk="tell-run" aria-expanded="${tell === 'run'}"><small>Best ${f.run ? f.run.list.length : 1} in a row</small><b>${fmt(f.run ? f.run.avg : f.best)}</b><span>${p ? `Average ${d >= 0 ? 'up' : 'down'} ${fmt(Math.abs(d))} on the session before` : 'Your first session on record'}</span></button>${explain(f, ['run'])}
+      <p class="mute" style="margin:0 0 8px;font-size:14px">Tap any number to see what it means.</p>
+      <div class="stats tkstats" style="margin-bottom:12px">${big('n', 'Launches', f.n)}${big('avg', 'Average', fmt(f.avg))}</div>${explain(f, ['n', 'avg'])}
+      <div class="stats tkstats" style="margin-bottom:12px">${big('best', 'Best', fmt(f.best), 'gold')}${big('full', 'Not cut short', f.full == null ? '—' : f.full + '%')}</div>${explain(f, ['best', 'full'])}
+      <div class="stats tkstats" style="margin-bottom:12px">${big('gap', 'Pace', f.gap ? f.gap.toFixed(1) + ' s' : '—')}${big('sd', 'Spread', '±' + fmt(f.sd))}</div>${explain(f, ['gap', 'sd'])}
       <div class="panel"><h2>Every launch</h2>${bars(l, goal())}<p class="tkkey"><span class="hi">At step goal</span><span class="cut">Cut short</span><span class="ln">Step goal ${fmt(goal())}</span></p></div>
       <div class="panel tktip"><small>Work on this next</small><b>${f.tip[0]}</b><p>${f.tip[1]}</p></div>
-      <div class="panel"><h2>That day</h2><p style="margin:0">${c.real} launches in total, ${c.logged} saved here.${c.missed ? ` ${c.missed} weren’t saved.` : ''}</p>${f.blips ? `<p class="mute" style="margin:6px 0 0">${f.blips} launches had stray sensor readings.</p>` : ''}</div>
+      <div class="panel"><h2>That day</h2><p style="margin:0">${c.real} launches in total, ${c.logged} saved here.${c.missed ? ` ${c.missed} weren’t saved.` : ''}</p></div>${sensorCard()}
       <button class="small" data-tk="copy">Copy this report</button>`;
     el.dataset.txt = `Launch Logger session ${new Date(l[0].t).toLocaleString()}\n${f.n} launches, average ${fmt(f.avg)}, best ${fmt(f.best)}, best ${f.run ? f.run.list.length : 1} in a row ${fmt(f.run ? f.run.avg : f.best)}\nNot cut short ${f.full == null ? 'unknown' : f.full + '%'}, pace ${f.gap ? f.gap.toFixed(1) : '?'} s, spread ±${fmt(f.sd)}\nNext: ${f.tip[0]}. ${f.tip[1]}`;
     el.dataset.i = i;
   }
-  function questCard() { const q = quest(); return `<button class="tkquest${q.done ? ' done' : ''}" data-tk="quest"><small>Daily quest${q.done ? ' · done' : ` · +${REWARD} aurora`}</small><b>${q.text}</b><span class="tkbar"><i style="width:${q.v / q.of * 100}%"></i></span><em>${q.v} / ${q.of}</em></button>`; }
+  // a little pixel treasure chest: closed and glowing while the reward waits, open once it's yours
+  const px = (c, l) => l.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`).join('');
+  const CHEST = {
+    shut: `<svg viewBox="0 0 20 17">${px('#211F25', [[2, 2, 16, 1], [1, 3, 18, 13], [2, 16, 16, 1]])}${px('#815630', [[2, 3, 16, 5], [2, 9, 16, 6]])}${px('#B5784C', [[2, 3, 16, 1], [2, 9, 16, 1]])}${px('#59432E', [[2, 7, 16, 1], [2, 14, 16, 1]])}${px('#FF9D3B', [[4, 3, 2, 12], [14, 3, 2, 12]])}${px('#F2C98A', [[4, 3, 1, 12], [14, 3, 1, 12], [8, 6, 4, 5]])}${px('#E07828', [[8, 10, 4, 1]])}${px('#211F25', [[9, 8, 2, 2]])}</svg>`,
+    open: `<svg viewBox="0 0 20 17">${px('#211F25', [[2, 0, 16, 1], [1, 1, 18, 6], [1, 8, 18, 8], [2, 16, 16, 1]])}${px('#59432E', [[2, 1, 16, 4]])}${px('#3C3027', [[3, 2, 14, 3]])}${px('#FF9D3B', [[4, 1, 2, 4], [14, 1, 2, 4], [4, 10, 2, 5], [14, 10, 2, 5]])}${px('#FFE066', [[3, 7, 14, 2], [5, 6, 3, 1], [10, 5, 4, 2]])}${px('#8ff5d3', [[7, 6, 2, 2], [12, 7, 2, 2]])}${px('#fff', [[7, 6, 1, 1], [12, 7, 1, 1], [5, 7, 1, 1]])}${px('#815630', [[2, 10, 16, 5]])}${px('#B5784C', [[2, 10, 16, 1]])}${px('#FF9D3B', [[4, 10, 2, 5], [14, 10, 2, 5]])}${px('#F2C98A', [[8, 10, 4, 3]])}${px('#59432E', [[2, 14, 16, 1]])}</svg>`
+  };
+  function questCard() { const q = quest(), big = q.of > 99; return `<button class="tkquest${q.done ? ' done' : ''}${Date.now() - freshAt < 4000 ? ' fresh' : ''}" data-tk="quest"><span class="tkchest" aria-hidden="true">${q.done ? CHEST.open : CHEST.shut}</span><small>Daily quest${q.done ? ` · +${REWARD} aurora earned` : ` · ${REWARD} aurora inside`}</small><b>${q.text}</b><span class="tkbar"><i style="width:${q.v / q.of * 100}%"></i></span><em>${q.done ? 'Done' : big ? Math.floor(q.v / q.of * 100) + '%' : `${q.v} / ${q.of}`}</em></button>`; }
   function home() { const el = $('tkHome'); if (el) el.innerHTML = questCard(); }
+  // updates with every launch: how you're doing against the step, and where your level is right now
+  function goalLine(g) {
+    if (!smart()) return '<span>Turn on the step goal in Settings to climb in small steps</span>'; const l = mine(), last = l[l.length - 1], five = climb().slice(-5), hits = five.filter(Boolean).length, now = avg(l.slice(-10).map(s => s.sp));
+    return `<div class="tkdots" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => `<i class="${five[i] == null ? '' : five[i] ? 'y' : 'n'}"></i>`).join('')}</div><span>${g >= cfg().goal ? 'You’ve climbed to your long goal' : hits ? `${hits} of the last ${five.length} beat it. ${3 - hits > 0 ? `${3 - hits} more to climb` : 'Climbing'} to ${fmt(Math.min(cfg().goal, g + 250))}` : `Beat it 3 times in 5 to climb to ${fmt(Math.min(cfg().goal, g + 250))}`}</span>${last ? `<div class="tknow"><span>Last launch <b>${fmt(last.sp)}</b></span><span>${last.sp >= g ? 'Beat it by' : 'Short by'} <b>${fmt(Math.abs(last.sp - g))}</b></span></div><div class="tknow" style="border:0;padding:0;margin-top:4px"><span>Last 10 average <b>${fmt(now)}</b></span></div>` : ''}`;
+  }
+  let shownGoal = 0;
   function practice() {
     const el = $('tkPrac'); if (!el) return; const c = count(), cap = cfg().cap || 100, g = goal(), b = sensor(), k = Math.min(100, c.real / cap * 100);
-    el.innerHTML = `<div class="tkgoal"><div><small>${smart() ? 'Step goal' : 'Goal'}</small><b>${fmt(g)}</b><span>${smart() ? g >= cfg().goal ? 'You’ve climbed to your long goal' : `Beat it 3 times in 5 to climb. Long goal ${fmt(cfg().goal)}` : 'Turn on the step goal in Settings to climb in small steps'}</span></div></div>
-      <div class="tkcount"><small>Launches today</small><b>${c.real}<em> / ${cap}</em></b><span class="tkbar${c.real >= cap ? ' over' : c.real >= cap * .8 ? ' near' : ''}"><i style="width:${k}%"></i></span>${c.missed ? `<p>${c.missed} weren’t saved here. <button class="small" data-tk="sync"${LL().connected() ? '' : ' disabled'}>Pull last 50</button>${LL().connected() ? '' : ' <span class="mute">Connect first</span>'}</p>` : ''}</div>
-      ${b.bad ? `<div class="warn">Stray readings in ${b.n} of your last ${b.of} launches. Clean the launcher and check the Battle Pass clicks on tight.</div>` : ''}${questCard()}
-      <div class="row"><button class="small" data-tk="session">Session report</button><button class="small" data-tk="ghost">Race your ghost</button><button class="small" data-tk="board">Leaderboard</button></div>`;
+    el.innerHTML = `<div class="tkgoal${shownGoal && shownGoal !== g ? ' pop' : ''}"><div><small>${smart() ? 'Step goal' : 'Goal'}</small><b>${fmt(g)}</b>${goalLine(g)}</div></div>
+      <div class="tkcount"><small>Launches today</small><b>${c.real}<em> / ${cap}</em></b><span class="tkbar${c.real >= cap ? ' over' : c.real >= cap * .8 ? ' near' : ''}"><i style="width:${k}%"></i></span>${c.missed ? `<p>${c.logged} saved. ${c.missed} earlier ones happened off this app, and the Battle Pass only remembers about 50.</p>` : c.real ? '<p>All saved.</p>' : ''}</div>
+      ${b.bad ? `<div class="warn">Stray readings in ${b.n} of your last ${b.of} launches. <button class="small" data-tk="sensor" style="margin-top:8px">See the sensor check</button></div>` : ''}${questCard()}
+      <div class="row"><button class="small" data-tk="session">Session report</button><button class="small" data-tk="ghost">Race your ghost</button><button class="small" data-tk="board">Leaderboard</button></div>`; shownGoal = g;
   }
 
   /* ---------- ghost race: ten launches against the best ten you've ever put together ---------- */
@@ -179,12 +216,14 @@
       ${rows.length < 2 ? '<p class="mute">Battle someone in an online room and they join this board by themselves.</p>' : ''}<button class="small" data-tk="online">Open online battle</button>`;
   }
 
-  function render() { if (tabOn('home')) home(); if (tabOn('practice')) practice(); if (tabOn('session')) renderSession(); if (tabOn('ghost')) renderGhost(); if (tabOn('board')) renderBoard(); }
+  function render() { checkQuest(); if (tabOn('home')) home(); if (tabOn('practice')) practice(); if (tabOn('session')) renderSession(); if (tabOn('ghost')) renderGhost(); if (tabOn('board')) renderBoard(); }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-tk]'); if (!b || b.disabled) return; const k = b.dataset.tk, n = sessions().length;
+    if (k.startsWith('tell-')) { const t = k.slice(5); tell = tell === t ? '' : t; renderSession(); const f = document.querySelector(`[data-tk="${k}"]`); if (f) f.focus({ preventScroll: true }); return; }
+    if (k === 'sensor') { pick = null; LL().go('session'); setTimeout(() => $('tkSensor') && $('tkSensor').scrollIntoView({ block: 'center' }), 60); return; }
     if (k === 'session' || k === 'ghost' || k === 'board' || k === 'online') { pick = null; LL().go(k); } else if (k === 'prev') { pick = +$('tkSession').dataset.i - 1; renderSession(); } else if (k === 'next') { pick = Math.min(n - 1, +$('tkSession').dataset.i + 1); renderSession(); }
-    else if (k === 'race') ghostStart(); else if (k === 'sync') $('btnSync').click(); else if (k.startsWith('by-')) { by = k.slice(3); renderBoard(); }
-    else if (k === 'quest') { const q = quest(); LL().go(q.id === 'foe' ? 'battle' : q.id === 'warm' ? 'coach' : 'practice'); }
+    else if (k === 'race') ghostStart(); else if (k.startsWith('by-')) { by = k.slice(3); renderBoard(); }
+    else if (k === 'quest') { const q = quest(); LL().go('practice'); if (q.done) LL().toast('A new quest arrives tomorrow'); }
     else if (k === 'copy') { const t = $('tkSession').dataset.txt; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => LL().toast('Report copied'), () => { const a = document.createElement('textarea'); a.value = t; a.readOnly = true; b.replaceWith(a); a.select(); }); }
   });
   document.addEventListener('submit', e => { if (e.target.id !== 'tkType') return; e.preventDefault(); const v = +e.target.querySelector('input').value; if (!(v > 0 && v < 30000)) return; if (!race || race.over) ghostStart(); LL().afterLaunch(LL().addShot(v, { src: 'manual' })); });
@@ -193,4 +232,5 @@
   function settings() { SET.forEach(([id, k]) => { $(id).checked = cfg()[k] !== false; }); $('tkRest').checked = !cfg().restOff; $('tkPace').value = String(paceSecs()); }
   SET.forEach(([id, k]) => $(id) && ($(id).onchange = () => { cfg()[k] = $(id).checked; LL().saveCfg(); render(); })); $('tkRest').onchange = () => { cfg().restOff = !$('tkRest').checked; LL().saveCfg(); }; $('tkPace').onchange = () => { cfg().pace = +$('tkPace').value; LL().saveCfg(); };
   window.LLTrain = { onLaunch, render, settings, goal, pull, pullName, blip, sensor, count, sessions, facts, quest, flowHit, flowAt, flow: () => flow, peer, ghost, level };
+  setTimeout(render, 0); // this file loads after the first screen is drawn
 })();

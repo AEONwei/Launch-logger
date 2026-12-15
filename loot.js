@@ -16,7 +16,7 @@
   const beatOf = k => k === 'team' ? 800 : 650, words = k => k === 'team' ? TEAM : SOLO;
   const goldAt = k => (.5 + words(k).length - 1) * beatOf(k), length = k => goldAt(k) + beatOf(k);
   // delay between the real release and the app hearing of it; a measured one earns a tighter gold
-  const lag = () => { const l = LL().cfg.lag; return l && l.n >= 5 && l.ms > -20 && l.ms < 400 ? { ms: l.ms, w: Math.max(75, Math.min(160, 55 + 1.6 * (l.sd || 0))), known: true } : { ms: 60, w: 160, known: false }; };
+  const lag = () => { const l = LL().cfg.lag; return l && l.n >= 5 && l.ms > -20 && l.ms < 400 ? { ms: l.ms, w: Math.max(75, Math.min(160, 55 + 1.6 * (l.sd || 0))), known: true } : { ms: 100, w: 160, known: false }; }; // the Battle Pass reports about every 198 ms (100 real launches), so a release is heard 0 to 198 ms late: assume the middle
   const power = sp => Math.max(.8, Math.min(1.5, .8 + .7 * (sp / LL().goalNow() - .6) / .4));
   const phase = (k, t) => { const c = cyc[k]; if (!c) return null; const d = t - c.t0; return c.once ? (d < 0 || d > length(k) + 400 ? null : d) : d < 0 ? null : d % length(k); };
   const tip = k => k === 'team' && !cyc.team ? 'Tap Ready or load your Bey. Release on SHOOT' : charged ? 'BEY LOADED. RELEASE ON SHOOT!' : !boss[k] ? 'Release on SHOOT for a one-hit kill' : runs[k] ? `${runs[k]} in a row. ${CHAIN - runs[k]} more for a Kill Chain` : `Gold takes up to ${CHUNK * 100}% of its health. ${CHAIN} in a row finishes it`;

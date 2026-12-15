@@ -437,7 +437,12 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 #tkWhy{font-size:14px;margin:6px 0 0;min-height:20px;text-align:center}
 #tkPrac{display:grid;gap:12px;margin-bottom:12px}.tkgoal,.tkcount,.tkquest{border-radius:var(--r);padding:14px 16px;background:var(--panel);border:1px solid var(--line)}.tkgoal small,.tkcount small,.tkquest small,.tktip small,.tkhero small,.upnow small{display:block;color:var(--mute);font-size:13px}.tkgoal b{display:block;font:700 34px/1.1 Rajdhani,Inter,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}.tkgoal span{font-size:14px;color:var(--mute)}
 .tkcount>b{font:700 30px/1.1 Rajdhani,Inter,sans-serif;font-variant-numeric:tabular-nums}.tkcount em{font-style:normal;font-size:18px;color:var(--mute)}.tkcount p{font-size:14px;margin:10px 0 0}.tkbar{display:block;height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:8px}.tkbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--a1),var(--a2));transition:width .4s}.tkbar.near i{background:#ffcf3f}.tkbar.over i{background:#ff6f8c}
-.tkquest{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;align-items:center;min-height:0}.tkquest small,.tkquest b{grid-column:1/-1}.tkquest b{font:600 17px/1.3 Inter,sans-serif;color:var(--ink)}.tkquest .tkbar{margin:6px 0 0}.tkquest em{font:700 15px Rajdhani,Inter,sans-serif;font-style:normal;color:var(--mute);margin-top:6px}.tkquest.done{border-color:rgba(63,209,168,.6)}.tkquest.done em{color:#8ff5d3}#tkHome{margin:12px 0}
+.tkchest{position:relative;width:64px;height:56px;display:grid;place-items:center}.tkchest svg{width:60px;height:52px;display:block;position:relative;overflow:visible;shape-rendering:crispEdges}.tkchest::before{content:"";position:absolute;inset:-6px;border-radius:50%;background:radial-gradient(circle,rgba(255,207,63,.5),transparent 66%);opacity:.5;animation:tkglow 2.4s ease-in-out infinite}@keyframes tkglow{50%{opacity:1;transform:scale(1.12)}}.tkchest .lid{transform-origin:50% 45%;transition:transform .4s}.tkquest:not(.done) .tkchest svg{animation:tkwig 4s ease-in-out infinite}@keyframes tkwig{0%,86%,100%{transform:rotate(0)}89%,95%{transform:rotate(-5deg)}92%,98%{transform:rotate(5deg)}}.tkquest.done .tkchest::before{animation:none;opacity:.8}.tkquest.fresh .tkchest svg{animation:tkin .6s ease-out}.tkquest.fresh .tkchest::after{content:"+60";position:absolute;top:-6px;font:700 20px Rajdhani,Inter,sans-serif;color:#ffe066;animation:tkup 2s ease-out forwards}@keyframes tkup{to{transform:translateY(-34px);opacity:0}}html[data-calm=on] .tkchest *,html[data-calm=on] .tkchest::before{animation:none!important}
+.tkquest{display:grid;grid-template-columns:64px 1fr auto;gap:2px 12px;width:100%;text-align:left;align-items:center;min-height:0}.tkquest .tkchest{grid-row:1/4;grid-column:1}.tkquest small,.tkquest b{grid-column:2/-1}.tkquest b{font:600 17px/1.3 Inter,sans-serif;color:var(--ink)}.tkquest .tkbar{margin:6px 0 0}.tkquest em{font:700 15px Rajdhani,Inter,sans-serif;font-style:normal;color:var(--mute);margin-top:6px}.tkquest.done{border-color:rgba(63,209,168,.6)}.tkquest.done em{color:#8ff5d3}#tkHome{margin:12px 0}
+.tkdots{display:flex;gap:6px;margin:10px 0 8px}.tkdots i{flex:1;height:10px;border-radius:99px;background:rgba(255,255,255,.12)}.tkdots i.y{background:var(--gold)}.tkdots i.n{background:rgb(var(--c2l)/.4)}.tknow{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)}.tknow b{display:inline!important;font-size:17px!important;color:var(--ink)!important}.tkgoal.pop>div>b{animation:tkin .5s}
+.tkstats button.stat{font:inherit;color:inherit;text-align:left;min-height:0;cursor:pointer;position:relative}.tkstats button.stat::after{content:"?";position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 12px Inter,sans-serif;color:var(--mute);border:1px solid var(--line)}.tkstats button.stat.on{outline:2px solid var(--a1)}.tkhero,.tkhero *{cursor:pointer}button.tkhero{display:block;width:100%;font:inherit;color:inherit}button.tkhero.on{outline:2px solid var(--a1)}
+.tksens .tkst1{display:flex;align-items:center;gap:10px;font:700 22px/1.2 Cinzel,serif}.tksens .tkst1::before{content:"";width:14px;height:14px;border-radius:50%;background:#6b6f8a}.tksens.ok .tkst1::before{background:#3fd1a8}.tksens.mid .tkst1::before{background:#ffcf3f}.tksens.bad .tkst1::before{background:#ff6f8c}.tksens p{margin:8px 0 0;font-size:15px;line-height:1.5}.tksdots{display:flex;gap:4px;margin-top:12px}.tksdots i{flex:1;max-width:22px;height:26px;border-radius:5px;background:#3fd1a8}.tksdots i.x{background:#ff6f8c}.tkkey .cl::before{background:#3fd1a8}.tksens .tkkey span:last-child::before{display:none}.tksens details{margin-top:12px}.tksens summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--a1);font-weight:600}.tksens .tkfix{padding:12px 14px;border-radius:10px;background:rgba(255,207,63,.1)}.tksens .tkfix b{display:block}
+.tkexp{border-radius:var(--r);padding:14px 16px;margin-bottom:12px;background:var(--panel);border:1px solid var(--a1);animation:tkfade .25s ease-out}@keyframes tkfade{from{opacity:0;transform:translateY(-6px)}}.tkexp b{display:block;font:700 20px/1.2 Cinzel,serif;margin-bottom:6px}.tkexp p{margin:0 0 8px;font-size:15px;line-height:1.5}.tkexp p:last-child{margin:0}.tkexp .me{color:var(--gold)}
 .tkpick{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px}.tkpick b{font-size:15px;font-weight:600}.tkpick button{min-width:44px;font-size:20px}.tkhero{text-align:center}.tkhero b{display:block;font:700 64px/1 Rajdhani,Inter,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums;margin:4px 0}.tkhero span{font-size:14px;color:var(--mute)}
 .tkbars{position:relative;display:flex;align-items:flex-end;gap:1px;height:130px}.tkbars i{flex:1;min-width:1px;max-width:18px;border-radius:2px 2px 0 0;background:rgb(var(--c2l)/.55)}.tkbars i.hi{background:var(--gold)}.tkbars i.cut{background:#ff6f8c}.tkbars s{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.5)}.tkkey{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;font-size:13px;color:var(--mute)}.tkkey span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--gold)}.tkkey .cut::before{background:#ff6f8c}.tkkey .ln::before{height:0;border-radius:0;background:none;border-top:1px dashed #fff;vertical-align:middle}
 .tktip b{display:block;font:700 22px/1.2 Cinzel,serif;margin:2px 0 6px}.tktip p{margin:0;font-size:15px;line-height:1.5}
@@ -448,7 +453,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 .upnow{position:relative;border-radius:var(--r);padding:22px 18px 16px;margin-bottom:14px;text-align:center;background:radial-gradient(120% 90% at 50% 0,rgb(var(--c2)/.45),transparent 70%),var(--panel);border:1px solid rgb(var(--c2l)/.35)}.upnow>b{display:block;font:700 68px/1 Cinzel,serif;color:#fff;margin:2px 0}.upnow>span{display:block;font-size:17px;margin-bottom:14px}.upprog{height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.upprog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));transition:width .4s}.upnow em{display:block;font-style:normal;font-size:14px;margin-top:8px;color:var(--mute)}
 .upf{margin-bottom:12px}.uplist,.upnext{list-style:none;margin:0;padding:0;display:grid;gap:8px}.uplist li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line)}.uplist li>div{flex:1;min-width:0}.uplist small,.upnext small{font-size:12px;color:var(--a1)}.uplist b,.upnext b{display:block;font:600 16px/1.3 Inter,sans-serif}.uplist p,.upnext p{margin:2px 0 0;font-size:14px;line-height:1.4;color:var(--mute)}.uplist li.ok{opacity:.72}.upgo{flex:none;white-space:nowrap}
 .upck{flex:none;width:44px;height:44px;min-height:44px;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;display:grid;place-items:center}.upck::before{content:"";width:24px;height:24px;border-radius:50%;border:2px solid rgb(var(--c2l)/.7);display:grid;place-items:center;font:700 15px Inter,sans-serif}.upck[aria-pressed=true]::before{content:"✓";background:var(--a1);border-color:var(--a1);color:#04130e}.uplist li:has(.upck){padding-left:6px;gap:6px}
-.uph{margin:26px 0 10px}.upnext li{position:relative;padding:4px 0 10px 20px;border-left:2px solid var(--line)}.upnext li::before{content:"";position:absolute;left:-7px;top:8px;width:12px;height:12px;border-radius:50%;background:#6b6f8a}.upnext .you::before{background:#ffcf3f}.upnext .art::before{background:var(--a3)}.upnext .you small{color:#ffe08a}.upnext .art small{color:var(--a3)}.upnext .next small{color:var(--mute)}.upnext button,.upnext a{margin-top:8px}.btnlike.small{min-height:36px;padding:6px 12px;font-size:14px;color:var(--ink);text-decoration:none}
+.uph{margin:26px 0 10px}.upv{margin-top:18px}.upv span{font:400 15px Inter,sans-serif;color:var(--mute);margin-left:6px}.upaway{opacity:0!important;transform:translateX(40px);transition:.3s}.uparch{margin-top:16px}.uparch summary{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:6px 16px;cursor:pointer;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);list-style:none}.uparch summary::-webkit-details-marker{display:none}.uparch summary span{color:var(--mute);font-size:14px}.uparch .uplist{margin-top:8px}.upnext li{position:relative;padding:4px 0 10px 20px;border-left:2px solid var(--line)}.upnext li::before{content:"";position:absolute;left:-7px;top:8px;width:12px;height:12px;border-radius:50%;background:#6b6f8a}.upnext .you::before{background:#ffcf3f}.upnext .art::before{background:var(--a3)}.upnext .you small{color:#ffe08a}.upnext .art small{color:var(--a3)}.upnext .next small{color:var(--mute)}.upnext button,.upnext a{margin-top:8px}.btnlike.small{min-height:36px;padding:6px 12px;font-size:14px;color:var(--ink);text-decoration:none}
 .uplog{display:grid;gap:8px;margin-bottom:12px}.uplog summary{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 14px;cursor:pointer;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);list-style:none}.uplog summary::-webkit-details-marker{display:none}.uplog summary i{font:700 19px Rajdhani,Inter,sans-serif;font-style:normal;color:var(--a1);min-width:38px}.uplog summary b{flex:1}.uplog summary span{font-size:13px;color:var(--mute)}.uplog .uplist{margin:8px 0 4px}
 nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;position:relative}.updot{position:absolute;top:2px;right:calc(50% - 20px);width:10px;height:10px;border-radius:50%;background:#ff4f7a;border:2px solid #0b0e16}.updot[hidden]{display:none}.hb .updot{position:static;display:inline-block;margin-left:8px;border:0}.uphere{animation:uphere 1.2s ease-in-out 2}@keyframes uphere{50%{box-shadow:0 0 0 4px rgb(var(--c1)/.8)}}
 </style>
@@ -570,7 +575,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v69 · Dec 15, 2026 · training helpers, ghost race, Updates page</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v70 · Dec 15, 2026 · every launch saved, live step goal</p>
     <div class="panel" id="lgBox"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Release timing test</h2><span class="mute" id="lgN"></span></div>
       <p class="mute" style="font-size:14px;margin:6px 0 10px">Finds out how late the app notices your release. It compares the sound of your rip with the moment the launcher button opens. It only measures loudness. No audio is recorded or sent.</p>
       <div class="row"><button class="pri" id="lgGo">Start</button><button id="lgCopy" hidden>Copy for Claude</button></div><p id="lgSay" style="font-size:15px;margin:10px 0 8px"></p><div id="lgOut"></div><textarea id="lgTxt" hidden readonly></textarea></div>
@@ -892,7 +897,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v69</div><nav id="nav">
+<div class="verTag">v70</div><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
@@ -915,7 +920,7 @@ const SVC_GUESS = ['55c4f000-f8eb-11ec-b939-0242ac120002', NOTIFY, WRITE];
 const TIERS = [['Rookie', 0], ['Amateur', 8000], ['Skilled', 9500], ['Expert', 11000], ['Master', 12500], ['Legend', 14000]];
 
 let shots = [];
-let cfg = { goal: 10000, cap: 40, countdown: true, delay: 1, voice: true, low: 6000, combos: [], combo: '', svc: '', rawlog: true, cues: null, cueMode: 'one', resetCue: true, tmode: 'off', tfixed: 9000, tmin: 8000, tmax: 11000, ttol: 300 };
+let cfg = { goal: 10000, cap: 200, countdown: true, delay: 1, voice: true, low: 6000, combos: [], combo: '', svc: '', rawlog: true, cues: null, cueMode: 'one', resetCue: true, tmode: 'off', tfixed: 9000, tmin: 8000, tmax: 11000, ttol: 300 };
 let db = null, tts = null, downloads = null, store = 'local';
 const conn = { dev: null, wr: null, attached: false, battery: null, counter: null };
 let lastCurve = [], lastShape = null;
@@ -923,16 +928,30 @@ let lastCurve = [], lastShape = null;
 /* ---------- storage ---------- */
 function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+// Browser storage is small (about 5 MB). When it fills up, drop raw packets and then old speed curves. A launch itself is never dropped.
+let saveBad = false, cfgLoading = false;
+function saveLocal() {
+  const slim = (raw, curve) => shots.map((s, i) => { const age = shots.length - i; if (age <= raw) return s; const { raw: _, ...r } = s; if (age > curve) delete r.curve; return r; });
+  for (const [raw, curve] of [[150, 1e9], [0, 1e9], [0, 1500], [0, 400], [0, 0]]) {
+    try { localStorage.setItem('ll_shots', JSON.stringify(slim(raw, curve))); saveBad = false; return true; } catch (e) { try { localStorage.removeItem('ll_lab'); } catch (x) {} }
+  }
+  if (!saveBad) { saveBad = true; toast('This browser can’t save right now. Export your launches from History'); say('Launches are not saving'); } return false;
+}
+// launches deleted by hand stay deleted when the Battle Pass sends its list again
+const gone = () => lsGet('ll_gone', []), wasDeleted = (n, sp) => gone().includes(n + ':' + sp);
 function sortShots() { shots.sort((a, b) => a.t - b.t); }
 async function saveShot(s) {
   if (db) { try { await db.doc('shots/' + s.id).set(s); return; } catch (e) { log('Save failed: ' + (e.code || e.message)); } }
   const i = shots.findIndex(x => x.id === s.id); if (i < 0) shots.push(s); else shots[i] = s;
-  sortShots(); lsSet('ll_shots', shots); renderAll();
+  sortShots(); saveLocal(); renderAll();
 }
 async function removeShot(id) {
+  const g = shots.find(s => s.id === id); if (g && g.n != null) lsSet('ll_gone', gone().concat(g.n + ':' + g.sp).slice(-300));
   if (db) { try { await db.doc('shots/' + id).delete(); return; } catch (e) { log('Delete failed'); } }
-  shots = shots.filter(s => s.id !== id); lsSet('ll_shots', shots); renderAll();
+  shots = shots.filter(s => s.id !== id); saveLocal(); renderAll();
 }
+// v70: the daily limit moves to 200 once. After that it's whatever is set in Settings.
+function capTo200() { if (cfg.cap200) return; if (!(cfg.cap >= 200)) cfg.cap = 200; cfg.cap200 = true; }
 function saveCfg() {
   lsSet('ll_cfg', cfg);
   if (db) db.doc('config/main').set({ ...cfg }).catch(() => {});
@@ -942,28 +961,40 @@ function addShot(sp, extra = {}) {
   const s = { id: (extra.n != null ? 'c' + extra.n + '-' : 'm') + t.toString(36) + Math.random().toString(36).slice(2, 5), sp: Math.round(sp), t, day: dayKey(t), n: extra.n ?? null, combo: extra.combo ?? cfg.combo ?? '', spin: null, src: extra.src || 'manual' };
   if (extra.player) s.player = extra.player;
   if (extra.curve) Object.assign(s, { curve: extra.curve, shape: extra.shape || null, mode: extra.mode || null, raw: extra.raw || [] });
-  if (extra.src === 'live' || extra.src === 'manual') { warmHook(s); if (!s.warm && cfg.tmode !== 'off' && target) { s.target = target; s.tol = cfg.ttol; } }
-  if (!db) { shots.push(s); sortShots(); lsSet('ll_shots', shots); renderAll(); } else { shots.push(s); sortShots(); renderAll(); saveShot(s); }
+  if (!extra.bad && (extra.src === 'live' || extra.src === 'manual')) { warmHook(s); if (!s.warm && cfg.tmode !== 'off' && target) { s.target = target; s.tol = cfg.ttol; } }
+  if (extra.bad) { s.bad = true; s.warm = true; }
+  if (extra.est) s.est = true;
+  if (extra.quiet) { shots.push(s); if (db) saveShot(s); return s; }
+  if (!db) { shots.push(s); sortShots(); saveLocal(); renderAll(); } else { shots.push(s); sortShots(); renderAll(); saveShot(s); }
   return s;
 }
+
+/* ---------- misreads ----------
+   A launch's power always matches one of its own speed readings (658 of 659 real launches checked). When none is within 3%,
+   the sensor glitched and the number can't be trusted: e.g. 12,882 next to readings worth 2,500 to 4,200. It stays in History but counts for nothing. */
+function isMisread(s) {
+  if (!s.curve || s.src !== 'live' || !s.sp) return false; let n = s.curve.length; while (n && !s.curve[n - 1]) n--; const g = s.curve.slice(1, n).filter(Boolean); if (g.length < 2) return false;
+  const want = SP_K / s.sp; return !g.some(x => Math.abs(x - want) / want < .03);
+}
+function markMisreads() { shots.forEach(s => { if (!s.bad && isMisread(s)) { s.bad = true; s.warm = true; } }); }
 
 /* ---------- stats ---------- */
 const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 const sd = a => { if (a.length < 2) return null; const m = mean(a); return Math.sqrt(mean(a.map(x => (x - m) ** 2))); };
 function inRange(days) { const r = shots.filter(s => !s.warm); if (!+days) return r; const from = new Date(); from.setHours(0, 0, 0, 0); from.setDate(from.getDate() - (+days - 1)); return r.filter(s => s.t >= from.getTime()); }
-const allBest = () => shots.reduce((m, s) => Math.max(m, s.sp), 0);
+const allBest = () => shots.reduce((m, s) => Math.max(m, s.bad ? 0 : s.sp), 0);
 
 /* ---------- practice view ---------- */
 function renderPractice() {
   const td = shots.filter(s => s.day === today() && !s.warm);
   const vals = td.map(s => s.sp);
-  const last = shots[shots.length - 1];
+  const last = shots.filter(s => !s.bad).pop();
   const best = allBest();
   const big = $('big');
   big.textContent = last ? fmt(last.sp) : '0';
   big.classList.toggle('gold', !!last && last.sp === best && best > 0);
   if (last) {
-    const prev = shots.slice(0, -1).reduce((m, s) => Math.max(m, s.sp), 0);
+    const prev = shots.slice(0, -1).reduce((m, s) => Math.max(m, s.bad ? 0 : s.sp), 0);
     let sub = last.day === today() ? '' : 'From ' + last.day + ' · ';
     sub += last.sp > prev && prev > 0 ? 'New personal best!' : (vals.length > 1 ? (last.sp >= mean(vals) ? '+' : '') + fmt(last.sp - mean(vals)) + ' vs today’s average' : 'Personal best ' + fmt(best));
     $('bigSub').textContent = sub;
@@ -983,7 +1014,7 @@ function renderPractice() {
 function shotRow(s, best, del) {
   const idx = s.app_no ?? shots.filter(x => x.day === s.day && x.t <= s.t).length;
   const time = new Date(s.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  const meta = [s.player === 2 ? ((cfg.p2name || 'Player 2')) : '', time, s.warm ? 'warm-up' : window.LLTrain ? LLTrain.pullName(s).toLowerCase() : '', s.target ? 'target ' + fmt(s.target) : '', s.combo, s.spin ? s.spin.toFixed(1) + ' s spin' : ''].filter(Boolean).map(esc).join(' · ');
+  const meta = [s.player === 2 ? ((cfg.p2name || 'Player 2')) : '', time, s.bad ? 'misread, not counted' : s.warm ? 'warm-up' : window.LLTrain ? LLTrain.pullName(s).toLowerCase() : '', s.est ? 'recovered' : '', s.target ? 'target ' + fmt(s.target) : '', s.combo, s.spin ? s.spin.toFixed(1) + ' s spin' : ''].filter(Boolean).map(esc).join(' · ');
   return `<div class="shot${s.sp === best ? ' pb' : ''}${s.sp < cfg.low ? ' lo' : ''}"><span class="n">#${idx}</span><span class="m">${meta}</span><span class="v">${fmt(s.sp)}${s.sp === best ? ' ★' : ''}</span>${del ? `<button class="small danger" data-del="${esc(s.id)}">Delete</button>` : '<span></span>'}</div>`;
 }
 
@@ -1162,7 +1193,7 @@ function renderSettings() {
 let tab = 'home';
 const real = () => shots.filter(s => !s.warm);
 function renderHome() {
-  const td = shots.filter(s => s.day === today()).map(s => s.sp);
+  const td = shots.filter(s => s.day === today() && !s.bad).map(s => s.sp);
   $('homeStatus').textContent = conn.wr ? 'Battle Pass connected' : $('cStatT').textContent === 'Not connected' ? 'Battle Pass not connected' : $('cStatT').textContent;
   $('homeSnap').innerHTML = [['Launches today', td.length], ['Best today', fmt(td.length ? Math.max(...td) : null)], ['All-time best', fmt(allBest() || null)]].map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');
 }
@@ -1259,6 +1290,20 @@ function shapeOf(raw, sp) {
   if (pk > 0 && pk < v.length - 1) { const g = [v[pk - 1], v[pk], v[pk + 1]].map(x => SP_K / x), d = g[0] - 2 * g[1] + g[2]; if (d > 0) { const off = (g[0] - g[2]) / (2 * d); if (Math.abs(off) < 1) fit = SP_K / (g[1] - (g[0] - g[2]) * off / 4); } }
   return { fit: Math.round(fit), peakAt: pk + 1, rise: Math.round((v[pk] - v[0]) / Math.max(1, pk)), fade: Math.round((v[pk] - end) / v[pk] * 100), peak: Math.round(v[pk]), start: Math.round(v[0]) };
 }
+// The Battle Pass sends its last 50 or so launches with every new one. Use that list to fill in anything missed while disconnected,
+// bundled together, or lost to a bad packet. Their times are estimates, and they never count as game hits.
+const PAGE_T = Date.now();
+function backfill(r, upTo) {
+  const N = r.values.length, first = r.counter - N + 1, mine = new Map(); shots.forEach(s => { if (s.n != null && s.player !== 2 && s.n >= first && s.n <= r.counter) mine.set(s.n + ':' + s.sp, s); });
+  // Each Battle Pass gets a starting point. One whose list matches launches saved before today's link is clearly yours, so the whole list counts.
+  // Any other (new or borrowed) starts at its first launch here, so someone else's older launches are never added.
+  const id = (conn.dev && conn.dev.id) || 'pass', known = lsGet('ll_pass', {}); let old = 0; r.values.forEach((sp, i) => { const m = mine.get((first + i) + ':' + sp); if (m && m.t < (conn.since || PAGE_T)) old++; });
+  if (known[id] == null || known[id] > r.counter) { known[id] = old >= 2 ? 0 : r.counter; lsSet('ll_pass', known); } const floor = known[id];
+  const miss = []; r.values.forEach((sp, i) => { const n = first + i; if (n > floor && n > 0 && n <= upTo && sp > 0 && !mine.has(n + ':' + sp) && !wasDeleted(n, sp)) miss.push({ n, sp }); }); if (!miss.length) return 0;
+  const have = [...mine.values()].sort((a, b) => a.n - b.n), now = Date.now();
+  miss.forEach(m => { const a = have.filter(s => s.n < m.n).pop(), b = have.find(s => s.n > m.n), end = b ? b.t : now, left = (b ? b.n : r.counter + (upTo < r.counter ? 0 : 1)) - m.n; let t = end - left * 4000; if (a && t <= a.t) t = a.t + (end - a.t) * (m.n - a.n) / (m.n - a.n + left); addShot(m.sp, { n: m.n, src: 'sync', t: Math.round(t), est: true, quiet: true }); });
+  sortShots(); if (!db) saveLocal(); log('Recovered ' + miss.length + ' launches from the Battle Pass'); return miss.length;
+}
 function handle(r, hist) {
   if (r.kind === 'reset') { log('Battle Pass memory cleared'); conn.counter = 0; return; }
   if (r.kind === 'headers') {
@@ -1282,13 +1327,16 @@ function handle(r, hist) {
   try { window.LLLoot && LLLoot.charge(false); } catch (e) {}
   if (conn.attached) try { window.LLBattle && LLBattle.onLoad && LLBattle.onLoad(false); } catch (e) {} conn.attached = false; clearTimeout(cdTimer); tiles();
   if (!hist && r.values.length) {
-    if (conn.counter == null || r.counter !== conn.counter) {
-      const sp = r.values[r.values.length - 1], delta = conn.counter == null ? 1 : r.counter - conn.counter;
+    const sp = r.values[r.values.length - 1];
+    // judged by what's saved, not only by the counter: a status message can arrive first with the new count
+    if (!wasDeleted(r.counter, sp) && !shots.some(x => x.n === r.counter && x.sp === sp && x.player !== 2)) {
+      const delta = conn.counter == null ? 1 : r.counter - conn.counter;
       window.LLPT && LLPT.onLaunch(r.values, delta, r.counter);
-      // pulls that came too fast arrive bundled: the counter jumps by more than one. Log those too.
-      if (delta > 1 && delta <= 5) r.values.slice(-delta, -1).forEach((v, i) => { const n = r.counter - delta + 1 + i; if (!shots.some(x => x.n === n && x.sp === v)) addShot(v, { n, src: 'live', merged: true }); });
+      const got = backfill(r, r.counter - 1); if (got) setTimeout(() => toast(`Recovered ${got} missed launch${got > 1 ? 'es' : ''}`), 1200);
       const shp = shapeOf(r.curve, sp); lastCurve = shp ? r.curve : []; lastShape = shp;
-      const s = addShot(sp, { n: r.counter, src: 'live', curve: r.curve, shape: shp, mode: r.mode, raw: lastRaw }); lastLive = s; if (lab.test) { s.test = lab.test; saveShot({ ...s }); }
+      const wrong = isMisread({ sp, src: 'live', curve: r.curve });
+      const s = addShot(sp, { n: r.counter, src: 'live', curve: r.curve, shape: shp, mode: r.mode, raw: lastRaw, bad: wrong }); lastLive = s;
+      if (wrong) { conn.counter = r.counter; toast(`${fmt(sp)} was a sensor misread, so it isn’t counted`); say('Misread. Not counted. Go again.'); return; } if (lab.test) { s.test = lab.test; saveShot({ ...s }); }
       startTimer(s);
       afterLaunch(s);
       if (sp > 0 && sp >= allBest()) beep(1320, .3);
@@ -1297,7 +1345,7 @@ function handle(r, hist) {
   }
   if (hist) {
     let added = 0; const N = r.values.length, now = Date.now();
-    r.values.forEach((sp, i) => { const n = r.counter - N + 1 + i; if (!shots.some(s => s.n === n && s.sp === sp)) { addShot(sp, { n, src: 'sync', t: now - (N - i) * 1000, combo: '' }); added++; } });
+    r.values.forEach((sp, i) => { const n = r.counter - N + 1 + i; if (sp > 0 && !wasDeleted(n, sp) && !shots.some(s => s.n === n && s.sp === sp)) { addShot(sp, { n, src: 'sync', t: now - (N - i) * 1000, est: true, combo: '' }); added++; } });
     $('bigSub').textContent = added ? `Pulled ${added} launches from the Battle Pass` : 'Already up to date';
     conn.counter = r.counter;
   }
@@ -1320,14 +1368,22 @@ function step(m) {
   if (db) db.doc('debug/connect').set({ updated: Date.now(), ua: navigator.userAgent.slice(0, 200), steps: steps.slice(-60) }).catch(() => {});
 }
 const within = (p, ms, what) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(what + ' took too long')), ms))]);
-async function connect() {
+let wake = null, retry = 0;
+async function stayAwake(on) { try { if (on && !wake && navigator.wakeLock && !document.hidden) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } else if (!on && wake) { await wake.release(); wake = null; } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && conn.wr) stayAwake(true); });
+const onNote = e => { const v = e.target.value; onPage(new Uint8Array(v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength))); };
+async function relink() {
+  if (conn.wr || conn.ending || !conn.dev) return; retry++; cstat('busy', 'Reconnecting…', 'Launches you make now are kept on the Battle Pass and saved when it’s back.'); await connect(conn.dev);
+  if (!conn.wr && retry < 6) setTimeout(relink, 2500 * retry);
+}
+async function connect(again) {
   // End session: command 63 makes the Pass flash red 3 times and let go cleanly; it keeps its memory
   if (conn.wr) { step('Ending session (63)'); conn.ending = true; try { await write(0x63); } catch (e) {}
     setTimeout(() => { try { conn.dev && conn.dev.gatt.connected && conn.dev.gatt.disconnect(); } catch (e) {} }, 2000); return; }
   if (!navigator.bluetooth) { cstat('bad', 'Bluetooth not available here', 'On iPhone, open this page in the Bluefy browser. On a computer or Android, use Chrome.'); step('No Bluetooth in this browser'); return; }
   const svcs = [...new Set([cfg.svc.trim().toLowerCase(), ...SVC_GUESS, 'device_information'].filter(Boolean))];
-  let dev;
-  try {
+  let dev = again && again.gatt ? again : null; if (!dev) retry = 0;
+  if (!dev) try {
     cstat('busy', 'Choose your Battle Pass', 'Pick BEYBLADE_TOOL01 from the list, then tap Pair or Connect.'); step('Opening device list');
     dev = await within(navigator.bluetooth.requestDevice({ filters: [{ namePrefix: 'BEYBLADE' }], optionalServices: svcs }), 120000, 'Device list');
   } catch (e) {
@@ -1351,9 +1407,9 @@ async function connect() {
       try { nc = nc || await s.getCharacteristic(NOTIFY); } catch (e) {} try { wc = wc || await s.getCharacteristic(WRITE); } catch (e) {}
     }
     if (!nc) throw new Error('Linked up, but the launch data channel wasn’t found. Claude can see these steps and will fix it.');
-    nc.addEventListener('characteristicvaluechanged', e => { const v = e.target.value; onPage(new Uint8Array(v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength))); });
+    nc.addEventListener('characteristicvaluechanged', onNote);
     await within(nc.startNotifications(), 8000, 'Subscribing'); step('Listening for launches');
-    conn.wr = wc || true; tiles();
+    conn.since = conn.since || Date.now(); conn.wr = wc || true; retry = 0; tiles(); stayAwake(true);
     cstat('ok', 'Connected', (dev.name || 'Battle Pass') + ' is ready. Load a Bey and launch.');
     beep(990, .12); setTimeout(() => beep(1320, .2), 140); say('Battle Pass connected');
     if (wc) { try { await write(0x51); step('Asked for status'); } catch (e) { step('Status request failed: ' + e.message); } } else step('No write channel, so Pull last 50 won’t work');
@@ -1363,7 +1419,7 @@ async function connect() {
     cstat('bad', 'Not connected', e.message + ' Close BeyGear and BeyMate, put the Battle Pass back in pairing mode and tap Connect again.');
   }
 }
-function onDisc() { const was = !!conn.wr, ended = conn.ending; conn.ending = false; conn.wr = null; conn.attached = false; tiles(); step(ended ? 'Session ended' : 'Disconnected'); if (was && ended) { cstat('', 'Session ended', 'The Battle Pass flashed red and let go. It keeps your launches and best. Tap Connect to start again.'); say('Session ended'); return; } if (was) { cstat('bad', 'Disconnected', 'The Battle Pass dropped the connection. Tap Connect to link it again.'); say('Battle Pass disconnected'); } }
+function onDisc() { const was = !!conn.wr, ended = conn.ending; conn.ending = false; conn.wr = null; conn.attached = false; tiles(); stayAwake(false); step(ended ? 'Session ended' : 'Disconnected'); if (was && ended) { cstat('', 'Session ended', 'The Battle Pass flashed red and let go. It keeps your launches and best. Tap Connect to start again.'); say('Session ended'); return; } if (was) { cstat('bad', 'Disconnected', 'The Battle Pass dropped the connection. Tap Connect to link it again.'); say('Battle Pass disconnected'); setTimeout(relink, 1200); } }
 async function syncHistory() {
   if (!conn.wr) { $('bigSub').textContent = 'Connect first to pull launches'; return; }
   try { await write(0x51); await new Promise(r => setTimeout(r, 700)); expectHist = true; await write(0x74); $('bigSub').textContent = 'Pulling launches…'; } catch (e) { expectHist = false; log('Sync: ' + e.message); }
@@ -1418,7 +1474,7 @@ const MEDALS = [
   ['night5', 'Through the Night', 'Clear 5 stages in one run', () => [cfg.bestRun || 0, 5]]
 ];
 function econ() {
-  const list = [...shots].sort((a, b) => a.t - b.t), per = new Map(), days = new Map();
+  const list = shots.filter(s => !s.bad).sort((a, b) => a.t - b.t), per = new Map(), days = new Map();
   let earned = 0, best = 0, run = 0, maxRun = 0, trun = 0, maxT = 0, comeback = false, prevDrop = false, curves = 0;
   for (const s of list) {
     const d = days.get(s.day) || { n: 0, real: [], warm: 0 }; days.set(s.day, d);
@@ -1612,7 +1668,7 @@ function renderReport() {
 const lab = { test: null, log: [], probing: false, probeByte: null, results: [], info: {}, done: {}, t0: 0 };
 // keep the lab log and test results across reloads, so nothing is lost before it's sent
 try { const sv = JSON.parse(localStorage.getItem('ll_lab') || 'null'); if (sv) { lab.log = sv.log || []; lab.done = sv.done || {}; } } catch (e) {}
-let labSaveT = 0; const labSaveNow = () => { try { localStorage.setItem('ll_lab', JSON.stringify({ log: lab.log.slice(-3000), done: lab.done })); } catch (e) {} };
+let labSaveT = 0; const labSaveNow = () => { try { localStorage.setItem('ll_lab', JSON.stringify({ log: lab.log.slice(-1200), done: lab.done })); } catch (e) {} };
 function labSave(now) { clearTimeout(labSaveT); if (now) labSaveNow(); else labSaveT = setTimeout(labSaveNow, 400); }
 addEventListener('pagehide', labSaveNow);
 function labSummary(id, t0) {
@@ -1801,8 +1857,8 @@ $('sTmode').onchange = () => { cfg.tmode = $('sTmode').value; saveCfg(); pickTar
 $('tNew').onclick = () => { pickTarget(); if (target) say('Target ' + target); };
 $('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.t); });
 document.querySelector('.home').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
-$('btnConnect').onclick = connect;
-$('bConn').onclick = connect;
+$('btnConnect').onclick = () => connect();
+$('bConn').onclick = () => connect();
 $('btnSync').onclick = syncHistory;
 $('btnPing').onclick = async () => {
   if (!conn.wr) { $('liveLast').textContent = 'Connect first.'; return; }
@@ -1832,7 +1888,7 @@ $('importForm').addEventListener('submit', e => {
     try {
       const pack = JSON.parse(raw); if (!pack.ll || !Array.isArray(pack.shots)) throw new Error();
       let n = 0; pack.shots.forEach(s => { if (s && s.id && typeof s.sp === 'number' && s.sp > 0 && s.sp < 30000) { const c = { ...s, id: String(s.id).replace(/[^\w.-]/g, '').slice(0, 60), src: s.src || 'standalone' }; if (c.n != null && shots.some(x => x.n === c.n && x.sp === c.sp && x.day === c.day && x.id !== c.id)) return; if (!db) { if (!shots.some(x => x.id === c.id)) shots.push(c); } else saveShot(c); n++; } });
-      if (!db) { sortShots(); lsSet('ll_shots', shots); renderAll(); }
+      if (!db) { sortShots(); saveLocal(); renderAll(); }
       $('importIn').value = ''; $('importMsg').textContent = `Added ${n} launches from Bluefy. Repeats are skipped.`;
     } catch (x) { $('importMsg').textContent = 'That doesn’t look like launches copied from the standalone app.'; }
     return;
@@ -1864,8 +1920,8 @@ $('sRaw').onchange = () => { cfg.rawlog = $('sRaw').checked; saveCfg(); };
 $('sSvc').onchange = () => { cfg.svc = $('sSvc').value.trim(); saveCfg(); };
 
 /* ---------- start ---------- */
-cfg = { ...cfg, ...lsGet('ll_cfg', {}) }; applyLook();
-shots = lsGet('ll_shots', []); sortShots();
+cfg = { ...cfg, ...lsGet('ll_cfg', {}) }; capTo200(); applyLook();
+shots = lsGet('ll_shots', []); markMisreads(); sortShots();
 if (!navigator.bluetooth) $('bleNote').innerHTML = '<div class="note">Bluetooth isn’t available here. On iPhone, open this page in the free Bluefy browser to connect your Battle Pass. Everything else works here.</div>';
 pickTarget(); tiles(); renderAll();
 function renderFam() { window.LLFam && LLFam.render(); }
@@ -1874,8 +1930,8 @@ function renderIdeas() { const v = cfg.ideaVotes || {}; document.querySelectorAl
 document.addEventListener('click', e => { const pl = e.target.closest('.ideaPlay'); if (pl) { go('battle', true); setTimeout(() => window.LLBattle && LLBattle.play(pl.dataset.play), 50); return; } });
 document.addEventListener('click', e => { const b = e.target.closest('.ideaVote'); if (!b) return; e.preventDefault(); cfg.ideaVotes = cfg.ideaVotes || {}; cfg.ideaVotes[b.dataset.id] = !cfg.ideaVotes[b.dataset.id]; saveCfg(); renderIdeas(); beep(1100, .06); });
 setTimeout(renderIdeas, 0);
-window.LL = { busy: () => !!lab.probing, get attached() { return !!conn.attached; }, write, speedOf, goalNow: () => window.LLTrain ? LLTrain.goal() : cfg.goal || 10000, connected: () => !!(conn.wr && conn.wr !== true), countdown, get cfg() { return cfg; }, saveCfg, say, beep, toast, refreshGame, addShot, afterLaunch, tagShot(id, combo) { const x = shots.find(q => q.id === id); if (x && combo) { x.combo = combo.slice(0, 60); saveShot({ ...x }); } }, get shots() { return shots; }, get econ() { return E; }, go };
-window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } };
+window.LL = { get loading() { return cfgLoading; }, busy: () => !!lab.probing, get attached() { return !!conn.attached; }, write, speedOf, goalNow: () => window.LLTrain ? LLTrain.goal() : cfg.goal || 10000, connected: () => !!(conn.wr && conn.wr !== true), countdown, get cfg() { return cfg; }, saveCfg, say, beep, toast, refreshGame, addShot, afterLaunch, tagShot(id, combo) { const x = shots.find(q => q.id === id); if (x && combo) { x.combo = combo.slice(0, 60); saveShot({ ...x }); } }, get shots() { return shots; }, get econ() { return E; }, go };
+window.__ll = { conn, decode, handle, addShot, onPage, get shots() { return shots; } };
 (async () => {
   if (!window.claude?.use) return;
   claude.use('tts').then(t => { tts = t; }).catch(() => {});
@@ -1885,23 +1941,23 @@ window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } }
   // a friend who opens this page to battle keeps their launches in their own browser, not in Grei's log
   const u = await claude.use('user').catch(() => null);
   if (u && !(await u.isOwner().catch(() => true))) { window.LLVisitor = true; renderAll(); return; }
-  db = d; store = 'db'; if (window.LLTour) LLTour.useDb(d);
-  d.doc('config/main').get().then(s => { if (s.exists) { cfg = { ...cfg, ...s.data() }; lsSet('ll_cfg', cfg); applyLook(); pickTarget(); renderAll(); } }).catch(() => {});
+  cfgLoading = true; db = d; store = 'db'; if (window.LLTour) LLTour.useDb(d);
+  d.doc('config/main').get().then(s => { if (s.exists) { const c2 = s.data(); cfg = { ...cfg, ...c2, cap200: !!c2.cap200 }; const mv = !cfg.cap200; capTo200(); cfgLoading = false; if (mv) saveCfg(); lsSet('ll_cfg', cfg); applyLook(); pickTarget(); renderAll(); } cfgLoading = false; }).catch(() => { cfgLoading = false; });
   d.collection('shots').onSnapshot(snap => {
-    shots = snap.docs.map(x => ({ ...x.data(), id: x.id })); sortShots(); renderAll();
+    shots = snap.docs.map(x => ({ ...x.data(), id: x.id })); markMisreads(); sortShots(); renderAll();
   }, err => { log('Storage: ' + (err.code || err.message)); });
 })();
 }
 </script>
 <script src="tourney.js?v=68"></script>
-<script src="loot.js?v=69"></script>
+<script src="loot.js?v=70"></script>
 <script src="battle.js?v=69"></script>
 <script src="vfx.js"></script>
 <script src="music.js"></script>
 <script src="pullspeed.js"></script>
-<script src="lagtest.js?v=65"></script>
-<script src="train.js?v=69"></script>
-<script src="updates.js?v=69"></script>
+<script src="lagtest.js?v=70"></script>
+<script src="train.js?v=70"></script>
+<script src="updates.js?v=70"></script>
 <script src="buttonlab.js"></script>
 <script src="p2.js"></script>
 <script src="familiars.js"></script>

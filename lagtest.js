@@ -45,7 +45,7 @@
   }
   const say = t => { const e = $('lgSay'); if (e) e.textContent = t; };
   function verdict(lag, sd, n) {
-    if (lag == null) return ''; const l = Math.round(lag), s = Math.round(sd || 0); if (n < 5) return `About ${l} ms so far. A few more launches will firm that up.`;
+    if (lag == null) return n === 0 && runs.length >= 5 ? 'The microphone didn’t pick anything up, so the exact delay can’t be measured here. Your Battle Pass reports about every 200 ms, and the gold zone already allows for that.' : ''; const l = Math.round(lag), s = Math.round(sd || 0); if (n < 5) return `About ${l} ms so far. A few more launches will firm that up.`;
     if (lag < -60) return 'The switch opened before the loudest sound, so the sound may be the Bey landing. Copy the results for Claude to check.';
     return `The app hears about your release around ${l} ms late, give or take ${s} ms. ` + (s <= 40 ? 'That’s steady, so the app can subtract it. You wouldn’t need to release early.' : s <= 90 ? 'That’s a bit uneven. A timing mode could work with a wider gold mark.' : 'That’s too uneven for a fair timing game.');
   }

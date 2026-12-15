@@ -4,13 +4,24 @@
   const $ = id => document.getElementById(id), LL = () => window.LL;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const LOG = [
+    { v: 70, d: 'Dec 15, 2026', name: 'Every launch counts', items: [
+      ['save', 'Missed launches come back', 'The Battle Pass remembers about 50. Each new launch now fills in any the app missed.', 'Training', 'practice', '.tkcount'],
+      ['live', 'Step goal updates live', 'See your last launch, your last five tries and how close you are to the next step.', 'Training', 'practice', '.tkgoal'],
+      ['means', 'Tap a number to understand it', 'Every number in the session report explains what it measures and what yours means.', 'Training', 'session', '.tkstats'],
+      ['sens', 'Sensor check has its own section', 'See if your launcher is reading cleanly, what that means and how to fix it.', 'Training', 'session', '#tkSensor'],
+      ['bad', 'Catches false records', 'If the sensor glitches, the launch is marked “misread” and doesn’t count toward your best or average.', 'Training', 'history', '#histList'],
+      ['chest', 'Daily quest treasure chest', 'It fills from any launch, opens by itself and pays you. Nothing to start or claim.', 'Game', 'home', '.tkquest'],
+      ['gold', 'Gold zone matched to your Battle Pass', 'Your timing test showed it reports about every 200 ms, so the gold zone is now centred on that.', 'Battle', 'battle', '#bKill'],
+      ['arch', 'Updates archive', 'Tick off what you’ve tried and it moves out of the way. New updates stay on top.', 'App', 'updates', '.upnow'],
+      ['cap', 'Daily limit is now 200', 'Launches past the limit still save. Change it any time in Settings.', 'App', 'settings', '#sCap'],
+      ['link', 'Reconnects by itself', 'If the Battle Pass drops, the app tries again and keeps your screen awake.', 'App', 'practice', '#btnConnect']] },
     { v: 69, d: 'Dec 15, 2026', name: 'Train smarter', items: [
       ['pull', 'Pull check', 'Each launch says “Full pull” or “Cut short”, right after you rip.', 'Training', 'practice', '.readout'],
       ['pace', 'Pace timer', 'A ring counts 6 seconds, then chimes when it’s time to go again.', 'Training', 'practice', '.readout'],
       ['step', 'Step goal', 'Starts at your recent level and climbs 250 at a time toward your long goal.', 'Training', 'practice', '.tkgoal'],
       ['session', 'Session report', 'Your best streak, every launch on one chart, and one thing to work on.', 'Training', 'session', '.tkhero'],
       ['count', 'Real launch count', 'Uses the Battle Pass’s own counter, so missed launches still count. Tells you when to rest.', 'Training', 'practice', '.tkcount'],
-      ['sensor', 'Sensor check', 'Warns you when readings look wrong, so you can clean the launcher.', 'Training', 'session', '#tkSession'],
+      ['sensor', 'Sensor check', 'Warns you when readings look wrong, so you can clean the launcher.', 'Training', 'session', '#tkSensor'],
       ['fair', 'Foes match your level', 'Foe health and limits scale to your step goal, so fights are hard but fair.', 'Battle', 'battle', '#bMode'],
       ['flow', 'Flow bonus', 'Strong launches in a row add up to 40% damage.', 'Battle', 'battle', '#bStage'],
       ['weak', 'Weak spots', 'A foe shows a power range. Land inside it for 50% more damage.', 'Battle', 'battle', '#bStage'],
@@ -34,30 +45,34 @@
   ];
   // what's ahead: [state, title, line]. States: you = waiting on Grei, art = ChatGPT is drawing it, next = planned
   const NEXT = [
-    ['you', 'Run the Release timing test', 'About 10 launches. It tightens the gold zone to your real release.', 'lab', '#lgBox'],
     ['you', 'Publish the tournament rules', 'Needed once in Firebase before you host.', 'rules'],
     ['art', 'Cruelty’s new look', 'Three rough ideas first, then you pick one.'],
     ['next', 'The other four foes', 'After Cruelty sets the style.'],
     ['next', 'New items, loot and backgrounds', 'Drawn to match the foes.']];
   const WHO = { you: 'Waiting on you', art: 'ChatGPT is drawing', next: 'Planned' };
   const tried = () => LL().cfg.tried || {}, cur = LOG[0];
-  let all = false, filter = '';
+  let all = false, filter = '', arch = false;
+  // features you can tick off. Ticking one moves it to the Archive, so the list only ever shows what's still new to you.
+  const FROM = 69, todo = LOG.filter(r => r.v >= FROM);
   function dot() { const n = LL().cfg.seenV !== cur.v; document.querySelectorAll('.updot').forEach(e => e.hidden = !n); }
   function render() {
-    const el = $('upBox'); if (!el) return; const T = tried(), done = cur.items.filter(x => T[x[0]]).length, kinds = [...new Set(cur.items.map(x => x[3]))];
-    const item = (x, box) => `<li class="${box && T[x[0]] ? 'ok' : ''}">${box ? `<button class="upck" data-try="${x[0]}" aria-pressed="${!!T[x[0]]}" aria-label="Mark ${esc(x[1])} as tried"></button>` : ''}<div><small>${x[3]}</small><b>${esc(x[1])}</b><p>${esc(x[2])}</p></div><button class="small upgo" data-goto="${x[4]}" data-at="${esc(x[5] || '')}">Open it</button></li>`;
-    el.innerHTML = `<div class="upnow"><small>Newest version · ${cur.d}</small><b>v${cur.v}</b><span>${cur.name}</span><div class="upprog"><i style="width:${done / cur.items.length * 100}%"></i></div><em>${done} of ${cur.items.length} tried</em></div>
-      <div class="chips upf"><button class="chip${filter ? '' : ' on'}" data-upf="">All</button>${kinds.map(k => `<button class="chip${filter === k ? ' on' : ''}" data-upf="${k}">${k}</button>`).join('')}</div>
-      <ul class="uplist">${cur.items.filter(x => !filter || x[3] === filter).map(x => item(x, true)).join('')}</ul>
+    const el = $('upBox'); if (!el) return; const T = tried(), every = todo.flatMap(r => r.items.map(x => ({ x, v: r.v }))), open = every.filter(q => !T[q.x[0]]), done = every.filter(q => T[q.x[0]]), kinds = [...new Set(open.map(q => q.x[3]))]; if (filter && !kinds.includes(filter)) filter = '';
+    const item = (x, mode, v) => `<li class="${mode === 'arch' ? 'ok' : ''}" data-id="${x[0]}">${mode ? `<button class="upck" data-try="${x[0]}" aria-pressed="${mode === 'arch'}" aria-label="${mode === 'arch' ? 'Bring back' : 'Archive'} ${esc(x[1])}"></button>` : ''}<div><small>${x[3]}${mode === 'arch' ? ' · v' + v : ''}</small><b>${esc(x[1])}</b><p>${esc(x[2])}</p></div><button class="small upgo" data-goto="${x[4]}" data-at="${esc(x[5] || '')}">Open it</button></li>`;
+    const show = open.filter(q => !filter || q.x[3] === filter);
+    el.innerHTML = `<div class="upnow"><small>Newest version · ${cur.d}</small><b>v${cur.v}</b><span>${cur.name}</span><div class="upprog"><i style="width:${done.length / every.length * 100}%"></i></div><em>${open.length ? `${open.length} to try · ${done.length} archived` : 'All caught up'}</em></div>
+      ${kinds.length > 1 ? `<div class="chips upf"><button class="chip${filter ? '' : ' on'}" data-upf="">All</button>${kinds.map(k => `<button class="chip${filter === k ? ' on' : ''}" data-upf="${k}">${k}</button>`).join('')}</div>` : ''}
+      ${open.length ? '<p class="mute" style="margin:0 0 10px;font-size:14px">Tick one off once you’ve tried it and it moves to your archive.</p>' : '<div class="panel" style="text-align:center"><p style="margin:0">You’ve tried everything. New updates will show up here.</p></div>'}
+      ${todo.map(r => { const l = show.filter(q => q.v === r.v); return l.length ? `<h2 class="uph upv">v${r.v} <span>${r.name}</span></h2><ul class="uplist" id="upV${r.v}">${l.map(q => item(q.x, 'new', q.v)).join('')}</ul>` : ''; }).join('')}
+      ${done.length ? `<details class="uparch" id="upArch"${arch ? ' open' : ''}><summary><b>Archive</b><span>${done.length} tried</span></summary><ul class="uplist">${done.map(q => item(q.x, 'arch', q.v)).join('')}</ul></details>` : ''}
       <h2 class="uph">What’s next</h2><ul class="upnext">${NEXT.map(x => `<li class="${x[0]}"><small>${WHO[x[0]]}</small><b>${x[1]}</b><p>${x[2]}</p>${x[3] === 'rules' ? '<a class="btnlike small" href="https://aeonwei.github.io/Launch-logger/rules.html" target="_blank" rel="noopener">Open it</a>' : x[3] ? `<button class="small upgo" data-goto="${x[3]}" data-at="${x[4]}">Open it</button>` : ''}</li>`).join('')}</ul>
-      <h2 class="uph">Update log</h2><div class="uplog">${LOG.slice(1, all ? 99 : 5).map(r => `<details><summary><i>v${r.v}</i><b>${r.name}</b><span>${r.items.length} change${r.items.length > 1 ? 's' : ''}</span></summary><ul class="uplist">${r.items.map(x => item(x, false)).join('')}</ul></details>`).join('')}</div>${all ? '' : '<button class="small" id="upAll">Show older versions</button>'}`;
-    if (LL().cfg.seenV !== cur.v) { LL().cfg.seenV = cur.v; LL().saveCfg(); } dot();
+      <h2 class="uph">Update log</h2><div class="uplog">${LOG.slice(0, all ? 99 : 6).map(r => `<details><summary><i>v${r.v}</i><b>${r.name}</b><span>${r.items.length} change${r.items.length > 1 ? 's' : ''}</span></summary><ul class="uplist">${r.items.map(x => item(x, '')).join('')}</ul></details>`).join('')}</div>${all ? '' : '<button class="small" id="upAll">Show older versions</button>'}`;
+    if (LL().cfg.seenV !== cur.v && !LL().loading) { LL().cfg.seenV = cur.v; LL().saveCfg(); } dot();
   }
   function point(sel) { const e = sel && document.querySelector(sel); if (!e) return; const calm = document.documentElement.dataset.calm === 'on'; e.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); e.classList.add('uphere'); setTimeout(() => e.classList.remove('uphere'), 2600); }
   document.addEventListener('click', e => {
     const g = e.target.closest('[data-goto]'), t = e.target.closest('[data-try]'), f = e.target.closest('[data-upf]');
     if (g) { LL().go(g.dataset.goto, true); setTimeout(() => point(g.dataset.at), 250); }
-    else if (t) { const c = LL().cfg; c.tried = { ...(c.tried || {}), [t.dataset.try]: !tried()[t.dataset.try] }; LL().saveCfg(); LL().beep(1100, .05); render(); }
+    else if (t) { const c = LL().cfg; c.tried = { ...(c.tried || {}), [t.dataset.try]: !tried()[t.dataset.try] }; LL().saveCfg(); LL().beep(1100, .05); const li = t.closest('li'), ad = $('upArch'); arch = !!(ad && ad.open); if (li && document.documentElement.dataset.calm !== 'on') { t.setAttribute('aria-pressed', c.tried[t.dataset.try]); li.classList.add('upaway'); setTimeout(render, 320); } else render(); }
     else if (f) { filter = f.dataset.upf; render(); } else if (e.target.id === 'upAll') { all = true; render(); }
   });
   window.LLUpdates = { render, dot, version: cur.v, log: LOG }; setTimeout(dot, 0);
