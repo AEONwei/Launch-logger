@@ -409,7 +409,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v12.15-d</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v12.15-e</p>
     <p class="mute" id="labConn" style="margin:-6px 0 12px"></p>
     <div class="panel">
       <h2>Guided tests</h2>
@@ -445,7 +445,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
     <div class="panel">
       <h2>Command explorer</h2>
       <p class="mute" style="font-size:14px;margin:0 0 8px">Sends one command at a time and records what comes back, to find hidden features. Known so far: 51 status, 74 launch list, 75 erase memory. Skipped always: 75 erase, plus anything that disconnects the Battle Pass stops the run. Unknown commands are usually ignored, but there’s a small chance one changes a setting; turning the Battle Pass off and on resets most things.</p>
-      <div class="set"><span>Range</span><select id="prRange"><option value="near">Near the known ones (50–5F, 70–7F)</option><option value="all">Everything (00–FF)</option></select></div>
+      <div class="set"><span>Range</span><select id="prRange"><option value="wide" selected>Next safe ranges (00–4F, 60–6F)</option><option value="near">Near the known ones (50–5F, 70–7F), done</option><option value="all">Everything (00–FF), includes 80–FF: small risk of update mode</option></select></div>
       <div class="row" style="margin-top:10px"><button class="pri" id="btnProbe">Start</button><button id="btnProbeStop">Stop</button><span class="mute" id="prProg"></span></div>
       <ol id="prOut" style="font:12px ui-monospace,monospace;margin:10px 0 0;padding-left:20px;overflow-wrap:anywhere"></ol>
     </div>
@@ -617,7 +617,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v12.15-d</div><nav id="nav">
+<div class="verTag">v12.15-e</div><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
@@ -1356,7 +1356,7 @@ async function readInfo() {
 async function probe() {
   if (!conn.wr || conn.wr === true) { $('prProg').textContent = 'Connect first.'; return; }
   const bytes = []; const add = (a, b) => { for (let i = a; i <= b; i++) bytes.push(i); };
-  if ($('prRange').value === 'all') add(0, 255); else { add(0x50, 0x5f); add(0x70, 0x7f); }
+  const rg = $('prRange').value; if (rg === 'all') add(0, 255); else if (rg === 'wide') { add(0x00, 0x4f); add(0x60, 0x6f); } else { add(0x50, 0x5f); add(0x70, 0x7f); }
   lab.probing = true; lab.results = []; step('Command explorer started');
   for (const b of bytes) {
     if (!lab.probing) break;
