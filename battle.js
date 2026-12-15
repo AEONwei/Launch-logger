@@ -54,7 +54,7 @@
   // a Bey loaded (the Battle Pass's switch) = slow motion until you rip.
   const Z_FAST = 1.25, Z_SLOW = .45; let gT = 0, gLast = 0; A.ts = 1; A.loaded = false;
   const gt = () => gT;
-  const timedNow = () => !!(fight && !fight.over && (fight.brace || fight.ssj || (fight.chain && fight.chain.t)));
+  const timedNow = () => !!((fight && !fight.over && (fight.brace || fight.ssj || (fight.chain && fight.chain.t))) || (rh && rh.t));
   function tick(now) { const target = timedNow() ? (A.loaded ? Z_SLOW : Z_FAST) : 1; A.ts += (target - A.ts) * .12; if (gLast) gT += Math.min(100, now - gLast) * A.ts; gLast = now;
     const z = A.loaded && fight && !fight.over; $('bStage').classList.toggle('inzone', !!z); const zl = $('bZoneTag'); if (zl) zl.textContent = timedNow() ? `ZONE · ×${A.ts.toFixed(2)} time` : 'ZONE · ready';
     if (window.LLMusic && LLMusic.zone) LLMusic.zone(!!z); }
@@ -256,7 +256,46 @@
         hud(); }],
       [now + 3000, () => { if (res !== 'win') { A.mon = 'idle'; A.mx = 0; } A.hx = 0; if (res === 'win') A.hero = 'win'; }]];
   }
+  /* ---------- RHYTHM: the foe beats out a pattern (soft · medium · hard); rip it back on the beat ---------- */
+  const RH_BEAT = 9000, RH_WIN = 1500, TONE = { S: 440, M: 660, H: 990 }, TNAME = { S: 'soft', M: 'medium', H: 'hard' };
+  let rh = null;
+  function rhStart() { if (!rh) rh = { round: 0, score: 0, misses: 0, best: LL.cfg.bestRhythm || 0 }; sel = rh.round % MON.length;
+    fight = { mi: sel, hp: 1, max: 1, turns: 1, turn: 0, hearts: 3, over: false, result: null, log: [], limit: 0, rh: true, aimT: 0, disarm: 0, ascended: true };
+    Object.assign(A, { hero: 'idle', mon: 'idle', hx: 0, mx: 0, fade: 1, q: [] }); rhRound(); }
+  function rhRound() {
+    const n = Math.min(5, 2 + rh.round); rh.pat = Array.from({ length: n }, () => 'SMH'[Math.random() * 3 | 0]); rh.i = 0; rh.t = null; rh.res = [];
+    const m = MON[fight.mi]; msg(`Round ${rh.round + 1}. ${m.name} beats out ${n}: ${rh.pat.map(k => TNAME[k]).join(', ')}. Rip it back, each on its beat.`);
+    cut(FACE(m), rh.pat.join(' · '), 'r', '#9a7cff');
+    rh.pat.forEach((k, j) => setTimeout(() => { if (!rh) return; LL.beep(TONE[k], .22); A.mon = 'attack'; A.shake = .3; rhBox(j, true); setTimeout(() => { A.mon = 'idle'; }, 250); }, 900 + j * 700));
+    setTimeout(() => { if (rh) { LL.say('Your turn'); rhBeat(); } }, 900 + rh.pat.length * 700 + 600); rhBox(-1); hud(); }
+  function rhBox(hi, demo) { boxShow(`RHYTHM · ROUND ${rh.round + 1}`, '', 'lim'); $('bBraceTxt').innerHTML = rh.pat.map((k, j) => `<i class="rhk k${k}${j === hi ? ' hi' : ''}${rh.res[j] ? ' ' + rh.res[j] : ''}">${k}</i>`).join('') + (demo ? '' : `<br><small>${rh.t ? 'Rip ' + TNAME[rh.pat[rh.i]].toUpperCase() + ' on “NOW”' : 'Listen…'} · S under 7,000 · M 7,000–9,499 · H 9,500+</small>`); }
+  function rhBeat() { const now = gt(); rh.t = { start: now, strike: now + RH_BEAT, until: now + RH_BEAT + RH_WIN, said: {} }; rhBox(rh.i); }
+  function rhHit(sp) {
+    if (!rh) rhStart(); if (!rh.t) { msg('Wait for your turn, then rip on the beat.'); return; }
+    const want = rh.pat[rh.i], got = cls(sp), onBeat = Math.abs(gt() - rh.t.strike) <= RH_WIN; rh.t = null;
+    let r, pts; if (got === want && onBeat) { r = 'perfect'; pts = 100; } else if (got === want) { r = 'good'; pts = 50; } else { r = 'miss'; pts = 0; rh.misses++; }
+    rh.score += pts; rh.res[rh.i] = r; const now = performance.now();
+    A.q = [[now, () => { A.ha = 0; FX() && FX().teleport('hero'); setTimeout(() => { A.ha = 1; A.hx = 1; A.hero = 'attack'; }, 120); }],
+      [now + 260, () => { A.mon = r === 'miss' ? 'idle' : 'hurt'; A.shake = r === 'perfect' ? 1.1 : .5; pop(r === 'miss' ? (onBeat ? 'WRONG POWER' : 'MISS') : r.toUpperCase(), `${TNAME[got]} ${fmt(sp)}${r === 'miss' ? ' · wanted ' + TNAME[want] : ''}`, 'mon');
+        if (FX() && r !== 'miss') { FX().impact('mon', r === 'perfect' ? 1.3 : .8, 'aurora'); if (r === 'perfect') FX().flash('mon', 'aurora'); } if (r === 'miss') { FX() && FX().hurt(); A.hero = 'hurt'; }
+        LL.beep(r === 'miss' ? 180 : TONE[want] * (r === 'perfect' ? 2 : 1), .15); hud(); }],
+      [now + 800, () => { A.mon = 'idle'; A.hx = 0; A.hero = 'idle'; rhNext(); }]];
+    LL.say(r === 'miss' ? 'miss' : r);
+  }
+  function rhNext() {
+    if (!rh) return; rh.i++; fight.hearts = Math.max(0, 3 - rh.misses); hud();
+    if (rh.misses >= 3) return rhEnd();
+    if (rh.i >= rh.pat.length) { const clean = rh.res.every(x => x === 'perfect'); rh.score += clean ? 150 : 0; rh.round++;
+      cut(POR(clean ? 'smile' : 'determined'), clean ? 'FULL COMBO' : 'ROUND CLEAR', 'l', clean ? '#ffe066' : '#3fd1a8'); if (FX()) FX().impact('mon', 1.4, clean ? 'gold' : 'aurora');
+      msg(`${clean ? 'Full combo, +150. ' : ''}Round cleared. Score ${rh.score}. The next pattern is longer.`); setTimeout(() => { if (rh) rhRound(); }, 2400); return; }
+    rhBeat();
+  }
+  function rhEnd() { const R = rh; rh = null; $('bBrace').hidden = true; const best = Math.max(LL.cfg.bestRhythm || 0, R.score), coins = Math.round(R.score / 40); LL.cfg.bestRhythm = best;
+    LL.cfg.wins = [...wins(), { m: 'rhythm', t: Date.now(), coins, launches: 0, run: false, score: R.score }]; LL.saveCfg(); LL.refreshGame(true);
+    if (fight) { fight.over = true; fight.result = 'lose'; } cut(POR('hurt'), 'OFF BEAT', 'l', '#8E211E');
+    msg(`Three misses. ${R.round} round${R.round === 1 ? '' : 's'} cleared, ${R.score} points${R.score >= best && R.score ? ', a new best' : `. Best: ${best}`}. +${coins} aurora.`); LL.say('Rhythm over. ' + R.score + ' points'); $('bStart').textContent = 'Play again'; hud(); }
   function start() {
+    if (mode === 'rhythm') { rh = null; return rhStart(); }
     if (mode === 'oneshot') return osStart();
     if (mode === 'rush') return rStart();
     if (mode === 'gauntlet') return gStart();
@@ -487,7 +526,8 @@
     const lim = fight ? fight.limit : (run ? run.limit : 0); $('bLim').style.width = lim + '%'; $('bLim').parentNode.classList.toggle('full', lim >= 100);
     $('bLimit').hidden = !(fight && !fight.over && lim >= 100 && !fight.brace && !fight.chain && !fight.ssj);
     $('bAscend').hidden = !(fight && !fight.over && !fight.ascended && fight.turn >= 1 && !fight.brace && !fight.chain && !fight.ssj);
-    const pure = mode === 'gauntlet' || mode === 'rush' || mode === 'oneshot'; $('bAim').hidden = $('bAimHelp').hidden = pure; if ($('bCombo')) $('bCombo').hidden = pure;
+    const pure = mode === 'gauntlet' || mode === 'rush' || mode === 'oneshot' || mode === 'rhythm';
+    if (mode === 'rhythm') { ['bLimit', 'bAscend'].forEach(id => $(id).hidden = true); $('bTurns').textContent = rh ? `Round ${rh.round + 1} · ${rh.score} pts` : `Best: ${LL.cfg.bestRhythm || 0} pts`; $('bHpTxt').textContent = rh ? `${3 - rh.misses} miss${3 - rh.misses === 1 ? '' : 'es'} left` : ''; $('bHp').style.width = rh ? ((3 - rh.misses) / 3 * 100) + '%' : '100%'; $('bLim').parentNode.style.visibility = 'hidden'; } $('bAim').hidden = $('bAimHelp').hidden = pure; if ($('bCombo')) $('bCombo').hidden = pure;
     if (mode === 'oneshot') { ['bLimit', 'bAscend'].forEach(id => $(id).hidden = true); $('bTurns').textContent = os && os.vs ? `Versus · ${os.score[1]}–${os.score[2]}` : `Streak ${os ? os.streak : 0} · Best ${LL.cfg.bestShot || 0}`; if (os && fight && fight.os) { const lo = Math.floor((os.spirit - 600) / 500) * 500; $('bHpTxt').textContent = `Spirit ${fmt(lo)}–${fmt(lo + 1500)}`; $('bHp').style.width = '100%'; } $('bLim').parentNode.style.visibility = 'hidden'; } if (mode === 'gauntlet') gHud();
     if (mode === 'rush') { rHud(); ['bLimit', 'bAscend'].forEach(id => $(id).hidden = true); } else { $('bLim').parentNode.style.visibility = ''; const rc = $('bRushC'); if (rc) rc.hidden = true; }
   }
@@ -681,7 +721,7 @@
     tick(now); const G = gT;
     if (rush) { if (rush.fever && rush.fever < now) { rush.fever = 0; FX() && FX().ascend(false); } if ((now | 0) % 6 === 0) rHud(); }
     // full-screen while fighting; keep the canvas's drawing size matched to its new shape
-    $('tab-battle').classList.toggle('infight', !!((fight && !fight.over) || gaunt || rush || os || (fight && (fight.brace || fight.chain || fight.ssj))));
+    $('tab-battle').classList.toggle('infight', !!((fight && !fight.over) || gaunt || rush || os || rh || (fight && (fight.brace || fight.chain || fight.ssj))));
     if (cv.clientWidth) { const want = Math.round(400 * cv.clientHeight / cv.clientWidth); if (want > 100 && Math.abs(cv.height - want) > 2) cv.height = want; }
     if (fight && fight.ssj) { const S = fight.ssj, left = S.until - G; $('bBraceBar').style.left = Math.min(100, (G - S.start) / ASC_MS * 100) + '%';
       $('bBrace').querySelector('b').textContent = 'BANKAI BURST · ' + Math.max(0, Math.ceil(left / 1000)) + 's'; $('bBraceSec').textContent = '';
@@ -695,6 +735,11 @@
       if (G - b.beat > 1000 - 650 * k) { b.beat = G; LL.beep(95, .09); A.shake = Math.max(A.shake, .15 + .3 * k); }
       [3, 2, 1].forEach(q => { if (left <= q * 1000 && !b.said[q]) { b.said[q] = 1; LL.beep(660, .12); LL.say(String(q)); } });
       if (left <= 0) braceFinish(false); }
+    if (rh && rh.t) { const b = rh.t, toStrike = b.strike - G, tot = b.until - b.start; $('bBraceBar').style.left = Math.min(100, (G - b.start) / tot * 100) + '%';
+      const inWin = Math.abs(toStrike) <= RH_WIN; $('bBrace').classList.toggle('now', inWin); $('bBraceSec').textContent = inWin ? 'NOW!' : toStrike > 0 ? Math.ceil(toStrike / 1000) + '…' : '';
+      [3, 2, 1].forEach(k => { if (toStrike <= k * 1000 && !b.said[k]) { b.said[k] = 1; LL.beep(660, .1); LL.say(String(k)); } });
+      if (toStrike <= 0 && !b.said.now) { b.said.now = 1; LL.beep(TONE[rh.pat[rh.i]] * 2, .3); LL.say('Now ' + TNAME[rh.pat[rh.i]]); }
+      if (G > b.until) { rh.t = null; rh.res[rh.i] = 'miss'; rh.misses++; pop('MISS', 'too late', 'hero'); LL.beep(180, .2); rhNext(); } }
     const tm = fight && fight.chain && fight.chain.t;
     if (tm) { const b = tm, toStrike = b.strike - G, tot = b.until - b.start;
       $('bBraceBar').style.left = Math.min(100, (G - b.start) / tot * 100) + '%';
@@ -735,28 +780,30 @@
   // leave whatever is running and get the menus back
   $('bLeave').onclick = () => { if (rush) rFinish(); if (gaunt) clearTimeout(gaunt.tmr);
     if (fight && fight.brace) { fight.brace = null; } if (fight && fight.ssj) { fight.ssj = null; } FX() && (FX().ascend(false), FX().aura(false), FX().foeAura && FX().foeAura(false));
-    run = null; gaunt = null; rush = null; os = null; fight = null; $('bBrace').hidden = true; Object.assign(A, { hero: 'idle', mon: 'idle', hx: 0, mx: 0, fade: 1, q: [], air: 0 });
-    $('bStart').textContent = mode === 'run' ? 'Begin run' : mode === 'gauntlet' ? 'Begin gauntlet' : mode === 'rush' ? 'Start rush' : mode === 'oneshot' ? 'Begin duel' : 'Fight'; renderList(); hud(); msg('Left the fight. Pick a mode or a foe.'); };
+    run = null; gaunt = null; rush = null; os = null; rh = null; fight = null; $('bBrace').hidden = true; Object.assign(A, { hero: 'idle', mon: 'idle', hx: 0, mx: 0, fade: 1, q: [], air: 0 });
+    $('bStart').textContent = mode === 'run' ? 'Begin run' : mode === 'gauntlet' ? 'Begin gauntlet' : mode === 'rush' ? 'Start rush' : mode === 'oneshot' ? 'Begin duel' : mode === 'rhythm' ? 'Start rhythm' : 'Fight'; renderList(); hud(); msg('Left the fight. Pick a mode or a foe.'); };
   $('bLimit').onclick = limitStart; $('bAscend').onclick = ascendStart;
   $('bAim').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; aim = b.dataset.a; LL.beep(800, .05); aimUI(); });
   $('bMusic').onclick = () => { if (window.LLMusic) LLMusic.toggle(); };
-  $('bStart').onclick = () => { if (mode === 'oneshot') { os = null; osStart(); return; } if (mode === 'rush') { if (rush) rFinish(); else rStart(); return; } if (mode === 'gauntlet') { if (gaunt) clearTimeout(gaunt.tmr); gaunt = null; start(); renderList(); return; } if (!run && fight && fight.over && fight.result === 'win' && MON[fight.mi + 1]) sel = fight.mi + 1; start(); renderList(); $('bStart').textContent = 'Restart'; };
-  $('bMode').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m; run = null; fight = null; if (gaunt) clearTimeout(gaunt.tmr); gaunt = null; if (rush) { rush = null; FX() && FX().ascend(false); } os = null; A.fade = 1; A.hero = 'idle'; $('bPick').hidden = true; $('bStart').hidden = false; $('bStart').textContent = mode === 'run' ? 'Begin run' : mode === 'gauntlet' ? 'Begin gauntlet' : mode === 'rush' ? 'Start rush' : mode === 'oneshot' ? 'Begin duel' : 'Fight';
+  $('bStart').onclick = () => { if (mode === 'rhythm') { rh = null; $('bStart').textContent = 'Restart'; rhStart(); return; } if (mode === 'oneshot') { os = null; osStart(); return; } if (mode === 'rush') { if (rush) rFinish(); else rStart(); return; } if (mode === 'gauntlet') { if (gaunt) clearTimeout(gaunt.tmr); gaunt = null; start(); renderList(); return; } if (!run && fight && fight.over && fight.result === 'win' && MON[fight.mi + 1]) sel = fight.mi + 1; start(); renderList(); $('bStart').textContent = 'Restart'; };
+  $('bMode').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m; run = null; fight = null; if (gaunt) clearTimeout(gaunt.tmr); gaunt = null; if (rush) { rush = null; FX() && FX().ascend(false); } os = null; rh = null; $('bBrace').hidden = true; A.fade = 1; A.hero = 'idle'; $('bPick').hidden = true; $('bStart').hidden = false; $('bStart').textContent = mode === 'run' ? 'Begin run' : mode === 'gauntlet' ? 'Begin gauntlet' : mode === 'rush' ? 'Start rush' : mode === 'oneshot' ? 'Begin duel' : mode === 'rhythm' ? 'Start rhythm' : 'Fight';
     document.querySelectorAll('#bMode button').forEach(x => x.classList.toggle('on', x === b)); if (mode === 'run') sel = 0; renderList(); hud();
-    msg(mode === 'oneshot' ? 'One Shot: one hit, one shot, one kill. Each foe has a spirit number. You get one rip. Beat its number and it falls in a single strike; fall short and you are cut down. Win and the next duel is stronger. Load, breathe, be still, then put everything into one.' : mode === 'rush' ? 'Rush: rip nonstop. No turns, no counters, no waiting. Every rip hits, foes keep coming, and the chain multiplier climbs as long as you rip again within 15 seconds. Every 5 in a row sets off a 12-second Fever at double damage.' : mode === 'gauntlet' ? `The Gauntlet: seven foes, each holding a 1,000-wide range that can sit anywhere between 4,500 and 12,000, like 6,230 to 7,230. Every gauntlet is different. Land inside the range to break through; dead centre scores most. Three hearts. This one trains control, not power.` : mode === 'run' ? 'A run: face each foe in turn. Between stages, choose a relic that bends the rules. Foes grow stronger each stage. One run ends when your hearts do.' : `Choose a foe. ${MON[sel].why}`); });
+    msg(mode === 'rhythm' ? 'Rhythm: the foe beats out a pattern of soft, medium and hard. Then it’s your turn: rip each one back on its beat. Soft is under 7,000, medium 7,000 to 9,499, hard 9,500 and up. On the beat with the right power is Perfect; right power off the beat is Good; wrong power is a miss. Three misses ends it. Patterns grow each round.' : mode === 'oneshot' ? 'One Shot: one hit, one shot, one kill. Each foe has a spirit number. You get one rip. Beat its number and it falls in a single strike; fall short and you are cut down. Win and the next duel is stronger. Load, breathe, be still, then put everything into one.' : mode === 'rush' ? 'Rush: rip nonstop. No turns, no counters, no waiting. Every rip hits, foes keep coming, and the chain multiplier climbs as long as you rip again within 15 seconds. Every 5 in a row sets off a 12-second Fever at double damage.' : mode === 'gauntlet' ? `The Gauntlet: seven foes, each holding a 1,000-wide range that can sit anywhere between 4,500 and 12,000, like 6,230 to 7,230. Every gauntlet is different. Land inside the range to break through; dead centre scores most. Three hearts. This one trains control, not power.` : mode === 'run' ? 'A run: face each foe in turn. Between stages, choose a relic that bends the rules. Foes grow stronger each stage. One run ends when your hearts do.' : `Choose a foe. ${MON[sel].why}`); });
   $('bManual').addEventListener('submit', e => { e.preventDefault(); const v = +$('bIn').value; if (!(v > 0 && v < 30000)) return; if (!$('bPick').hidden) { msg('Choose a relic first, then launch.'); return; } if (mode !== 'rush' && (!fight || (fight.over && !fight.brace && !fight.chain && !fight.ssj))) start(); LL.afterLaunch(LL.addShot(v, { src: 'manual' })); $('bIn').value = ''; });
   window.LLBattle = {
     render() { if (window.LLMusic) LLMusic.label(); renderList(); hud(); setView(view); if (!fight) msg(`Pick a monster and tap Fight. Every real launch is an attack: your launch power is the damage. ${MON[sel].note}`); },
     onLaunch(s, isPB) { const sec = $('tab-battle'); if (!sec || sec.hidden || s.warm) return; if (!$('bPick').hidden) { msg('Choose a relic first, then launch.'); return; }
       if (mode === 'gauntlet') { if (!fight || fight.over || !fight.g) start(); gauntHit(s.sp); return; }
       if (mode === 'rush') { rushHit(s.sp); return; }
-      if (mode === 'oneshot') { osHit(s.sp); return; } if (fight && fight.brace) { braceAdd(s.sp); return; } if (fight && fight.chain) { chainResolve(s.sp); return; } if (fight && fight.ssj) { ssjHit(s.sp); return; } if (!fight || fight.over) start(); hit(s.sp, isPB); },
+      if (mode === 'oneshot') { osHit(s.sp); return; }
+      if (mode === 'rhythm') { rhHit(s.sp); return; } if (fight && fight.brace) { braceAdd(s.sp); return; } if (fight && fight.chain) { chainResolve(s.sp); return; } if (fight && fight.ssj) { ssjHit(s.sp); return; } if (!fight || fight.over) start(); hit(s.sp, isPB); },
     anchors() { return anchors; }, air() { return A.airV; }, timeScale() { return A.ts; }, onLoad,
     state() { return fight && !fight.over ? 'fight' : fight && fight.result === 'win' ? 'win' : 'idle'; },
     onLaunch2(s) { const sec = $('tab-battle'); if (!sec || sec.hidden || s.warm) return;
       if (mode === 'oneshot') { if (!os || !os.vs) vsStart(); return vsHit(s.sp, 2); }
       if (mode === 'rush') return rushHit(s.sp, 2);
       this.onLaunch(s, false); },
+    play(m) { const b = document.querySelector(`#bMode [data-m="${m}"]`); if (b) b.click(); },
     quick() { const i = MON.map((_, k) => k).filter(unlocked).pop(); sel = i; start(); }
   };
 })();
