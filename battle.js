@@ -449,14 +449,14 @@
   $('bMons').addEventListener('click', e => { const b = e.target.closest('[data-mi]'); if (!b || b.disabled) return; sel = +b.dataset.mi; if (!fight || fight.over) { fight = null; A.fade = 1; A.hero = 'idle'; } renderList(); hud(); msg(MON[sel].note); });
   $('bLimit').onclick = limitStart;
   $('bAim').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; aim = b.dataset.a; LL.beep(800, .05); aimUI(); });
-  $('bMusic').onclick = () => { const o = window.LLMusic && LLMusic.toggle(); $('bMusic').textContent = o ? '♪ Music on' : '♪ Music off'; };
+  $('bMusic').onclick = () => { if (window.LLMusic) LLMusic.toggle(); };
   $('bStart').onclick = () => { if (!run && fight && fight.over && fight.result === 'win' && MON[fight.mi + 1]) sel = fight.mi + 1; start(); renderList(); $('bStart').textContent = 'Restart'; };
   $('bMode').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m; run = null; fight = null; A.fade = 1; A.hero = 'idle'; $('bPick').hidden = true; $('bStart').hidden = false; $('bStart').textContent = mode === 'run' ? 'Begin run' : 'Fight';
     document.querySelectorAll('#bMode button').forEach(x => x.classList.toggle('on', x === b)); if (mode === 'run') sel = 0; renderList(); hud();
     msg(mode === 'run' ? 'A run: face each foe in turn. Between stages, choose a relic that bends the rules. Foes grow stronger each stage. One run ends when your hearts do.' : `Choose a foe. ${MON[sel].why}`); });
   $('bManual').addEventListener('submit', e => { e.preventDefault(); const v = +$('bIn').value; if (!(v > 0 && v < 30000)) return; if (!$('bPick').hidden) { msg('Choose a relic first, then launch.'); return; } if (!fight || (fight.over && !fight.brace && !fight.chain)) start(); LL.afterLaunch(LL.addShot(v, { src: 'manual' })); $('bIn').value = ''; });
   window.LLBattle = {
-    render() { $('bMusic').textContent = (window.LLMusic ? LLMusic.on() : true) ? '♪ Music on' : '♪ Music off'; renderList(); hud(); setView(view); if (!fight) msg(`Pick a monster and tap Fight. Every real launch is an attack: your launch power is the damage. ${MON[sel].note}`); },
+    render() { if (window.LLMusic) LLMusic.label(); renderList(); hud(); setView(view); if (!fight) msg(`Pick a monster and tap Fight. Every real launch is an attack: your launch power is the damage. ${MON[sel].note}`); },
     onLaunch(s, isPB) { const sec = $('tab-battle'); if (!sec || sec.hidden || s.warm) return; if (!$('bPick').hidden) { msg('Choose a relic first, then launch.'); return; } if (fight && fight.brace) { braceResolve(s.sp); return; } if (fight && fight.chain) { chainResolve(s.sp); return; } if (!fight || fight.over) start(); hit(s.sp, isPB); },
     state() { return fight && !fight.over ? 'fight' : fight && fight.result === 'win' ? 'win' : 'idle'; },
     quick() { const i = MON.map((_, k) => k).filter(unlocked).pop(); sel = i; start(); }

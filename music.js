@@ -81,13 +81,31 @@
       }
     }, 60);
   }
-  const vol = () => .55;
+  const vol = () => .8;
   function stop() { clearInterval(timer); timer = null; if (ctx && master) { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(.0001, ctx.currentTime, .15); } cur = null; }
+  // iPhone: Web Audio is muted by the silent switch unless the page plays as media, and it
+  // only starts from a real tap (touchend/click). So: ask for the playback session, keep a
+  // silent looping <audio> going, and resume the context on every tap until it runs.
+  let keep = null;
+  function silentWav() { const n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, t) => [...t].forEach((c, i) => b[o + i] = c.charCodeAt(0));
+    w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+    let s = ''; b.forEach(x => s += String.fromCharCode(x)); return 'data:audio/wav;base64,' + btoa(s); }
   function unlock() {
-    if (unlocked) return; try { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = .0001;
-      const comp = ctx.createDynamicsCompressor(); master.connect(comp).connect(ctx.destination); ctx.resume(); unlocked = true; } catch (e) {}
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try { if (!keep) { keep = new Audio(silentWav()); keep.loop = true; keep.setAttribute('playsinline', ''); } if (keep.paused) keep.play().catch(() => {}); } catch (e) {}
+    try {
+      if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = .0001;
+        const comp = ctx.createDynamicsCompressor(); master.connect(comp).connect(ctx.destination); }
+      if (ctx.state !== 'running') ctx.resume();
+      // a one-sample blip inside the tap is what actually wakes iOS audio
+      const b = ctx.createBuffer(1, 1, 22050), src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.start(0);
+      unlocked = true; if (want === null || ctx.state !== 'running') want = undefined;
+    } catch (e) {}
+    label();
   }
-  addEventListener('pointerdown', unlock, { capture: true }); addEventListener('keydown', unlock, { capture: true });
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, unlock, { capture: true }));
+  function label() { const b = $('bMusic'); if (!b) return; b.textContent = !on() ? '♪ Music off' : ctx && ctx.state === 'running' ? '♪ Music on' : '♪ Tap to start'; }
+  setInterval(label, 1000);
 
   /* ---------- what should be playing ---------- */
   function desired() {
@@ -102,5 +120,5 @@
     if (d === want) return; want = d;
     if (!d) stop(); else if (d === 'win') { if (!cur || cur.name !== 'win') play('win'); } else play(d);
   }, 300);
-  window.LLMusic = { toggle() { LL.cfg.music = !on(); LL.saveCfg(); if (!on()) { stop(); want = null; } else want = undefined; return on(); }, on };
+  window.LLMusic = { toggle() { LL.cfg.music = !on(); LL.saveCfg(); if (!on()) { stop(); want = null; } else { want = undefined; unlock(); } label(); return on(); }, on, label };
 })();
