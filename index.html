@@ -409,7 +409,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v12.15-g</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v12.15-h</p>
     <p class="mute" id="labConn" style="margin:-6px 0 12px"></p>
     <div class="panel">
       <h2>Guided tests</h2>
@@ -617,7 +617,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v12.15-g</div><nav id="nav">
+<div class="verTag">v12.15-h</div><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
@@ -1009,12 +1009,12 @@ function handle(r, hist) {
 function tiles() {
   $('tBat').textContent = conn.battery != null ? conn.battery + '%' : '—';
   $('tBey').textContent = conn.dev ? (conn.attached ? 'Loaded' : 'Not loaded') : '—';
-  const b = $('btnConnect'); b.classList.toggle('on', !!conn.wr); b.textContent = conn.wr ? 'Connected · tap to disconnect' : 'Connect Battle Pass';
+  const b = $('btnConnect'); b.classList.toggle('on', !!conn.wr); b.textContent = conn.wr ? 'Connected · tap to end session' : 'Connect Battle Pass';
 }
 async function write(byte) { if (!conn.wr || conn.wr === true) throw new Error('no write channel'); const d = new Uint8Array([byte]); if (conn.wr.writeValueWithoutResponse) await conn.wr.writeValueWithoutResponse(d); else await conn.wr.writeValue(d); }
 function cstat(kind, title, sub) {
   const el = $('cStat'); el.className = 'cstat ' + kind; $('cStatT').textContent = title; $('cStatS').textContent = sub || '';
-  const bc = $('bConnTxt'); if (bc) { bc.textContent = 'Battle Pass: ' + title; bc.parentNode.classList.toggle('on', kind === 'ok'); $('bConn').textContent = kind === 'ok' ? 'Disconnect' : 'Connect'; }
+  const bc = $('bConnTxt'); if (bc) { bc.textContent = 'Battle Pass: ' + title; bc.parentNode.classList.toggle('on', kind === 'ok'); $('bConn').textContent = kind === 'ok' ? 'End session' : 'Connect'; }
   const h = $('homeStatus'); if (h) h.textContent = title;
 }
 const steps = [];
@@ -1025,7 +1025,9 @@ function step(m) {
 }
 const within = (p, ms, what) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(what + ' took too long')), ms))]);
 async function connect() {
-  if (conn.wr) { step('Disconnecting by request'); try { conn.dev.gatt.disconnect(); } catch (e) {} return; }
+  // End session: command 63 makes the Pass flash red 3 times and let go cleanly; it keeps its memory
+  if (conn.wr) { step('Ending session (63)'); conn.ending = true; try { await write(0x63); } catch (e) {}
+    setTimeout(() => { try { conn.dev && conn.dev.gatt.connected && conn.dev.gatt.disconnect(); } catch (e) {} }, 2000); return; }
   if (!navigator.bluetooth) { cstat('bad', 'Bluetooth not available here', 'On iPhone, open this page in the Bluefy browser. On a computer or Android, use Chrome.'); step('No Bluetooth in this browser'); return; }
   const svcs = [...new Set([cfg.svc.trim().toLowerCase(), ...SVC_GUESS, 'device_information'].filter(Boolean))];
   let dev;
@@ -1065,7 +1067,7 @@ async function connect() {
     cstat('bad', 'Not connected', e.message + ' Close BeyGear and BeyMate, put the Battle Pass back in pairing mode and tap Connect again.');
   }
 }
-function onDisc() { const was = !!conn.wr; conn.wr = null; conn.attached = false; tiles(); step('Disconnected'); if (was) { cstat('bad', 'Disconnected', 'The Battle Pass dropped the connection. Tap Connect to link it again.'); say('Battle Pass disconnected'); } }
+function onDisc() { const was = !!conn.wr, ended = conn.ending; conn.ending = false; conn.wr = null; conn.attached = false; tiles(); step(ended ? 'Session ended' : 'Disconnected'); if (was && ended) { cstat('', 'Session ended', 'The Battle Pass flashed red and let go. It keeps your launches and best. Tap Connect to start again.'); say('Session ended'); return; } if (was) { cstat('bad', 'Disconnected', 'The Battle Pass dropped the connection. Tap Connect to link it again.'); say('Battle Pass disconnected'); } }
 async function syncHistory() {
   if (!conn.wr) { $('bigSub').textContent = 'Connect first to pull launches'; return; }
   try { await write(0x51); await new Promise(r => setTimeout(r, 700)); expectHist = true; await write(0x74); $('bigSub').textContent = 'Pulling launches…'; } catch (e) { expectHist = false; log('Sync: ' + e.message); }
