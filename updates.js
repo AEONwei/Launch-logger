@@ -4,6 +4,10 @@
   const $ = id => document.getElementById(id), LL = () => window.LL;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const LOG = [
+    { v: 71, d: 'Dec 15, 2026', name: 'Match day', items: [
+      ['ready', 'Match day warm-up', 'Loosen up, breathe and lock in your match power with as few launches as possible.', 'Training', 'ready', '#rdBox'],
+      ['pack', 'Before you leave checklist', 'Deck, launchers, Battle Pass and the rest, so nothing stays home.', 'Training', 'ready', '.rdpack'],
+      ['reset', 'Between rounds reset', 'One minute, no launches. Shake off the last round and refocus.', 'Training', 'ready', '.rdwide']] },
     { v: 70, d: 'Dec 15, 2026', name: 'Every launch counts', items: [
       ['save', 'Missed launches come back', 'The Battle Pass remembers about 50. Each new launch now fills in any the app missed.', 'Training', 'practice', '.tkcount'],
       ['live', 'Step goal updates live', 'See your last launch, your last five tries and how close you are to the next step.', 'Training', 'practice', '.tkgoal'],

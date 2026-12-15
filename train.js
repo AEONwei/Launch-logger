@@ -113,7 +113,8 @@
   /* ---------- one hook per launch ---------- */
   function onLaunch(s) {
     const l = mine(), i = l.findIndex(x => x.id === s.id), prev = i > 0 ? l[i - 1] : null; if (s.warm) { checkQuest(); return; }
-    chip(s); pace(); if (s.player !== 2) stepUp(s, prev);
+    chip(s); if (window.LLReady && LLReady.on()) { checkQuest(); return; } // match-day launches are saved, but nothing else talks over the guide
+    pace(); if (s.player !== 2) stepUp(s, prev);
     if (pull(s) === 'cut' && cfg().pullVoice !== false && s.sp < goal() * .8 && !quiet()) setTimeout(() => LL().say('Cut short. Finish the pull.'), 2000);
     const ss = sessions(); rest(ss[ss.length - 1] || []); checkQuest(); if (tabOn('ghost')) ghostHit(s); const b = sensor(); if (b.bad && !onLaunch.told) { onLaunch.told = true; setTimeout(() => LL().toast('Stray sensor readings. Check your launcher for dust or a loose fit'), 4200); }
     render();

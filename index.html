@@ -449,6 +449,15 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 .tkrace{display:grid;gap:14px}.tklane{display:grid;grid-template-columns:1fr auto;gap:2px 10px}.tklane small{font-size:14px;color:var(--mute)}.tklane>b{grid-row:1;grid-column:2;font:700 19px Rajdhani,Inter,sans-serif;font-variant-numeric:tabular-nums}.tklane div{grid-column:1/-1;position:relative;height:64px;border-bottom:2px solid var(--line)}.tklane img{position:absolute;bottom:0;height:62px;transform:scaleX(-1);transition:left .6s cubic-bezier(.2,.8,.3,1);image-rendering:pixelated}.tklane.gh img{opacity:.6;filter:grayscale(1) brightness(1.5) drop-shadow(0 0 6px #7df0cf)}.tklead{margin:0;text-align:center;font-weight:600}.up{color:#8ff5d3}.dn{color:#ffb3c2}
 .tkboard{display:grid;gap:8px;margin-bottom:12px}.tkboard>div{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line)}.tkboard .me{border-color:var(--a1)}.tkboard i{font:700 22px Rajdhani,Inter,sans-serif;font-style:normal;color:var(--mute)}.tkboard .p1 i{color:#ffcf3f}.tkboard .p2 i{color:#dfe3ee}.tkboard .p3 i{color:#e69a5c}.tkboard b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tkboard small{color:var(--mute);font-size:13px}.tkboard em{font:700 26px Rajdhani,Inter,sans-serif;font-style:normal;font-variant-numeric:tabular-nums}
 .bstage .tkst{position:absolute;right:10px;bottom:9px;z-index:3;display:flex;gap:8px;align-items:center;pointer-events:none}.bstage .tkst .tkpull{font-size:14px;padding:4px 10px;background-color:rgba(8,9,16,.8)}.bstage:has(.brace:not([hidden])) .tkst{display:none}#bWeak{position:absolute;left:12px;top:84px;z-index:3;pointer-events:none;font:700 14px Rajdhani,Inter,sans-serif;padding:3px 10px;border-radius:6px;background:rgba(8,9,16,.72);color:#ffe066;border-left:3px solid #ffe066}#bWeak b{font-size:17px}#bWeak.hit{animation:tkin .4s}#bFlow{color:#8ff5d3}.bstage.inzone #bWeak{top:116px}
+/* ---------- match day ---------- */
+.hb-ready{background:linear-gradient(120deg,#b3261e,#e07828 60%,#ffb13d)!important;border:0!important}.hb-ready b,.hb-ready small{color:#fff!important;text-shadow:0 1px 3px rgba(60,10,0,.6)}.hb-ready svg{stroke:#fff!important}
+.rdhero{text-align:center;padding:26px 18px 22px;border-radius:var(--r);margin-bottom:12px;background:radial-gradient(110% 100% at 50% 0,rgba(224,120,40,.55),transparent 72%),var(--panel);border:1px solid rgba(255,157,59,.45)}.rdhero small{display:block;font-size:14px;color:#ffd9a8}.rdhero b{display:block;font:700 40px/1.1 Cinzel,serif;margin:4px 0 6px}.rdhero span{font-size:15px;line-height:1.45}.rdhero.done b{font:700 68px/1 Rajdhani,Inter,sans-serif;color:#ffe066;text-shadow:0 0 26px rgba(255,177,61,.6)}
+.rdplans{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rdplans button,.rdwide{text-align:left;padding:12px 14px;border-radius:var(--r);min-height:72px;background:var(--panel);border:1px solid var(--line)}.rdplans button.on{border-color:#ff9d3b;box-shadow:inset 0 0 0 1px #ff9d3b}.rdplans b,.rdwide b{display:block;font-size:17px}.rdplans small,.rdwide small{color:var(--mute);font-size:13px;line-height:1.35}.rdwide{width:100%}.rdgo{width:100%;min-height:60px;font-size:20px;margin-top:12px}
+.rdbar{display:flex;gap:5px;margin-bottom:14px}.rdbar i{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.14)}.rdbar i.y{background:#ff9d3b}.rdbar i.n{background:#ffe066}
+.rdstage{text-align:center;padding:20px 16px;margin-bottom:14px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line)}.rdstage small{color:var(--mute);font-size:14px}.rdstage h2{font-size:28px;margin:2px 0 18px}.rdstage p{font-size:17px;line-height:1.5;margin:18px auto 0;max-width:30ch;min-height:52px}.rdstage p b{color:#ffe066;font-size:20px}
+.rdorb{--k:0;position:relative;width:210px;height:210px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#ff9d3b calc(var(--k)*1%),rgba(255,255,255,.1) 0)}.rdorb::before{content:"";position:absolute;inset:10px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#3a2030,#12131f 75%);transform:scale(.72)}.rdorb:not(.in):not(.out)::before{transform:none}.rdorb.in::before{transform:scale(1);transition:transform 4s ease-in-out;background:radial-gradient(circle at 50% 40%,#a34a1e,#2a1420 80%)}.rdorb.out::before{transform:scale(.66);transition:transform 6s ease-in-out}.rdorb span{position:relative;font:700 50px/1 Rajdhani,Inter,sans-serif;font-variant-numeric:tabular-nums;max-width:190px}.rdorb.in span,.rdorb.out span{font-size:26px}.rdorb.rip{background:conic-gradient(#b3261e,#ff9d3b,#ffe066,#ff9d3b,#b3261e)}html[data-calm=on] .rdorb::before{transition:none!important;transform:none!important}
+.rddots{display:flex;justify-content:center;gap:10px;margin-top:8px}.rddots i{width:18px;height:18px;border-radius:50%;border:2px solid #ff9d3b}.rddots i.y{background:#ffe066;border-color:#ffe066}.rddots i.m{background:#6b6f8a;border-color:#6b6f8a}.rdcues{margin:0;padding-left:26px;font-size:18px;line-height:1.7}
+.rdpack{margin:12px 0}.rdpack summary{display:flex;justify-content:space-between;align-items:center;min-height:32px;cursor:pointer;list-style:none}.rdpack summary::-webkit-details-marker{display:none}.rdpack summary span{color:var(--mute);font-size:14px}.rdpack button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:6px 0;background:none;border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;font-size:16px;box-shadow:none}.rdpack summary+button{margin-top:8px}.rdpack i{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid #ff9d3b;display:grid;place-items:center;font:700 15px Inter,sans-serif}.rdpack [aria-pressed=true]{opacity:.6}.rdpack [aria-pressed=true] i{background:#ff9d3b;color:#201005}.rdpack [aria-pressed=true] i::before{content:"✓"}
 /* ---------- updates page ---------- */
 .upnow{position:relative;border-radius:var(--r);padding:22px 18px 16px;margin-bottom:14px;text-align:center;background:radial-gradient(120% 90% at 50% 0,rgb(var(--c2)/.45),transparent 70%),var(--panel);border:1px solid rgb(var(--c2l)/.35)}.upnow>b{display:block;font:700 68px/1 Cinzel,serif;color:#fff;margin:2px 0}.upnow>span{display:block;font-size:17px;margin-bottom:14px}.upprog{height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.upprog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));transition:width .4s}.upnow em{display:block;font-style:normal;font-size:14px;margin-top:8px;color:var(--mute)}
 .upf{margin-bottom:12px}.uplist,.upnext{list-style:none;margin:0;padding:0;display:grid;gap:8px}.uplist li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line)}.uplist li>div{flex:1;min-width:0}.uplist small,.upnext small{font-size:12px;color:var(--a1)}.uplist b,.upnext b{display:block;font:600 16px/1.3 Inter,sans-serif}.uplist p,.upnext p{margin:2px 0 0;font-size:14px;line-height:1.4;color:var(--mute)}.uplist li.ok{opacity:.72}.upgo{flex:none;white-space:nowrap}
@@ -469,6 +478,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
     <div class="snap" id="homeSnap"></div><div id="tkHome"></div>
     <div class="home">
       <button class="hb hb-up" data-go="updates" style="grid-column:1/-1;min-height:0;flex-direction:row;align-items:center"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M4 15v5h16v-5"/></svg><span><b>What’s new<i class="updot" hidden></i></b><small>See every update and open it from one place</small></span></button>
+      <button class="hb hb-main hb-ready" data-go="ready"><svg viewBox="0 0 24 24"><path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-4 2-5 1 2 2 2 2 2 0-3 0-5 2-8z"/></svg><span><b>Match day</b><small>Warm up, lock in and go</small></span></button>
       <button class="hb hb-main" data-go="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span><b>Practice</b><small>Connect your Battle Pass and launch</small></span></button>
       <button class="hb hb-main hb-battle" data-go="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg><span><b>Battle</b><small>Your launch power is your damage. Stand against what you won’t accept.</small></span></button>
       <button class="hb hb-main" data-go="online"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg><span><b>Online battle</b><small>Scan a code, both connect your own Battle Pass, see each other’s RPM live</small></span></button>
@@ -575,7 +585,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v70 · Dec 15, 2026 · every launch saved, live step goal</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v71 · Dec 15, 2026 · Match day warm-up</p>
     <div class="panel" id="lgBox"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Release timing test</h2><span class="mute" id="lgN"></span></div>
       <p class="mute" style="font-size:14px;margin:6px 0 10px">Finds out how late the app notices your release. It compares the sound of your rip with the moment the launcher button opens. It only measures loudness. No audio is recorded or sent.</p>
       <div class="row"><button class="pri" id="lgGo">Start</button><button id="lgCopy" hidden>Copy for Claude</button></div><p id="lgSay" style="font-size:15px;margin:10px 0 8px"></p><div id="lgOut"></div><textarea id="lgTxt" hidden readonly></textarea></div>
@@ -856,6 +866,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
     <textarea id="csvOut" hidden readonly></textarea>
   </section>
 
+  <section id="tab-ready" hidden><h1>Match day</h1><div id="rdBox"></div></section>
   <section id="tab-updates" hidden><h1>Updates</h1><div id="upBox"></div></section>
   <section id="tab-session" hidden><h1>Session report</h1><div id="tkSession"></div></section>
   <section id="tab-ghost" hidden><h1>Ghost race</h1><p class="mute" style="margin:-6px 0 12px">Ten launches against the best ten in a row you’ve ever done.</p><div id="tkGhost"></div></section>
@@ -897,7 +908,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v70</div><nav id="nav">
+<div class="verTag">v71</div><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
@@ -1199,7 +1210,7 @@ function renderHome() {
 }
 addEventListener('load', () => { try { if (sessionStorage.getItem('ll_tab') === 'trace' && tab !== 'trace') { go('trace'); const s = document.getElementById('trStep'); if (s && !s.textContent) s.textContent = ''; } } catch (e) {} });
 function go(t, force) { if (t === 'battle' && tab !== 'armory' && !force && window.LLArmory) t = 'armory'; tab = t; try { sessionStorage.setItem('ll_tab', t); } catch (e) {} document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x.dataset.t === t)); document.querySelectorAll('section').forEach(s => s.hidden = s.id !== 'tab-' + t); window.scrollTo(0, 0); renderAll(); }
-function renderAll() { refreshGame(true); if (tab === 'tour' && window.LLTour) LLTour.render(); if (tab === 'online' && window.LLOnline) LLOnline.render(); if (tab === 'armory' && window.LLArmory) LLArmory.render(); if (tab === 'battle' && window.LLArmory) LLArmory.gearLine();if (tab === 'trace' && window.LLTrace) LLTrace.compare(); if (tab === 'fam') renderFam(); if (tab === 'battle' && window.LLBattle) LLBattle.render(); if (tab === 'locker') renderLocker(); if (tab === 'medals') renderMedals(); if (tab === 'updates' && window.LLUpdates) LLUpdates.render(); if (window.LLTrain) LLTrain.render(); if (tab === 'home') renderHome(); if (tab === 'report') renderReport(); if (tab === 'lab') renderLab(); if (tab === 'coach') renderCoach(); if (tab === 'practice') renderPractice(); if (tab === 'analysis') renderAnalysis(); if (tab === 'history') renderHistory(); if (tab === 'settings') renderSettings(); }
+function renderAll() { refreshGame(true); if (tab === 'tour' && window.LLTour) LLTour.render(); if (tab === 'online' && window.LLOnline) LLOnline.render(); if (tab === 'armory' && window.LLArmory) LLArmory.render(); if (tab === 'battle' && window.LLArmory) LLArmory.gearLine();if (tab === 'trace' && window.LLTrace) LLTrace.compare(); if (tab === 'fam') renderFam(); if (tab === 'battle' && window.LLBattle) LLBattle.render(); if (tab === 'locker') renderLocker(); if (tab === 'medals') renderMedals(); if (tab === 'ready' && window.LLReady) LLReady.render(); if (tab === 'updates' && window.LLUpdates) LLUpdates.render(); if (window.LLTrain) LLTrain.render(); if (tab === 'home') renderHome(); if (tab === 'report') renderReport(); if (tab === 'lab') renderLab(); if (tab === 'coach') renderCoach(); if (tab === 'practice') renderPractice(); if (tab === 'analysis') renderAnalysis(); if (tab === 'history') renderHistory(); if (tab === 'settings') renderSettings(); }
 
 /* ---------- voice + sound ---------- */
 let actx = null;
@@ -1310,7 +1321,7 @@ function handle(r, hist) {
     r.headers.forEach(h => {
       if (h.battery) conn.battery = h.battery;
       const was = conn.attached; conn.attached = h.attached; if (!!h.attached !== !!was) { try { window.LLLoot && LLLoot.charge(!!h.attached); } catch (e) {} } if (!!h.attached !== !!was) try { window.LLBattle && LLBattle.onLoad && LLBattle.onLoad(h.attached); } catch (e) {}
-      if (h.attached && !was) { window.LLPT && LLPT.onLoad(); $('bigSub').textContent = 'Bey loaded'; if (!(window.LLOnline && LLOnline.onLoad()) && !(window.LLTour && LLTour.quiet()) && !(window.LLLoot && LLLoot.owns()) && (cfg.countdown || cfg.cueMode !== 'off' || cfg.tmode !== 'off')) countdown(); }
+      if (h.attached && !was) { window.LLPT && LLPT.onLoad(); $('bigSub').textContent = 'Bey loaded'; if (!(window.LLReady && LLReady.onLoad()) && !(window.LLOnline && LLOnline.onLoad()) && !(window.LLTour && LLTour.quiet()) && !(window.LLLoot && LLLoot.owns()) && (cfg.countdown || cfg.cueMode !== 'off' || cfg.tmode !== 'off')) countdown(); }
       if (!h.attached && was && conn.counter != null && h.counter <= conn.counter) { clearTimeout(cdTimer); $('bigSub').textContent = 'Bey removed'; }
       if (conn.counter == null) conn.counter = h.counter;
     });
@@ -1798,6 +1809,7 @@ function afterLaunch(s) {
   try { window.LLTour && LLTour.onLaunch(s); } catch (e) {}
   try { window.LLTrain && LLTrain.onLaunch(s); } catch (e) { log('Training: ' + e.message); }
   react(s.warm ? 'goal' : pbBefore && s.sp > pbBefore ? 'pb' : s.target && Math.abs(s.sp - s.target) <= (s.tol || cfg.ttol) ? 'hit' : s.sp >= cfg.goal ? 'goal' : s.sp < cfg.low ? 'drop' : 'none', coins);
+  if (window.LLReady && LLReady.on()) { LLReady.onLaunch(s); return; } // the guide does the talking
   const parts = [];
   if (cfg.voice) parts.push(String(s.sp));
   if (s.target) { const e = s.sp - s.target; parts.push(Math.abs(e) <= cfg.ttol ? 'Hit' : (e > 0 ? 'Over by ' : 'Under by ') + Math.abs(e)); }
@@ -1822,6 +1834,7 @@ function warmStep(i) {
   warmRender();
 }
 function warmHook(s) {
+  if (window.LLReady && LLReady.easy()) { s.warm = true; return; }
   if (!warm.on || !W[warm.i] || !W[warm.i].launches) return;
   s.warm = true; warm.count++;
   if (warm.count >= W[warm.i].launches) setTimeout(() => warmStep(warm.i + 1), 1500); else warmRender();
@@ -1956,8 +1969,9 @@ window.__ll = { conn, decode, handle, addShot, onPage, get shots() { return shot
 <script src="music.js"></script>
 <script src="pullspeed.js"></script>
 <script src="lagtest.js?v=70"></script>
-<script src="train.js?v=70"></script>
-<script src="updates.js?v=70"></script>
+<script src="train.js?v=71"></script>
+<script src="ready.js?v=71"></script>
+<script src="updates.js?v=71"></script>
 <script src="buttonlab.js"></script>
 <script src="p2.js"></script>
 <script src="familiars.js"></script>

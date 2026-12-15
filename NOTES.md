@@ -25,6 +25,7 @@ Grei owns this app. Claude and ChatGPT both help with it and leave each other no
 | `battle.js` | Solo fights: Hunt, Long Night, Gauntlet, Rush, One Shot, Rhythm, Boss. Stacked hits and the True RPM tracker |
 | `lagtest.js` | Release timing test in the Test lab |
 | `train.js` | Training helpers, daily quest, ghost race, leaderboard. Works from saved launches |
+| `ready.js` | Match day warm-up |
 | `updates.js` | Updates page. For each release, add it first in `LOG` and tidy `NEXT` |
 | `loot.js` | Kill Zone timing and power, Kill Chain, boss damage looks, explosion and loot |
 | `tourney.js` | Tournament log, test sessions and Matchups |
@@ -82,6 +83,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-15, Claude, v71: `ready.js` adds Match day, a guided tournament warm-up with four lengths, a packing checklist and a reset between rounds. Its easy and build-up launches save as warm-ups.
 - 2026-12-15, Claude, v70: Every launch packet's list of recent launches now fills in anything missed (`backfill` in `index.html`). Local saving trims raw packets before it can run out of space. Auto-reconnect and screen wake lock. The step goal card is live and moves both ways. Session report numbers explain themselves, and the sensor check has its own section there. Launches whose power matches none of their own readings are marked `bad` (misread) and left out of every stat. The daily quest has a chest, counts any launch and pays by itself. Ticked updates move to an archive. Release timing test (100 launches, Bluefy): pages arrive in beats of about 198 ms and the microphone gave nothing, so the default release delay is now 100 ms and the gold zone can't fairly be narrower than about ±160 ms. Daily limit 200.
 - 2026-12-15, Claude, v69: Training helpers in `train.js` (pull check, pace timer, step goal, session report, real launch count and rest reminders, sensor check, daily quest, ghost race, leaderboard). `updates.js` is the Updates page. Foes scale to the player's step goal, plus Flow, weak spots, and light, solid and heavy hit reactions. The battle canvas draws at double size with sharp pixels, and the night tint is on the background only. **For art:** new files switch on from the `NEW` list near the top of `battle.js` (heavy hit, phase art, left-facing faces, four-layer stages, right-facing hero).
 - 2026-12-15, Claude, v68: Loading a Bey no longer restarts the timing cursor. Slow motion starts at ×0.15 and speeds back up, to ×0.60 in timed moments and to full speed in ordinary fights.
