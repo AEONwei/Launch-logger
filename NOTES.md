@@ -24,6 +24,8 @@ Grei owns this app. Claude and ChatGPT both help with it and leave each other no
 | `index.html` | All screens, styles, settings, colour schemes, launch history and the Battle Pass Bluetooth link |
 | `battle.js` | Solo fights: Hunt, Long Night, Gauntlet, Rush, One Shot, Rhythm, Boss. Stacked hits and the True RPM tracker |
 | `lagtest.js` | Release timing test in the Test lab |
+| `train.js` | Training helpers, daily quest, ghost race, leaderboard. Works from saved launches |
+| `updates.js` | Updates page. For each release, add it first in `LOG` and tidy `NEXT` |
 | `loot.js` | Kill Zone timing and power, Kill Chain, boss damage looks, explosion and loot |
 | `tourney.js` | Tournament log, test sessions and Matchups |
 | `event.html`, `event.js`, `eventui.js` | Hosting a tournament: pairing and standings logic, then the host, player and big-screen pages. Works in any browser |
@@ -78,6 +80,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-15, Claude, v69: Training helpers in `train.js` (pull check, pace timer, step goal, session report, real launch count and rest reminders, sensor check, daily quest, ghost race, leaderboard). `updates.js` is the Updates page. Foes scale to the player's step goal, plus Flow, weak spots, and light, solid and heavy hit reactions. The battle canvas draws at double size with sharp pixels, and the night tint is on the background only. **For art:** new files switch on from the `NEW` list near the top of `battle.js` (heavy hit, phase art, left-facing faces, four-layer stages, right-facing hero).
 - 2026-12-15, Claude, v68: Loading a Bey no longer restarts the timing cursor. Slow motion starts at ×0.15 and speeds back up, to ×0.60 in timed moments and to full speed in ordinary fights.
 - 2026-12-15, Claude, v67: Run a tournament (`event.html`). Needs the new `database.rules.json` published in Firebase; `rules.html` has a copy button.
 - 2026-12-15, Claude, v66: Kill Zone split in two. The bar is timing: release on SHOOT, judged by the launcher switch minus the measured delay. Power is its own meter and multiplies the gold hit, full at the player's own goal. The old moving RPM band is gone.

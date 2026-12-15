@@ -53,6 +53,7 @@
   const SLOTS = [['weapon', 'Weapon'], ['armor', 'Armor'], ['charm', 'Charm'], ['effect', 'Hit effect'], ['jacket', 'Clothing'], ['aura', 'Aura'], ['move', 'Idle move']];
   const DEF = { weapon: 'w_cord', armor: 'a_hood', charm: 'c_none', effect: 'e_none' };
   const G = id => GEAR.find(g => g[1] === id);
+  const tx = t => window.LLBattle ? LLBattle.sc(t) : t; // gear text shows the same numbers the fight uses
   let slot = 'weapon';
 
   const LLx = () => window.LL;
@@ -64,16 +65,16 @@
   /* ---------- effects on monsters ---------- */
   const st = { burn: 0, lastId: null, mult: 1, tag: '', parts: [], hits: 0, lastSp: 0, streak: 0, best: 0 };
   function compute(shot) {
-    const s = set(), w = s.weapon, c = s.charm, sp = shot.sp, goal = (LLx().cfg.goal || 10000), boss = (window.LLBattle && LLBattle.phase && LLBattle.phase() > 0) || (window.LLOnline && LLOnline.bossOn());
+    const s = set(), w = s.weapon, c = s.charm, sp = shot.sp, goal = LLx().goalNow(), lv = (window.LLOnline && LLOnline.bossOn()) || !window.LLBattle ? 1 : LLBattle.level(), boss = (window.LLBattle && LLBattle.phase && LLBattle.phase() > 0) || (window.LLOnline && LLOnline.bossOn());
     let m = 1; const parts = [], x = (k, label) => { m *= k; parts.push([label, k]); }; let note = '';
     st.hits++;
-    if (w === 'w_ember' && sp >= 10000) x(1.2, 'EMBER BURN');
-    if (w === 'w_frost' && sp < 8000) x(1.35, 'FROST');
+    if (w === 'w_ember' && sp >= 10000 * lv) x(1.2, 'EMBER BURN');
+    if (w === 'w_frost' && sp < 8000 * lv) x(1.35, 'FROST');
     if (w === 'w_storm' && st.hits % 3 === 0) x(1.5, 'LIGHTNING');
     if (w === 'w_void') x(boss ? 1.35 : 1.1, 'REND');
     // both matches below compare the launches themselves, never the damage after bonuses
     if (w === 'w_aurora') { x(1.15, 'AURORA EDGE'); if (st.lastSp && Math.abs(sp - st.lastSp) <= 300) x(1.6, 'RESONANCE'); }
-    if (c === 'c_burn') { if (st.burn > 0) { x(1.15, 'BURNING'); st.burn--; } if (sp >= 10000) { st.burn = 3; note = 'IGNITED'; } }
+    if (c === 'c_burn') { if (st.burn > 0) { x(1.15, 'BURNING'); st.burn--; } if (sp >= 10000 * lv) { st.burn = 3; note = 'IGNITED'; } }
     if (c === 'c_clover' && Math.random() < .15) x(2, 'LUCKY');
     st.streak = sp >= goal ? st.streak + 1 : 0;
     if (c === 'c_fang' && st.streak > 1) x(1 + Math.min(.4, .08 * (st.streak - 1)), 'BLOODLUST');
@@ -133,7 +134,7 @@
   }
   function card(g) {
     const [, id, name, rar, price, lvl, ic, col, fx] = g, on = cur(g[0]) === id, have = owned(g);
-    return `<div class="item arm rar-${rar}${on ? ' eq' : ''}${have ? '' : ' locked'}" data-id="${id}">${svg(IC[ic] || IC.star, col)}<span class="rk">${RAR[rar]}</span><b>${name}</b><span class="fx">${fx}</span><small>${have ? (on ? 'Equipped' : 'Unlocked') : lvl && econ().level < lvl ? 'Unlocks at level ' + lvl : 'Unlocks at ' + fmt(price) + ' aurora'}</small><button class="small${have && !on ? ' pri' : ''}" data-eq="${id}"${on || !have ? ' disabled' : ''}>${on ? 'Equipped' : have ? 'Equip' : '🔒'}</button></div>`;
+    return `<div class="item arm rar-${rar}${on ? ' eq' : ''}${have ? '' : ' locked'}" data-id="${id}">${svg(IC[ic] || IC.star, col)}<span class="rk">${RAR[rar]}</span><b>${name}</b><span class="fx">${tx(fx)}</span><small>${have ? (on ? 'Equipped' : 'Unlocked') : lvl && econ().level < lvl ? 'Unlocks at level ' + lvl : 'Unlocks at ' + fmt(price) + ' aurora'}</small><button class="small${have && !on ? ' pri' : ''}" data-eq="${id}"${on || !have ? ' disabled' : ''}>${on ? 'Equipped' : have ? 'Equip' : '🔒'}</button></div>`;
   }
   function render() {
     if (!$('armItems') || !LLx()) return;
@@ -142,7 +143,7 @@
     $('armSets').innerHTML = a.sets.map((_, i) => `<button data-set="${i}" class="${i === a.cur ? 'on' : ''}">Loadout ${'ABC'[i]}</button>`).join('');
     $('armTabs').innerHTML = SLOTS.map(([k, l]) => `<button data-slot="${k}" class="${k === slot ? 'on' : ''}">${l}</button>`).join('');
     const s = set();
-    $('armSum').innerHTML = [['weapon', 'Weapon'], ['armor', 'Armor'], ['charm', 'Charm'], ['effect', 'Effect']].map(([k, l]) => { const g = G(s[k]) || G(DEF[k]); return `<div class="gl rar-${g[3]}"><b>${l}</b><span>${g[2]}</span><small class="mute">${g[3] === 'common' ? '' : g[8]}</small></div>`; }).join('');
+    $('armSum').innerHTML = [['weapon', 'Weapon'], ['armor', 'Armor'], ['charm', 'Charm'], ['effect', 'Effect']].map(([k, l]) => { const g = G(s[k]) || G(DEF[k]); return `<div class="gl rar-${g[3]}"><b>${l}</b><span>${g[2]}</span><small class="mute">${g[3] === 'common' ? '' : tx(g[8])}</small></div>`; }).join('');
     const list = ['jacket', 'aura', 'move'].includes(slot) ? looks(slot) : GEAR.filter(g => g[0] === slot);
     $('armItems').innerHTML = list.map(card).join(''); if (window.LLLoot) LLLoot.collection($('armLoot'));
   }

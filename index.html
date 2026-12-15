@@ -318,7 +318,7 @@ nav button.on{color:#fff!important;text-shadow:0 0 12px rgb(var(--c2)/.9)}nav bu
 i.kS{background:rgba(91,240,255,.18);color:#9ff5ff;border-color:#5bf0ff}i.kM{background:rgb(var(--c2l)/.22);color:#d6ccff;border-color:#9a7cff}i.kH{background:rgb(var(--c3)/.22);color:#ffc2ee;border-color:#ff6fd8;box-shadow:0 0 8px rgb(var(--c3)/.4)}
 .moves{display:grid;gap:6px;margin-top:8px}.mv{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:6px 8px;border-radius:10px;background:rgba(12,14,28,.7);border:1px solid rgb(var(--c2l)/.18)}
 .mv span{grid-row:1/3;display:flex;gap:3px}.mv b{font:700 14px Cinzel,serif;color:#fff}.mv small{font:12px Inter,sans-serif;color:#b9b6d6}.mv.hot{border-color:var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 50%,transparent)}
-.moves::before{content:"S soft under 7,000 · M medium 7,000–9,499 · H hard 9,500+";font:12px Inter,sans-serif;color:#9a9cb8}
+.moves::before{content:attr(data-key);font:12px Inter,sans-serif;color:#9a9cb8}
 .ptsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;margin:10px 0}.ptk{padding:8px 10px;border-radius:10px;background:rgba(28,31,52,.85);border:1px solid rgb(var(--c2l)/.25)}.ptk small{display:block;font-size:12px;color:var(--mute)}.ptk b{font:700 22px Rajdhani,Inter,sans-serif}.ptk.bad{border-color:#ff4f7a}.ptk.bad b{color:#ff8fa8}
 table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt th{text-align:left;color:var(--mute);font-weight:600;padding:4px 6px;border-bottom:1px solid rgb(var(--c2l)/.25)}table.pt td{padding:5px 6px;border-bottom:1px solid rgb(var(--c2l)/.1);white-space:nowrap}table.pt tr.bad td{color:#ffb0c0}
 .bxlog{list-style:none;margin:8px 0 0;padding:0;font:12px ui-monospace,Menlo,monospace;max-height:220px;overflow:auto}.bxlog li{padding:3px 0;border-bottom:1px solid rgb(var(--c2l)/.1);color:#b9b6d6;word-break:break-all}.bxlog li.hot{color:#ffe066}.bxlog li.mark{color:#5bf0ff}
@@ -431,6 +431,26 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 :root[data-calm=on] :not(.dmg):not(.dl){animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
 .schemes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:8px 0 14px}.schemes button{display:grid;gap:8px;justify-items:center;padding:10px 6px;min-height:72px;border-radius:12px;border:2px solid var(--line)!important;background:var(--sb)!important;color:#fff!important;font:600 13px Inter,sans-serif}.schemes button.on{border-color:#fff!important}.schemes i{display:block;width:100%;height:20px;border-radius:6px}
 .lk{display:grid;gap:6px;margin:0 0 12px;font-size:14px}
+/* ---------- training helpers ---------- */
+.tkline{display:flex;align-items:center;justify-content:center;gap:12px;min-height:48px;margin-top:10px}.tkpull{font:700 17px Rajdhani,Inter,sans-serif;padding:5px 14px;border-radius:99px}.tkpull:empty{display:none}.tkpull.full{background:rgba(63,209,168,.18);color:#8ff5d3}.tkpull.cut{background:rgba(255,111,140,.2);color:#ffb3c2}.tkpull.brief{background:rgba(255,207,63,.16);color:#ffe08a}.tkpull.in{animation:tkin .35s ease-out}@keyframes tkin{from{transform:scale(1.35);opacity:0}}
+.tkring{--k:0;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--a1) calc(var(--k)*1%),rgba(255,255,255,.14) 0);transition:opacity .4s}.tkring b,.bstage .tkring b{font:700 16px Rajdhani,Inter,sans-serif!important;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font:700 16px Rajdhani,Inter,sans-serif;color:var(--ink)}.tkring.go{background:#ffe066;box-shadow:0 0 18px rgba(255,224,102,.6)}.tkring.idle{opacity:0}
+#tkWhy{font-size:14px;margin:6px 0 0;min-height:20px;text-align:center}
+#tkPrac{display:grid;gap:12px;margin-bottom:12px}.tkgoal,.tkcount,.tkquest{border-radius:var(--r);padding:14px 16px;background:var(--panel);border:1px solid var(--line)}.tkgoal small,.tkcount small,.tkquest small,.tktip small,.tkhero small,.upnow small{display:block;color:var(--mute);font-size:13px}.tkgoal b{display:block;font:700 34px/1.1 Rajdhani,Inter,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}.tkgoal span{font-size:14px;color:var(--mute)}
+.tkcount>b{font:700 30px/1.1 Rajdhani,Inter,sans-serif;font-variant-numeric:tabular-nums}.tkcount em{font-style:normal;font-size:18px;color:var(--mute)}.tkcount p{font-size:14px;margin:10px 0 0}.tkbar{display:block;height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:8px}.tkbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--a1),var(--a2));transition:width .4s}.tkbar.near i{background:#ffcf3f}.tkbar.over i{background:#ff6f8c}
+.tkquest{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;align-items:center;min-height:0}.tkquest small,.tkquest b{grid-column:1/-1}.tkquest b{font:600 17px/1.3 Inter,sans-serif;color:var(--ink)}.tkquest .tkbar{margin:6px 0 0}.tkquest em{font:700 15px Rajdhani,Inter,sans-serif;font-style:normal;color:var(--mute);margin-top:6px}.tkquest.done{border-color:rgba(63,209,168,.6)}.tkquest.done em{color:#8ff5d3}#tkHome{margin:12px 0}
+.tkpick{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px}.tkpick b{font-size:15px;font-weight:600}.tkpick button{min-width:44px;font-size:20px}.tkhero{text-align:center}.tkhero b{display:block;font:700 64px/1 Rajdhani,Inter,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums;margin:4px 0}.tkhero span{font-size:14px;color:var(--mute)}
+.tkbars{position:relative;display:flex;align-items:flex-end;gap:1px;height:130px}.tkbars i{flex:1;min-width:1px;max-width:18px;border-radius:2px 2px 0 0;background:rgb(var(--c2l)/.55)}.tkbars i.hi{background:var(--gold)}.tkbars i.cut{background:#ff6f8c}.tkbars s{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.5)}.tkkey{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;font-size:13px;color:var(--mute)}.tkkey span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--gold)}.tkkey .cut::before{background:#ff6f8c}.tkkey .ln::before{height:0;border-radius:0;background:none;border-top:1px dashed #fff;vertical-align:middle}
+.tktip b{display:block;font:700 22px/1.2 Cinzel,serif;margin:2px 0 6px}.tktip p{margin:0;font-size:15px;line-height:1.5}
+.tkrace{display:grid;gap:14px}.tklane{display:grid;grid-template-columns:1fr auto;gap:2px 10px}.tklane small{font-size:14px;color:var(--mute)}.tklane>b{grid-row:1;grid-column:2;font:700 19px Rajdhani,Inter,sans-serif;font-variant-numeric:tabular-nums}.tklane div{grid-column:1/-1;position:relative;height:64px;border-bottom:2px solid var(--line)}.tklane img{position:absolute;bottom:0;height:62px;transform:scaleX(-1);transition:left .6s cubic-bezier(.2,.8,.3,1);image-rendering:pixelated}.tklane.gh img{opacity:.6;filter:grayscale(1) brightness(1.5) drop-shadow(0 0 6px #7df0cf)}.tklead{margin:0;text-align:center;font-weight:600}.up{color:#8ff5d3}.dn{color:#ffb3c2}
+.tkboard{display:grid;gap:8px;margin-bottom:12px}.tkboard>div{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line)}.tkboard .me{border-color:var(--a1)}.tkboard i{font:700 22px Rajdhani,Inter,sans-serif;font-style:normal;color:var(--mute)}.tkboard .p1 i{color:#ffcf3f}.tkboard .p2 i{color:#dfe3ee}.tkboard .p3 i{color:#e69a5c}.tkboard b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tkboard small{color:var(--mute);font-size:13px}.tkboard em{font:700 26px Rajdhani,Inter,sans-serif;font-style:normal;font-variant-numeric:tabular-nums}
+.bstage .tkst{position:absolute;right:10px;bottom:9px;z-index:3;display:flex;gap:8px;align-items:center;pointer-events:none}.bstage .tkst .tkpull{font-size:14px;padding:4px 10px;background-color:rgba(8,9,16,.8)}.bstage:has(.brace:not([hidden])) .tkst{display:none}#bWeak{position:absolute;left:12px;top:84px;z-index:3;pointer-events:none;font:700 14px Rajdhani,Inter,sans-serif;padding:3px 10px;border-radius:6px;background:rgba(8,9,16,.72);color:#ffe066;border-left:3px solid #ffe066}#bWeak b{font-size:17px}#bWeak.hit{animation:tkin .4s}#bFlow{color:#8ff5d3}.bstage.inzone #bWeak{top:116px}
+/* ---------- updates page ---------- */
+.upnow{position:relative;border-radius:var(--r);padding:22px 18px 16px;margin-bottom:14px;text-align:center;background:radial-gradient(120% 90% at 50% 0,rgb(var(--c2)/.45),transparent 70%),var(--panel);border:1px solid rgb(var(--c2l)/.35)}.upnow>b{display:block;font:700 68px/1 Cinzel,serif;color:#fff;margin:2px 0}.upnow>span{display:block;font-size:17px;margin-bottom:14px}.upprog{height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.upprog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));transition:width .4s}.upnow em{display:block;font-style:normal;font-size:14px;margin-top:8px;color:var(--mute)}
+.upf{margin-bottom:12px}.uplist,.upnext{list-style:none;margin:0;padding:0;display:grid;gap:8px}.uplist li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line)}.uplist li>div{flex:1;min-width:0}.uplist small,.upnext small{font-size:12px;color:var(--a1)}.uplist b,.upnext b{display:block;font:600 16px/1.3 Inter,sans-serif}.uplist p,.upnext p{margin:2px 0 0;font-size:14px;line-height:1.4;color:var(--mute)}.uplist li.ok{opacity:.72}.upgo{flex:none;white-space:nowrap}
+.upck{flex:none;width:44px;height:44px;min-height:44px;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;display:grid;place-items:center}.upck::before{content:"";width:24px;height:24px;border-radius:50%;border:2px solid rgb(var(--c2l)/.7);display:grid;place-items:center;font:700 15px Inter,sans-serif}.upck[aria-pressed=true]::before{content:"✓";background:var(--a1);border-color:var(--a1);color:#04130e}.uplist li:has(.upck){padding-left:6px;gap:6px}
+.uph{margin:26px 0 10px}.upnext li{position:relative;padding:4px 0 10px 20px;border-left:2px solid var(--line)}.upnext li::before{content:"";position:absolute;left:-7px;top:8px;width:12px;height:12px;border-radius:50%;background:#6b6f8a}.upnext .you::before{background:#ffcf3f}.upnext .art::before{background:var(--a3)}.upnext .you small{color:#ffe08a}.upnext .art small{color:var(--a3)}.upnext .next small{color:var(--mute)}.upnext button,.upnext a{margin-top:8px}.btnlike.small{min-height:36px;padding:6px 12px;font-size:14px;color:var(--ink);text-decoration:none}
+.uplog{display:grid;gap:8px;margin-bottom:12px}.uplog summary{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 14px;cursor:pointer;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);list-style:none}.uplog summary::-webkit-details-marker{display:none}.uplog summary i{font:700 19px Rajdhani,Inter,sans-serif;font-style:normal;color:var(--a1);min-width:38px}.uplog summary b{flex:1}.uplog summary span{font-size:13px;color:var(--mute)}.uplog .uplist{margin:8px 0 4px}
+nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;position:relative}.updot{position:absolute;top:2px;right:calc(50% - 20px);width:10px;height:10px;border-radius:50%;background:#ff4f7a;border:2px solid #0b0e16}.updot[hidden]{display:none}.hb .updot{position:static;display:inline-block;margin-left:8px;border:0}.uphere{animation:uphere 1.2s ease-in-out 2}@keyframes uphere{50%{box-shadow:0 0 0 4px rgb(var(--c1)/.8)}}
 </style>
 
 <div class="wrap">
@@ -441,8 +461,9 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
       <div class="xp"><i id="hudXp"></i><span id="hudLvl"></span></div>
     </div>
     <p class="mute" id="homeStatus" style="margin:8px 0 12px"></p>
-    <div class="snap" id="homeSnap"></div>
+    <div class="snap" id="homeSnap"></div><div id="tkHome"></div>
     <div class="home">
+      <button class="hb hb-up" data-go="updates" style="grid-column:1/-1;min-height:0;flex-direction:row;align-items:center"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M4 15v5h16v-5"/></svg><span><b>What’s new<i class="updot" hidden></i></b><small>See every update and open it from one place</small></span></button>
       <button class="hb hb-main" data-go="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span><b>Practice</b><small>Connect your Battle Pass and launch</small></span></button>
       <button class="hb hb-main hb-battle" data-go="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg><span><b>Battle</b><small>Your launch power is your damage. Stand against what you won’t accept.</small></span></button>
       <button class="hb hb-main" data-go="online"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg><span><b>Online battle</b><small>Scan a code, both connect your own Battle Pass, see each other’s RPM live</small></span></button>
@@ -475,12 +496,13 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
       <textarea id="dbgOut" hidden readonly style="margin-top:8px"></textarea>
     </div>
     <details class="panel" id="cLogBox" style="padding:10px 14px"><summary class="mute" style="cursor:pointer">Connection steps</summary><ol id="cLog" class="mute" style="font-size:13px;margin:8px 0 0;padding-left:20px"></ol></details>
-    <div id="capWarn"></div>
+    <div id="capWarn"></div><div id="tkPrac"></div>
     <div class="pscene"><canvas class="px" id="pracScene" width="360" height="120"></canvas><div class="pcoin"><span class="coins" id="pracCoins">0</span><small id="pracToday"></small></div></div>
     <div class="panel readout">
       <div class="mute">Latest launch power</div>
       <div class="big" id="big">0</div>
       <div class="sub" id="bigSub">Load a Bey and launch</div>
+      <div class="tkline"><span class="tkpull"></span><div class="tkring idle" aria-hidden="true"><b></b></div></div><p class="mute" id="tkWhy"></p>
       <div class="tag" id="targetLine" style="margin-top:6px"></div>
       <div class="gauge"><i id="gFill" style="width:0"></i><s id="gGoal"></s></div>
       <div class="gscale"><span>2,000</span><span id="gGoalLbl"></span><span>18,000</span></div>
@@ -548,7 +570,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v68 · Dec 15, 2026 · smoother timing bar, deeper slow-mo</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v69 · Dec 15, 2026 · training helpers, ghost race, Updates page</p>
     <div class="panel" id="lgBox"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Release timing test</h2><span class="mute" id="lgN"></span></div>
       <p class="mute" style="font-size:14px;margin:6px 0 10px">Finds out how late the app notices your release. It compares the sound of your rip with the moment the launcher button opens. It only measures loudness. No audio is recorded or sent.</p>
       <div class="row"><button class="pri" id="lgGo">Start</button><button id="lgCopy" hidden>Copy for Claude</button></div><p id="lgSay" style="font-size:15px;margin:10px 0 8px"></p><div id="lgOut"></div><textarea id="lgTxt" hidden readonly></textarea></div>
@@ -685,7 +707,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
     <div class="bconn"><span id="bConnTxt">Battle Pass not connected</span><span class="row" style="gap:6px"><button class="small" id="bMusic">♪ Music on</button><button class="small" id="bConn">Connect</button></span></div>
     <div class="bconn p2c"><span id="p2Txt">Player 2: not connected. Connect a second Battle Pass for co-op or versus.</span><button class="small" id="p2Btn">Connect Player 2</button></div>
     <div class="seg wide" id="bMode"><button data-m="hunt" class="on">Hunt</button><button data-m="run">Long Night</button><button data-m="gauntlet">Gauntlet</button><button data-m="rush">Rush</button><button data-m="oneshot">One Shot</button><button data-m="rhythm">Rhythm</button><button data-m="boss">Boss</button></div>
-    <div class="bstage" id="bStage"><canvas id="bCanvas" width="400" height="250"></canvas><div id="b3d" hidden></div><div class="grain"></div><div id="bFlash"></div><div class="bzone"><b id="bZoneTag">ZONE</b></div><div class="rushc" id="bRushC" hidden></div><div class="bfx" id="bFx"></div>
+    <div class="bstage" id="bStage"><canvas id="bCanvas" width="400" height="250"></canvas><div id="b3d" hidden></div><div class="grain"></div><div id="bFlash"></div><div class="bzone"><b id="bZoneTag">ZONE</b></div><div class="rushc" id="bRushC" hidden></div><div class="bfx" id="bFx"></div><div id="bWeak" hidden></div><div class="tkst"><span class="tkpull"></span><div class="tkring idle" aria-hidden="true"><b></b></div></div>
       <div class="bhud">
       <div class="bfoe"><img id="bFoePor" src="battle/oni_face_idle.webp" alt=""><div><div class="bfn"><b id="bMonName"></b><small id="bHpTxt"></small></div><div class="hp"><s id="bHpTrail"></s><i id="bHp"></i></div><small id="bCond"></small></div></div>
       <div class="bself"><span class="bring"><img id="bPor" src="battle/por_neutral.webp" alt=""></span><div class="bme"><div><b id="bHeroName">Grei</b><span id="famBadge" class="fambadge"></span></div><div class="hearts" id="bHearts"></div><div class="lg"><i id="bLim"></i></div><small id="bTurns"></small></div></div>
@@ -829,6 +851,11 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
     <textarea id="csvOut" hidden readonly></textarea>
   </section>
 
+  <section id="tab-updates" hidden><h1>Updates</h1><div id="upBox"></div></section>
+  <section id="tab-session" hidden><h1>Session report</h1><div id="tkSession"></div></section>
+  <section id="tab-ghost" hidden><h1>Ghost race</h1><p class="mute" style="margin:-6px 0 12px">Ten launches against the best ten in a row you’ve ever done.</p><div id="tkGhost"></div></section>
+  <section id="tab-board" hidden><h1>Leaderboard</h1><p class="mute" style="margin:-6px 0 12px">Real launches only. Typed ones don’t count here for other players.</p><div id="tkBoard"></div></section>
+
   <section id="tab-settings" hidden>
     <h1>Settings</h1>
     <div class="panel"><h2>Look</h2>
@@ -846,6 +873,13 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
       <div class="set"><span>Announce launch power<small>Reads each number out loud</small></span><input type="checkbox" id="sVoice"></div>
       <div class="set"><span>Low launch mark<small>Launches under this count as drops</small></span><input type="number" id="sLow" step="500"></div>
     </div>
+    <div class="panel"><h2>Training helpers</h2>
+      <div class="set"><span>Step goal<small>Starts near your level and climbs toward your goal line</small></span><input type="checkbox" id="tkSmart"></div>
+      <div class="set"><span>Foes match my level<small>Scales foe health and limits to your step goal. Team Boss stays the same for both players</small></span><input type="checkbox" id="tkFair"></div>
+      <div class="set"><span>Pace timer<small>Chimes when it’s a good time to launch again</small></span><select id="tkPace"><option value="0">Off</option><option value="4">4 seconds</option><option value="6">6 seconds</option><option value="8">8 seconds</option><option value="12">12 seconds</option></select></div>
+      <div class="set"><span>Say when a pull is cut short</span><input type="checkbox" id="tkVoice"></div>
+      <div class="set"><span>Rest reminders<small>Every 40 launches, and near your daily limit</small></span><input type="checkbox" id="tkRest"></div>
+    </div>
     <div class="panel">
       <h2>Connection</h2>
       <p class="mute" style="font-size:14px;margin:0 0 10px" id="connInfo"></p>
@@ -858,12 +892,13 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v68</div><nav id="nav">
+<div class="verTag">v69</div><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
   <button data-t="analysis"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16l4-5 3 3 5-7"/></svg>Analysis</button>
   <button data-t="history"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>History</button>
+  <button data-t="updates"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M4 15v5h16v-5"/></svg>Updates<i class="updot" hidden></i></button>
 </nav>
 
 <script>
@@ -940,7 +975,7 @@ function renderPractice() {
   $('todayCount').textContent = vals.length + ' of ' + cfg.cap + ' launches';
   const over = vals.filter(v => v >= cfg.goal).length;
   $('todayStats').innerHTML = [['Average', fmt(mean(vals))], ['Best', fmt(vals.length ? Math.max(...vals) : null)], ['At goal', vals.length ? Math.round(over / vals.length * 100) + '%' : '—'], ['Drops', vals.filter(v => v < cfg.low).length]].map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');
-  $('capWarn').innerHTML = vals.length >= cfg.cap ? `<div class="warn">You’re at ${vals.length} launches today, past your limit of ${cfg.cap}. Time to rest that shoulder.</div>` : '';
+  $('capWarn').innerHTML = !window.LLTrain && vals.length >= cfg.cap ? `<div class="warn">You’re at ${vals.length} launches today, past your limit of ${cfg.cap}. Time to rest that shoulder.</div>` : '';
   $('combos').innerHTML = ['', ...cfg.combos].map(c => `<button class="chip${c === cfg.combo ? ' on' : ''}" data-c="${esc(c)}">${c ? esc(c) : 'No combo'}</button>`).join('');
   $('recent').innerHTML = shots.slice(-10).reverse().map(s => shotRow(s, best)).join('') || '<p class="mute" style="margin:0">No launches yet. Connect and launch, or type one by hand.</p>';
   drawCurve();
@@ -948,7 +983,7 @@ function renderPractice() {
 function shotRow(s, best, del) {
   const idx = s.app_no ?? shots.filter(x => x.day === s.day && x.t <= s.t).length;
   const time = new Date(s.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  const meta = [s.player === 2 ? ((cfg.p2name || 'Player 2')) : '', time, s.warm ? 'warm-up' : '', s.target ? 'target ' + fmt(s.target) : '', s.combo, s.spin ? s.spin.toFixed(1) + ' s spin' : ''].filter(Boolean).map(esc).join(' · ');
+  const meta = [s.player === 2 ? ((cfg.p2name || 'Player 2')) : '', time, s.warm ? 'warm-up' : window.LLTrain ? LLTrain.pullName(s).toLowerCase() : '', s.target ? 'target ' + fmt(s.target) : '', s.combo, s.spin ? s.spin.toFixed(1) + ' s spin' : ''].filter(Boolean).map(esc).join(' · ');
   return `<div class="shot${s.sp === best ? ' pb' : ''}${s.sp < cfg.low ? ' lo' : ''}"><span class="n">#${idx}</span><span class="m">${meta}</span><span class="v">${fmt(s.sp)}${s.sp === best ? ' ★' : ''}</span>${del ? `<button class="small danger" data-del="${esc(s.id)}">Delete</button>` : '<span></span>'}</div>`;
 }
 
@@ -1008,7 +1043,7 @@ function drawCurve() {
     el.innerHTML = `<svg><rect x="6" y="0" width="${x(pk) - 6}" height="${H}" fill="var(--acc)" opacity=".08"/>${ideal}<polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${v.map((d, i) => x(i) + ',' + y(d)).join(' ')}"/><circle cx="${x(pk)}" cy="${y(mx)}" r="4" fill="var(--gold)"/><text x="${Math.max(30, x(pk) / 2)}" y="${H - 10}" text-anchor="middle">pull</text><text x="${(x(pk) + W) / 2}" y="${H - 10}" text-anchor="middle">after release</text></svg>`;
   });
   // speak the main tip once per new launch, if voice coaching is on
-  if (D && cur && cur.id !== lastCoachSaid && cur.src === 'live' && Date.now() - cur.t < 15000) { lastCoachSaid = cur.id; if (cfg.curveVoice !== false) setTimeout(() => say(D.tips[0].say), 2200); }
+  if (D && cur && cur.id !== lastCoachSaid && cur.src === 'live' && Date.now() - cur.t < 15000 && !(window.LLTrain && LLTrain.pull(cur) === 'cut' && cfg.pullVoice !== false)) { lastCoachSaid = cur.id; if (cfg.curveVoice !== false) setTimeout(() => say(D.tips[0].say), 2200); }
 }
 function drawTrend(list) {
   const byDay = groupDays(list);
@@ -1118,6 +1153,7 @@ document.addEventListener('click', e => {
   cfg.ui = { ...(cfg.ui || {}), ...(c ? { sc: c.dataset.sc } : { [o.parentNode.dataset.lk]: o.dataset.v }) }; saveCfg(); renderLook();
 });
 function renderSettings() {
+  if (window.LLTrain) LLTrain.settings();
   renderLook();
   $('sGoal').value = cfg.goal; $('sCap').value = cfg.cap; $('sCount').checked = cfg.countdown; $('sDelay').value = cfg.delay; $('sVoice').checked = cfg.voice; $('sLow').value = cfg.low; $('sSvc').value = cfg.svc; $('sRaw').checked = cfg.rawlog !== false;
   $('storeInfo').textContent = store === 'db' ? `Saved to your Claude account (${shots.length} launches). Claude can read this log to coach you.` : `Saved only in this browser (${shots.length} launches). Open the page signed in to Claude to save to your account.`;
@@ -1132,7 +1168,7 @@ function renderHome() {
 }
 addEventListener('load', () => { try { if (sessionStorage.getItem('ll_tab') === 'trace' && tab !== 'trace') { go('trace'); const s = document.getElementById('trStep'); if (s && !s.textContent) s.textContent = ''; } } catch (e) {} });
 function go(t, force) { if (t === 'battle' && tab !== 'armory' && !force && window.LLArmory) t = 'armory'; tab = t; try { sessionStorage.setItem('ll_tab', t); } catch (e) {} document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x.dataset.t === t)); document.querySelectorAll('section').forEach(s => s.hidden = s.id !== 'tab-' + t); window.scrollTo(0, 0); renderAll(); }
-function renderAll() { refreshGame(true); if (tab === 'tour' && window.LLTour) LLTour.render(); if (tab === 'online' && window.LLOnline) LLOnline.render(); if (tab === 'armory' && window.LLArmory) LLArmory.render(); if (tab === 'battle' && window.LLArmory) LLArmory.gearLine();if (tab === 'trace' && window.LLTrace) LLTrace.compare(); if (tab === 'fam') renderFam(); if (tab === 'battle' && window.LLBattle) LLBattle.render(); if (tab === 'locker') renderLocker(); if (tab === 'medals') renderMedals(); if (tab === 'home') renderHome(); if (tab === 'report') renderReport(); if (tab === 'lab') renderLab(); if (tab === 'coach') renderCoach(); if (tab === 'practice') renderPractice(); if (tab === 'analysis') renderAnalysis(); if (tab === 'history') renderHistory(); if (tab === 'settings') renderSettings(); }
+function renderAll() { refreshGame(true); if (tab === 'tour' && window.LLTour) LLTour.render(); if (tab === 'online' && window.LLOnline) LLOnline.render(); if (tab === 'armory' && window.LLArmory) LLArmory.render(); if (tab === 'battle' && window.LLArmory) LLArmory.gearLine();if (tab === 'trace' && window.LLTrace) LLTrace.compare(); if (tab === 'fam') renderFam(); if (tab === 'battle' && window.LLBattle) LLBattle.render(); if (tab === 'locker') renderLocker(); if (tab === 'medals') renderMedals(); if (tab === 'updates' && window.LLUpdates) LLUpdates.render(); if (window.LLTrain) LLTrain.render(); if (tab === 'home') renderHome(); if (tab === 'report') renderReport(); if (tab === 'lab') renderLab(); if (tab === 'coach') renderCoach(); if (tab === 'practice') renderPractice(); if (tab === 'analysis') renderAnalysis(); if (tab === 'history') renderHistory(); if (tab === 'settings') renderSettings(); }
 
 /* ---------- voice + sound ---------- */
 let actx = null;
@@ -1409,7 +1445,7 @@ function econ() {
   const vals = [...days.values()];
   const st = { total: list.filter(s => !s.warm).length, best, run: maxRun, trun: maxT, comeback, curves, streak, warmDays: vals.filter(d => d.warm >= 8).length, calmDays: vals.filter(d => d.n > 0 && d.n <= cfg.cap).length, steady: vals.some(d => d.real.length >= 20 && sd(d.real) < 700) };
   const medals = MEDALS.map(([id, name, desc, f]) => { const [v, goal] = f(st); return { id, name, desc, got: v >= goal, prog: Math.min(1, v / goal), v: Math.min(v, goal), goal }; });
-  earned += (cfg.wins || []).reduce((a, w) => a + (w.coins || 0), 0);
+  earned += (cfg.wins || []).reduce((a, w) => a + (w.coins || 0), 0) + Object.values(cfg.quests || {}).reduce((a, n) => a + (+n || 0), 0);
   earned += 50 * medals.filter(m => m.got).length;
   const spent = 0; // stars are never spent: they only ever add up
   const level = Math.floor(Math.sqrt(earned / 40)) + 1, base = 40 * (level - 1) ** 2, next = 40 * level ** 2;
@@ -1704,6 +1740,7 @@ function afterLaunch(s) {
   if (window.LLBattle) LLBattle.onLaunch(s, !!(pbBefore && s.sp > pbBefore && !s.warm));
   try { window.LLOnline && LLOnline.onLaunch(s); } catch (e) {}
   try { window.LLTour && LLTour.onLaunch(s); } catch (e) {}
+  try { window.LLTrain && LLTrain.onLaunch(s); } catch (e) { log('Training: ' + e.message); }
   react(s.warm ? 'goal' : pbBefore && s.sp > pbBefore ? 'pb' : s.target && Math.abs(s.sp - s.target) <= (s.tol || cfg.ttol) ? 'hit' : s.sp >= cfg.goal ? 'goal' : s.sp < cfg.low ? 'drop' : 'none', coins);
   const parts = [];
   if (cfg.voice) parts.push(String(s.sp));
@@ -1837,7 +1874,7 @@ function renderIdeas() { const v = cfg.ideaVotes || {}; document.querySelectorAl
 document.addEventListener('click', e => { const pl = e.target.closest('.ideaPlay'); if (pl) { go('battle', true); setTimeout(() => window.LLBattle && LLBattle.play(pl.dataset.play), 50); return; } });
 document.addEventListener('click', e => { const b = e.target.closest('.ideaVote'); if (!b) return; e.preventDefault(); cfg.ideaVotes = cfg.ideaVotes || {}; cfg.ideaVotes[b.dataset.id] = !cfg.ideaVotes[b.dataset.id]; saveCfg(); renderIdeas(); beep(1100, .06); });
 setTimeout(renderIdeas, 0);
-window.LL = { busy: () => !!lab.probing, get attached() { return !!conn.attached; }, write, connected: () => !!(conn.wr && conn.wr !== true), countdown, get cfg() { return cfg; }, saveCfg, say, beep, toast, refreshGame, addShot, afterLaunch, tagShot(id, combo) { const x = shots.find(q => q.id === id); if (x && combo) { x.combo = combo.slice(0, 60); saveShot({ ...x }); } }, get shots() { return shots; }, get econ() { return E; }, go };
+window.LL = { busy: () => !!lab.probing, get attached() { return !!conn.attached; }, write, speedOf, goalNow: () => window.LLTrain ? LLTrain.goal() : cfg.goal || 10000, connected: () => !!(conn.wr && conn.wr !== true), countdown, get cfg() { return cfg; }, saveCfg, say, beep, toast, refreshGame, addShot, afterLaunch, tagShot(id, combo) { const x = shots.find(q => q.id === id); if (x && combo) { x.combo = combo.slice(0, 60); saveShot({ ...x }); } }, get shots() { return shots; }, get econ() { return E; }, go };
 window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } };
 (async () => {
   if (!window.claude?.use) return;
@@ -1857,17 +1894,19 @@ window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } }
 }
 </script>
 <script src="tourney.js?v=68"></script>
-<script src="loot.js?v=68"></script>
-<script src="battle.js?v=68"></script>
+<script src="loot.js?v=69"></script>
+<script src="battle.js?v=69"></script>
 <script src="vfx.js"></script>
 <script src="music.js"></script>
 <script src="pullspeed.js"></script>
 <script src="lagtest.js?v=65"></script>
+<script src="train.js?v=69"></script>
+<script src="updates.js?v=69"></script>
 <script src="buttonlab.js"></script>
 <script src="p2.js"></script>
 <script src="familiars.js"></script>
 <script src="tracer.js"></script>
-<script src="online.js?v=68"></script>
-<script src="armory.js?v=62"></script>
+<script src="online.js?v=69"></script>
+<script src="armory.js?v=69"></script>
 
 </body></html>

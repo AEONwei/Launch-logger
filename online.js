@@ -119,7 +119,7 @@
   let drawn = '';
   function drawFoe(force) {
     const c = $('olFoe'); if (!c || !st.md) return; const lv = LLLoot.wearAt(hpNow() / maxHp()), im = art(pose || (lv > 2 && hpNow() > 0 ? 'attack' : 'idle')); if (!im.complete || !im.naturalWidth) return;
-    const k = im.src + lv; if (k === drawn && !force) return; drawn = k; const w = LLLoot.worn(im, lv); c.width = im.width * 2; c.height = im.height * 2; c.style.height = Math.round(250 * im.height / art('idle').height || 250) + 'px'; c.getContext('2d').drawImage(w, 0, 0, c.width, c.height);
+    const k = im.src + lv; if (k === drawn && !force) return; drawn = k; const w = LLLoot.worn(im, lv); c.width = im.width * 2; c.height = im.height * 2; c.style.height = Math.round(250 * im.height / art('idle').height || 250) + 'px'; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(w, 0, 0, c.width, c.height);
   }
   function struck(big) {
     const c = $('olFoe'); if (!c || !st.md) return; pose = 'hurt'; drawFoe(); c.classList.remove('hit', 'big'); $('olBoss').classList.remove('quake'); void c.offsetWidth;
@@ -166,6 +166,7 @@
         after(was);
       }
     }
+    if (l && window.LLTrain) LLTrain.peer(st.opp.nm, l);
     checkReady();
     if (typeof pr.ping === 'number' && pr.ping > st.lastPing) { st.lastPing = pr.ping; if (!fresh) LL() && LL().toast('Link check from ' + st.opp.nm + ' ✓'); }
     if (st.md && l) st.lastOppId = l.id;

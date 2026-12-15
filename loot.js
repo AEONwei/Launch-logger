@@ -17,7 +17,7 @@
   const goldAt = k => (.5 + words(k).length - 1) * beatOf(k), length = k => goldAt(k) + beatOf(k);
   // delay between the real release and the app hearing of it; a measured one earns a tighter gold
   const lag = () => { const l = LL().cfg.lag; return l && l.n >= 5 && l.ms > -20 && l.ms < 400 ? { ms: l.ms, w: Math.max(75, Math.min(160, 55 + 1.6 * (l.sd || 0))), known: true } : { ms: 60, w: 160, known: false }; };
-  const power = sp => Math.max(.8, Math.min(1.5, .8 + .7 * (sp / (LL().cfg.goal || 10000) - .6) / .4));
+  const power = sp => Math.max(.8, Math.min(1.5, .8 + .7 * (sp / LL().goalNow() - .6) / .4));
   const phase = (k, t) => { const c = cyc[k]; if (!c) return null; const d = t - c.t0; return c.once ? (d < 0 || d > length(k) + 400 ? null : d) : d < 0 ? null : d % length(k); };
   const tip = k => k === 'team' && !cyc.team ? 'Tap Ready or load your Bey. Release on SHOOT' : charged ? 'BEY LOADED. RELEASE ON SHOOT!' : !boss[k] ? 'Release on SHOOT for a one-hit kill' : runs[k] ? `${runs[k]} in a row. ${CHAIN - runs[k]} more for a Kill Chain` : `Gold takes up to ${CHUNK * 100}% of its health. ${CHAIN} in a row finishes it`;
   function paint(el, k) {
@@ -27,7 +27,7 @@
     if (!el._t) { el.querySelector('em').textContent = tip(k); el.querySelector('.kzr').textContent = lag().known ? '' : 'Wide gold'; meter(el, 0); }
     const z = el.querySelector('.kzz'); z.style.left = (goldAt(k) - w) / L * 100 + '%'; z.style.width = 2 * w / L * 100 + '%';
   }
-  function meter(el, sp) { const g = LL().cfg.goal || 10000, p = el.querySelector('.kzp'); p.querySelector('i').style.width = Math.min(100, sp / g * 100) + '%'; p.classList.toggle('max', sp >= g); p.querySelector('span').textContent = sp ? `${fmt(sp)} · ×${power(sp).toFixed(2)}` : `×1.50 at ${fmt(g)}`; }
+  function meter(el, sp) { const g = LL().goalNow(), p = el.querySelector('.kzp'); p.querySelector('i').style.width = Math.min(100, sp / g * 100) + '%'; p.classList.toggle('max', sp >= g); p.querySelector('span').textContent = sp ? `${fmt(sp)} · ×${power(sp).toFixed(2)}` : `×1.50 at ${fmt(g)}`; }
 
   // raw switch signal, straight from the Battle Pass page, before any decoding
   let sw = null;
