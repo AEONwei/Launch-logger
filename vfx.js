@@ -23,7 +23,7 @@
     gold: ['#ffe066', '#ffb800', '#fff5c0', '#ff9d3b', '#ffffff']
   };
   const P = [], R = [], L = [], B = [], S = []; // particles, rings, lines, bolts, sky streaks
-  let frameFx = null, aura = null, asc = false, last = performance.now();
+  let frameFx = null, aura = null, asc = false, foeA = false, last = performance.now();
   const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
   // anchors are the fighters' heads in 0..1 screen space; hit points sit a little below
   const at = who => { const a = window.LLBattle && LLBattle.anchors && LLBattle.anchors(); const q = a && a[who];
@@ -101,6 +101,9 @@
       g.globalAlpha = .9 * air; g.fillStyle = 'rgba(61,245,255,.06)'; g.fillRect(0, 0, W, H); }
     for (let i = S.length - 1; i >= 0; i--) { const q = S[i]; q.y += q.v * dt; if (q.y > H + 100) { S.splice(i, 1); continue; } g.globalAlpha = .55 * Math.max(air, .15); g.strokeStyle = q.c; g.lineWidth = 1.5; g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.x, q.y - q.l); g.stroke(); }
     g.globalAlpha = 1;
+    if (foeA) { const [x, y] = at('mon');
+      for (let i = 0; i < 3; i++) { const side = Math.random() < .5 ? -1 : 1; P.push({ x: x + side * rnd(30, 60), y: y + rnd(-20, 100), vx: side * rnd(0, 30), vy: rnd(-380, -180), c: pick(['#ff2a4a', '#ff7a1a', '#ff3df0']), s: rnd(2, 3.5), t: 0, life: rnd(.25, .5), kind: 'spark' }); }
+      g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(x, y, 10, x, y, 130 + Math.sin(now / 90) * 14); gr.addColorStop(0, 'rgba(255,42,74,0)'); gr.addColorStop(.5, 'rgba(255,42,74,.14)'); gr.addColorStop(1, 'rgba(255,42,74,0)'); g.fillStyle = gr; g.fillRect(x - 150, y - 160, 300, 320); }
     if (asc) { const [x, y] = at('hero'), cols = PAL.gold;
       for (let i = 0; i < 4; i++) { const side = Math.random() < .5 ? -1 : 1; P.push({ x: x + side * rnd(26, 46), y: y + rnd(-10, 90), vx: side * rnd(0, 20), vy: rnd(-520, -280), c: pick(cols), s: rnd(2, 3.5), t: 0, life: rnd(.25, .45), kind: 'spark' }); }
       if (Math.random() < .5) P.push({ x: x + rnd(-40, 40), y: y + rnd(40, 100), vx: 0, vy: rnd(-300, -160), c: pick(cols), s: rnd(5, 9), t: 0, life: .3, kind: 'flare' });
@@ -147,5 +150,5 @@
     gg.clearRect(0, 0, gl.width, gl.height); gg.drawImage(cv, 0, 0, gl.width, gl.height);
   }
   requestAnimationFrame(draw);
-  window.LLVfx = { ascend(on) { asc = on; if (on) { flash('hero', 'gold'); rise(); impact('hero', 1.4, 'gold'); } }, impact, flash, hurt, aura: setAura, teleport, appear, dash, rise, slam, cutin };
+  window.LLVfx = { foeAura(on) { foeA = on; }, ascend(on) { asc = on; if (on) { flash('hero', 'gold'); rise(); impact('hero', 1.4, 'gold'); } }, impact, flash, hurt, aura: setAura, teleport, appear, dash, rise, slam, cutin };
 })();

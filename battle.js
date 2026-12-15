@@ -190,17 +190,44 @@
   function gain(n) { if (!fight) return; const was = fight.limit; fight.limit = Math.min(100, fight.limit + n); if (run) run.limit = fight.limit;
     if (was < 100 && fight.limit >= 100) { LL.say('Limit ready'); LL.beep(1500, .15); setTimeout(() => LL.beep(1800, .2), 160); } hud(); }
   function boxShow(title, txt, cls) { const b = $('bBrace'); b.hidden = false; b.className = 'brace ' + (cls || ''); b.querySelector('b').textContent = title; $('bBraceTxt').textContent = txt; }
+  // COUNTER FLURRY: the foe charges a strike; for 20 seconds every rip adds up. Reach the
+  // (inflated) total before it lands to block it and throw part of it back.
+  const BRACE_MS = 20000, NEED_K = 2.4;
   function braceStart(m) {
     if (!fight || fight.over) return;
-    const now = performance.now(), strike = now + WIND_MS;
+    const now = performance.now();
     const pow = Math.round(((m.strike || 10000) + (run ? 300 * Math.floor((run.stage - 1) / MON.length) : 0) + (Math.random() - .5) * 1000) / 100) * 100;
-    const dis = fight.disarm; fight.disarm = 0; const pw = Math.max(6000, pow - dis);
-    fight.brace = { start: now, strike, until: strike + WIN_MS, m, pow: pw, said: {} };
-    A.mon = 'attack'; A.mx = .5; portrait('determined'); window.LLVfx && LLVfx.aura(true, 'energy');
-    cut(FACE(m), fmt(pw) + '!', 'r', '#ff2a1a'); cam('mon', .5, 3);
-    boxShow('COUNTER · ' + fmt(pw), `It strikes with ${fmt(pw)}${dis ? ` (disarmed −${fmt(dis)})` : ''}. Rip on “NOW” with ${fmt(pw)}+ to block it.`);
-    msg(`${m.name} winds up a ${fmt(pw)} strike. Load up. Time your rip to the blow and beat ${fmt(pw)} to block it and throw it back.`);
-    LL.say(`Incoming ${fmt(pw)}. Load up`); LL.beep(700, .1); setTimeout(() => LL.beep(900, .12), 140);
+    const dis = fight.disarm; fight.disarm = 0; const pw = Math.max(6000, pow - dis), need = Math.round(pw * NEED_K / 100) * 100;
+    fight.brace = { start: now, until: now + BRACE_MS, m, pow: pw, need, total: 0, rips: 0, said: {}, beat: now };
+    A.mon = 'attack'; A.mx = .3; portrait('determined'); if (FX()) { FX().aura(true, 'energy'); FX().foeAura && FX().foeAura(true); }
+    cut(FACE(m), fmt(pw) + '!', 'r', '#ff2a1a'); cam('mon', .6, 3);
+    boxShow(`BLOCK · 0 / ${fmt(need)}`, `${m.name} charges a ${fmt(pw)} strike${dis ? ` (disarmed −${fmt(dis)})` : ''}. Rip as many times as you can. Reach ${fmt(need)} total to block it.`, 'fill');
+    $('bBraceBar').style.width = '0%';
+    msg(`${m.name} charges a ${fmt(pw)} strike. You have 20 seconds: rip as many times as you can. Your launches add up, and ${fmt(need)} blocks it and throws it back.`);
+    LL.say(`Incoming. Rip ${fmt(need)} total`); LL.beep(700, .1); setTimeout(() => LL.beep(900, .12), 140);
+  }
+  function braceAdd(sp) {
+    const b = fight && fight.brace; if (!b) return; b.total += sp; b.rips++;
+    const now = performance.now(), pct = Math.min(1, b.total / b.need);
+    A.q = [[now, () => { A.hero = 'attack'; A.hx = .7; FX() && FX().dash('hero'); }],
+      [now + 220, () => { A.mon = 'hurt'; A.shake = .7; pop('+' + fmt(sp), `${fmt(b.total)} / ${fmt(b.need)}`, 'mon'); if (FX()) FX().impact('mon', .7 + pct * .6, 'energy'); cam('mon', .5 + pct * .5, b.rips % 2 ? 4 : -4); LL.beep(900 + pct * 700, .1); }],
+      [now + 650, () => { A.mon = 'attack'; A.hx = 0; A.hero = 'cast'; }]];
+    $('bBrace').querySelector('b').textContent = `BLOCK · ${fmt(b.total)} / ${fmt(b.need)}`;
+    $('bBraceTxt').textContent = b.total >= b.need ? 'Blocked!' : `${b.rips} rip${b.rips === 1 ? '' : 's'} · ${fmt(b.need - b.total)} to go`;
+    if (b.total >= b.need) setTimeout(() => braceFinish(true), 500); else LL.say(fmt(b.need - b.total) + ' to go');
+  }
+  function braceFinish(blocked) {
+    const b = fight && fight.brace; if (!b) return; fight.brace = null; if (FX()) { FX().aura(false); FX().foeAura && FX().foeAura(false); } $('bBrace').hidden = true;
+    const m = b.m, now = performance.now(), back = Math.round(b.total * .35);
+    A.q = [[now, () => { A.mon = 'attack'; A.mx = 1; if (blocked) { A.ha = 0; FX() && FX().teleport('hero'); LL.beep(1900, .05); } }],
+      [now + 300, () => {
+        if (!blocked) { gain(40); fight.hearts--; if (run) { run.hearts = fight.hearts; run.mom = 0; run.venge = true; } A.hero = 'hurt'; A.flash = 1; A.shake = .8; portrait('hurt'); FX() && FX().hurt(); cam('hero', .8, -6); pop('−1 ♥', 'BROKE THROUGH', 'hero'); LL.beep(160, .25); }
+        else { gain(25); cut(POR('determined'), 'COUNTER!', 'l', '#3df5ff'); cam('mon', 1.2, 6); A.ha = 1; A.hx = 1; FX() && FX().appear('hero'); fight.hp = Math.max(0, fight.hp - back); A.mon = 'hurt'; A.shake = 1.2; burst(34); if (FX()) { FX().impact('mon', 1.5, 'energy'); FX().flash('mon', 'cursed'); } pop(fmt(back), 'COUNTER', 'mon'); LL.beep(1400, .2); LL.say('Blocked. Counter'); }
+        hud(); }],
+      [now + 1000, () => { A.mon = 'idle'; A.mx = 0; A.hx = 0; A.ha = 1; A.hero = 'idle'; }],
+      [now + 1200, () => { const win = fight.hp <= 0, lose = !win && (fight.hearts <= 0 || fight.turn >= m.turns);
+        if (!win && !lose) { msg(`${blocked ? `Blocked with ${fmt(b.total)} over ${b.rips} rip${b.rips === 1 ? '' : 's'}, and threw ${fmt(back)} back.` : `${fmt(b.total)} of ${fmt(b.need)}. It breaks through.`} ${m.turns - fight.turn} launch${m.turns - fight.turn === 1 ? '' : 'es'} left.`); portrait(fight.hearts < 2 ? 'hurt' : 'neutral'); }
+        end(win, lose, m); }]];
   }
   // LIMIT: FF8-style chain. Three timed rips, each on-beat rip raises the multiplier;
   // land all three on the beat and the ultimate opens.
@@ -263,21 +290,6 @@
         if (c.ult || c.n === 2 && c.perfect < 3) { fight.chain = null; A.air = 0; msg(`Limit ends: ${fmt(c.total)} total${ult ? ', ultimate landed' : ''}. ${m.turns - fight.turn} launch${m.turns - fight.turn === 1 ? '' : 'es'} left.`); LL.say(fmt(c.total) + ' total'); portrait('neutral'); hud(); return; }
         c.n++; if (c.n === 3) c.ult = true; beat(); }]];
     LL.say(dmg ? (ult ? ULT : fmt(dmg)) : 'missed');
-  }
-  function braceResolve(sp) {
-    const b = fight && fight.brace; if (!b) return; fight.brace = null; window.LLVfx && LLVfx.aura(false); $('bBrace').hidden = true;
-    const m = b.m, now = performance.now(), early = sp != null && now < b.strike - WIN_MS; let res;
-    if (sp == null) res = 'hit'; else if (early) res = 'early'; else if (sp >= b.pow) res = 'parry'; else res = 'weak';
-    if (res === 'early' || res === 'weak') res = res === 'early' ? 'hit-early' : 'hit-weak';
-    A.q = [[now, () => { A.mon = 'attack'; A.mx = 1; if (res === 'parry') { A.ha = 0; FX() && FX().teleport('hero'); LL.beep(1900, .05); } else if (res !== 'hit') { A.hero = 'attack'; } }],
-      [now + 300, () => {
-        if (res.startsWith('hit')) { gain(40); fight.hearts--; if (run) { run.hearts = fight.hearts; run.mom = 0; run.venge = true; } A.hero = 'hurt'; A.flash = 1; A.shake = .6; portrait('hurt'); window.LLVfx && LLVfx.hurt(); cam('hero', .7, -6); pop('−1 ♥', sp == null ? 'TOO LATE' : res === 'hit-early' ? 'TOO EARLY' : 'TOO WEAK', 'hero'); LL.beep(160, .25); }
-        else { gain(20); cut(POR('determined'), 'COUNTER!', 'l', '#3df5ff'); cam('mon', 1.1, 6); A.ha = 1; A.hx = 1; FX() && FX().appear('hero'); const back = Math.round(sp * .5); fight.hp = Math.max(0, fight.hp - back); A.mon = 'hurt'; A.shake = 1; burst(34); if (window.LLVfx) { LLVfx.impact('mon', 1.4, 'energy'); LLVfx.flash('mon', 'cursed'); } pop(fmt(back), 'COUNTER', 'mon'); LL.beep(1400, .2); LL.say('Counter'); }
-        hud(); }],
-      [now + 1000, () => { A.mon = 'idle'; A.mx = 0; A.hx = 0; A.ha = 1; A.hero = 'idle'; }],
-      [now + 1200, () => { const win = fight.hp <= 0, lose = !win && (fight.hearts <= 0 || fight.turn >= m.turns);
-        if (!win && !lose) { msg(`${res === 'parry' ? `Blocked ${fmt(b.pow)} with ${fmt(sp)} and threw it back.` : sp == null ? 'Too late. It lands.' : res === 'hit-early' ? `Too early, ${fmt(sp)} hit nothing. It lands.` : `On time, but ${fmt(sp)} couldn’t stop ${fmt(b.pow)}. It breaks through.`} ${m.turns - fight.turn} launch${m.turns - fight.turn === 1 ? '' : 'es'} left.`); portrait(fight.hearts < 2 ? 'hurt' : 'neutral'); }
-        end(win, lose, m); }]];
   }
   function end(win, lose, m) {
     if (!win && !lose) { portrait(fight.hearts < 2 ? 'hurt' : 'neutral'); return; }
@@ -517,14 +529,23 @@
     if (fight && fight.ssj) { const S = fight.ssj, left = S.until - now; $('bBraceBar').style.left = Math.min(100, (now - S.start) / ASC_MS * 100) + '%';
       $('bBrace').querySelector('b').textContent = 'BANKAI BURST · ' + Math.max(0, Math.ceil(left / 1000)) + 's'; $('bBraceSec').textContent = '';
       if (left <= 0) ascendEnd(false); }
-    const tm = fight && (fight.brace || (fight.chain && fight.chain.t));
+    if (fight && fight.brace) { const b = fight.brace, left = b.until - now, k = 1 - left / BRACE_MS;
+      $('bBraceBar').style.width = Math.min(100, b.total / b.need * 100) + '%'; $('bBraceSec').textContent = Math.max(0, Math.ceil(left / 1000)) + 's';
+      // keep it alive: the foe sways and surges, the camera creeps in and rolls, a heartbeat quickens
+      if (A.mon !== 'hurt') { A.mx = .25 + .18 * Math.sin(now / 170) + .25 * k; A.mon = 'attack'; }
+      A.zoom = Math.max(A.zoom, .18 + .45 * k + .05 * Math.sin(now / 240)); A.rot = Math.sin(now / 650) * (2 + 3 * k);
+      if (anchors && anchors.mon) { A.zx += ((anchors.mon[0] + .3) / 2 - A.zx) * .05; A.zy += (.55 - A.zy) * .05; }
+      if (now - b.beat > 1000 - 650 * k) { b.beat = now; LL.beep(95, .09); A.shake = Math.max(A.shake, .15 + .3 * k); }
+      [3, 2, 1].forEach(q => { if (left <= q * 1000 && !b.said[q]) { b.said[q] = 1; LL.beep(660, .12); LL.say(String(q)); } });
+      if (left <= 0) braceFinish(false); }
+    const tm = fight && fight.chain && fight.chain.t;
     if (tm) { const b = tm, toStrike = b.strike - now, tot = b.until - b.start;
       $('bBraceBar').style.left = Math.min(100, (now - b.start) / tot * 100) + '%';
       const inWin = Math.abs(toStrike) <= WIN_MS; $('bBrace').classList.toggle('now', inWin);
       $('bBraceSec').textContent = inWin ? 'NOW!' : toStrike > 0 ? Math.ceil(toStrike / 1000) + '…' : '';
       [3, 2, 1].forEach(k => { if (toStrike <= k * 1000 && !b.said[k]) { b.said[k] = 1; LL.beep(660, .12); LL.say(String(k)); } });
       if (toStrike <= 0 && !b.said.now) { b.said.now = 1; LL.beep(1250, .3); LL.say('Now'); }
-      if (now > b.until) { if (fight.brace) braceResolve(null); else chainResolve(null); } }
+      if (now > b.until) chainResolve(null); }
     { const mm = MON[fight ? fight.mi : sel], face = 'battle/' + mm.set.replace('_', '') + '_face_' + (A.mon === 'hurt' ? 'hurt' : A.mon === 'attack' ? 'attack' : 'idle') + '.webp', fp = $('bFoePor'); if (fp && fp.getAttribute('src') !== face) fp.setAttribute('src', face); }
     A.airV += (A.air - A.airV) * .07; A.shake *= .9; A.flash *= .9; if (fight && fight.over && fight.result === 'win') A.fade = Math.max(0, A.fade - .02);
     const m = MON[fight ? fight.mi : sel], stage = $('bStage');
@@ -564,7 +585,7 @@
   window.LLBattle = {
     render() { if (window.LLMusic) LLMusic.label(); renderList(); hud(); setView(view); if (!fight) msg(`Pick a monster and tap Fight. Every real launch is an attack: your launch power is the damage. ${MON[sel].note}`); },
     onLaunch(s, isPB) { const sec = $('tab-battle'); if (!sec || sec.hidden || s.warm) return; if (!$('bPick').hidden) { msg('Choose a relic first, then launch.'); return; }
-      if (mode === 'gauntlet') { if (!fight || fight.over || !fight.g) start(); gauntHit(s.sp); return; } if (fight && fight.brace) { braceResolve(s.sp); return; } if (fight && fight.chain) { chainResolve(s.sp); return; } if (fight && fight.ssj) { ssjHit(s.sp); return; } if (!fight || fight.over) start(); hit(s.sp, isPB); },
+      if (mode === 'gauntlet') { if (!fight || fight.over || !fight.g) start(); gauntHit(s.sp); return; } if (fight && fight.brace) { braceAdd(s.sp); return; } if (fight && fight.chain) { chainResolve(s.sp); return; } if (fight && fight.ssj) { ssjHit(s.sp); return; } if (!fight || fight.over) start(); hit(s.sp, isPB); },
     anchors() { return anchors; }, air() { return A.airV; },
     state() { return fight && !fight.over ? 'fight' : fight && fight.result === 'win' ? 'win' : 'idle'; },
     quick() { const i = MON.map((_, k) => k).filter(unlocked).pop(); sel = i; start(); }
