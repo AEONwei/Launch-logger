@@ -1,5 +1,6 @@
 /* Kill Zone and boss loot.
-   Kill Zone: a narrow band of RPM that moves for every launch. Land your true launch inside it and the foe falls at once.
+   Kill Zone: a narrow band of RPM that moves for every launch. Land your true launch inside it and a normal foe falls at once.
+   A boss loses a fifth of its full health instead, and four in a row is a Kill Chain that finishes it.
    Loot: a beaten foe bursts apart and drops aurora, keepsakes and, sometimes, armory gear you don't own yet. */
 (() => {
   const $ = id => document.getElementById(id), LL = () => window.LL;
@@ -7,7 +8,8 @@
   const COL = { common: '#c9ccdd', rare: '#4aa8ff', epic: '#b06cff', unique: '#ffcf3f', legendary: '#5ef2b0', aurora: '#7df0cf' };
 
   /* ---------- Kill Zone ---------- */
-  const HALF = 75, LO = 4000, HI = 15000, zones = {};
+  const HALF = 75, LO = 4000, HI = 15000, CHAIN = 4, CHUNK = .2, zones = {}, runs = {}, boss = {};
+  const tip = k => !boss[k] ? 'Land your launch in the gold for a one-hit kill' : runs[k] ? `${runs[k]} in a row. ${CHAIN - runs[k]} more for a Kill Chain` : `Gold takes ${CHUNK * 100}% of its health. ${CHAIN} in a row finishes it`;
   const pos = v => Math.max(0, Math.min(100, (v - LO) / (HI - LO) * 100));
   function roll(k) {
     // sits around what this player really launches, so it is always within reach
@@ -17,7 +19,9 @@
   }
   function paint(el, k) {
     if (!el || !LL()) return; const c = zones[k] || roll(k);
-    if (!el.firstChild) el.innerHTML = '<div class="kzh"><b>KILL ZONE</b><span class="kzr"></span></div><div class="kzb"><i class="kzz"></i><i class="kzc sweep"></i></div><div class="kzt"><span></span><em>Land your launch in the gold for a one-hit kill</em><span></span></div>';
+    if (!el.firstChild) el.innerHTML = '<div class="kzh"><b>KILL ZONE</b><span class="kzr"></span></div><div class="kzb"><i class="kzz"></i><i class="kzc sweep"></i></div><div class="kzt"><span></span><em></em><span></span></div>';
+    el.querySelector('.kzh b').innerHTML = 'KILL ZONE' + (boss[k] ? '<u>' + Array.from({ length: CHAIN }, (_, i) => `<i class="${i < (runs[k] || 0) ? 'on' : ''}"></i>`).join('') + '</u>' : '');
+    if (!el._t) el.querySelector('em').textContent = tip(k);
     el.querySelector('.kzr').textContent = `${fmt(c - HALF)} – ${fmt(c + HALF)} RPM`;
     const z = el.querySelector('.kzz'); z.style.left = pos(c - HALF) + '%'; z.style.width = pos(c + HALF) - pos(c - HALF) + '%';
     const t = el.querySelectorAll('.kzt span'); t[0].textContent = fmt(LO); t[1].textContent = fmt(HI);
@@ -25,14 +29,33 @@
   // the launch is judged at once; the cursor then runs to it, and the band moves on for the next one
   function strike(el, k, sp) {
     const c = zones[k] || roll(k), off = Math.abs(sp - c), hit = off <= HALF; roll(k);
+    runs[k] = hit ? (runs[k] || 0) + 1 : 0; const n = runs[k], chain = hit && boss[k] && n >= CHAIN; if (chain) runs[k] = 0;
     if (el && el.firstChild) {
       const cur = el.querySelector('.kzc'), say = el.querySelector('em'); cur.classList.remove('sweep'); cur.style.left = pos(sp) + '%'; el.classList.toggle('hit', hit);
-      say.textContent = hit ? `${fmt(sp)}. ONE-HIT KILL` : `${fmt(sp)} · ${fmt(off - HALF)} ${sp < c ? 'under' : 'over'}`;
-      clearTimeout(el._t); el._t = setTimeout(() => { el.classList.remove('hit'); cur.classList.add('sweep'); cur.style.left = ''; say.textContent = 'Land your launch in the gold for a one-hit kill'; paint(el, k); }, 2600);
+      el.querySelectorAll('u i').forEach((x, i) => x.classList.toggle('on', i < n));
+      say.textContent = hit ? `${fmt(sp)}. ${chain ? 'KILL CHAIN' : boss[k] ? n + ' in a row' : 'ONE-HIT KILL'}` : `${fmt(sp)} · ${fmt(off - HALF)} ${sp < c ? 'under' : 'over'}`;
+      clearTimeout(el._t); el._t = setTimeout(() => { el._t = 0; el.classList.remove('hit'); cur.classList.add('sweep'); cur.style.left = ''; paint(el, k); }, 2600);
     }
-    if (hit) [1200, 1600, 2000, 2400].forEach((f, i) => setTimeout(() => LL().beep(f, .14), i * 70));
-    return hit;
+    if (hit) [1200, 1600, 2000, 2400].slice(0, boss[k] ? n : 4).forEach((f, i) => setTimeout(() => LL().beep(f, .14), i * 70));
+    return { hit, n, kill: hit && (!boss[k] || chain), chain, chunk: hit && boss[k] && !chain ? CHUNK : 0 };
   }
+  // a new fight starts the chain again
+  function setup(el, k, isBoss) { boss[k] = !!isBoss; runs[k] = 0; if (el) { clearTimeout(el._t); el._t = 0; el.classList.remove('hit'); if (el.firstChild) { const c = el.querySelector('.kzc'); c.classList.add('sweep'); c.style.left = ''; } paint(el, k); } }
+
+  /* ---------- a foe wears its damage: darker, then cracked and glowing ---------- */
+  const wearAt = p => p > .75 ? 0 : p > .5 ? 1 : p > .2 ? 2 : 3, wornC = new Map();
+  function worn(im, lv) {
+    if (!lv || !im || !im.width) return im; let m = wornC.get(im); if (!m) wornC.set(im, m = {}); if (m[lv]) return m[lv];
+    const K = 2, c = document.createElement('canvas'); c.width = im.width * K; c.height = im.height * K; const g = c.getContext('2d'); g.scale(K, K); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop';
+    g.fillStyle = `rgba(14,4,16,${.1 + lv * .11})`; g.fillRect(0, 0, im.width, im.height); let q = 91; const R = () => (q = q * 16807 % 2147483647) / 2147483647;
+    // each crack starts at a wound, zigzags outward, thins to nothing and may fork
+    const H = im.height, crack = (x, y, a, n, w) => { const p = [[x, y]]; for (let j = 0; j < n; j++) { const t = a + (j % 2 ? 1 : -1) * (.45 + R() * .75), d = H * (.012 + .026 * R()); x += Math.cos(t) * d; y += Math.sin(t) * d; p.push([x, y]); if (w > .7 && R() < .28) crack(x, y, a + (R() < .5 ? -1 : 1) * 1.1, 3, w * .55); } cracks.push([p, w]); }, cracks = [];
+    for (let i = 0; i < [0, 2, 4, 6][lv]; i++) { const x = im.width * (.28 + .44 * R()), y = H * (.12 + .6 * R()), n = 2 + (R() * 2 | 0), o = R() * 6.28; for (let j = 0; j < n; j++) crack(x, y, o + j * 6.28 / n + R() * .6, 5 + lv, 1.1 + lv * .12); }
+    [[2.1, '#0d0208', 1], [.85, lv > 2 ? '#ffd27a' : '#ff7a26', .95]].forEach(([k, col, al]) => { g.strokeStyle = col; g.globalAlpha = al; g.lineJoin = 'miter'; g.lineCap = 'butt'; cracks.forEach(([p, w]) => p.slice(1).forEach((v, n) => { g.lineWidth = Math.max(.25, w * k * (1 - n / p.length)); g.beginPath(); g.moveTo(...p[n]); g.lineTo(...v); g.stroke(); })); }); g.globalAlpha = 1;
+    if (lv > 2) { g.globalCompositeOperation = 'source-atop'; const l = g.createRadialGradient(im.width / 2, im.height * .4, 2, im.width / 2, im.height * .4, im.height * .55); l.addColorStop(0, 'rgba(255,90,20,.26)'); l.addColorStop(1, 'rgba(120,0,20,.1)'); g.fillStyle = l; g.fillRect(0, 0, im.width, im.height); }
+    return m[lv] = c;
+  }
+
 
   /* ---------- what each foe can drop: the opposite of what it stands for ---------- */
   const KEEP = {
@@ -122,5 +145,5 @@
     if (!el || !window.LLBattle) return; const B = bag(), all = Object.values(KEEP).flat(), got = all.filter(k => B.k[k[0]]).length;
     el.innerHTML = `<summary>Loot bag · ${got} of ${all.length} keepsakes found</summary>` + LLBattle.foes.map(f => `<p>${f.name}</p><div class="lts">${KEEP[f.id].map(k => B.k[k[0]] ? tile(k[3], COL[k[2]], k[1], cap(k[2]) + ' · ×' + B.k[k[0]]) : tile(k[3], '#3a3d52', '???', cap(k[2]), 'no')).join('')}</div>`).join('');
   }
-  window.LLLoot = { busy: () => !!live, paint, strike, zone: k => zones[k] || roll(k), open, burst, collection, clear(el) { if (live) live.stop(); if (el) el.hidden = true; }, has: id => !!bag().g[id] };
+  window.LLLoot = { busy: () => !!live, setup, worn, wearAt, paint, strike, zone: k => zones[k] || roll(k), open, burst, collection, clear(el) { if (live) live.stop(); if (el) el.hidden = true; }, has: id => !!bag().g[id] };
 })();

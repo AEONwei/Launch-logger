@@ -98,11 +98,12 @@
       else if (q.id === 'frenzy') { d *= 1.3; L.mark(d, 'FRENZY'); }
       else if (q.id === 'last') { const up = !st.prevSp || sp > st.prevSp; d = up ? d * 1.2 : d / 3; L.mark(d, up ? 'CLIMB' : 'FALTERED'); }
     }
-    d = Math.round(d); const kill = LLLoot.strike($('olKill'), 'team', sp); st.oneHit = kill;
-    if (kill) { d = Math.max(d, hpNow()); L.mark(d, 'ONE-HIT KILL'); LL().toast('ONE-HIT KILL!'); LL().say('One hit kill'); }
+    d = Math.round(d); const KZ = LLLoot.strike($('olKill'), 'team', sp); st.oneHit = KZ.kill;
+    if (KZ.kill) { d = Math.max(d, hpNow()); L.mark(d, 'KILL CHAIN'); LL().toast('KILL CHAIN!'); LL().say('Kill chain'); }
+    else if (KZ.chunk) { d += Math.round(maxHp() * KZ.chunk); L.mark(d, `KILL ZONE ×${KZ.n}`); LL().say(KZ.n + ' in a row'); }
     st.prevSp = sp; const r = inStrike() ? st.strikeR : 0; st.rhit = r ? { r, d } : null;
     st.tm = { td: st.tm.td + d, th: st.tm.th + 1, hr: r, ld: d };
-    if (!s.typed) B().track(sp, d); B().stackOn($('olFx'), sp, L.parts, d, 'YOU'); struck();
+    if (!s.typed) B().track(sp, d); B().stackOn($('olFx'), sp, L.parts, d, 'YOU'); struck(sp >= 10000 || KZ.hit);
     teamBonus(); pushPresence(); persist(); after(was);
   }
   // both launched on the same countdown: each phone adds a quarter of its own hit
@@ -112,7 +113,19 @@
     setTimeout(() => { el.textContent = 'TEAM ATTACK +' + fmt(tot); el.hidden = false; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); LL().beep(1500, .3); struck(); setTimeout(() => { el.hidden = true; }, 2200); }, 900);
     return true;
   }
-  function struck() { const i = $('olFoe'); if (!i || !st.md) return; i.src = 'battle/' + foe().set + 'hurt.webp'; i.classList.remove('hit'); void i.offsetWidth; i.classList.add('hit'); clearTimeout(struck.t); struck.t = setTimeout(() => { if (st.md) i.src = 'battle/' + foe().set + 'idle.webp'; }, 600); }
+  // the foe is drawn on a canvas so its damage shows; it raises its weapon for the last stand
+  const pics = {}; let pose = '';
+  function art(p) { const k = foe().set + (foe().id === 'echo' && p === 'attack' ? 'cast' : p); if (!pics[k]) { pics[k] = new Image(); pics[k].onload = () => drawFoe(true); pics[k].src = 'battle/' + k + '.webp'; } return pics[k]; }
+  let drawn = '';
+  function drawFoe(force) {
+    const c = $('olFoe'); if (!c || !st.md) return; const lv = LLLoot.wearAt(hpNow() / maxHp()), im = art(pose || (lv > 2 && hpNow() > 0 ? 'attack' : 'idle')); if (!im.complete || !im.naturalWidth) return;
+    const k = im.src + lv; if (k === drawn && !force) return; drawn = k; const w = LLLoot.worn(im, lv); c.width = im.width * 2; c.height = im.height * 2; c.style.height = Math.round(250 * im.height / art('idle').height || 250) + 'px'; c.getContext('2d').drawImage(w, 0, 0, c.width, c.height);
+  }
+  function struck(big) {
+    const c = $('olFoe'); if (!c || !st.md) return; pose = 'hurt'; drawFoe(); c.classList.remove('hit', 'big'); $('olBoss').classList.remove('quake'); void c.offsetWidth;
+    if (big && document.documentElement.dataset.calm !== 'on') { c.classList.add('big'); setTimeout(() => $('olBoss').classList.add('quake'), 170); } else c.classList.add('hit');
+    clearTimeout(struck.t); struck.t = setTimeout(() => { pose = ''; drawFoe(); }, 650);
+  }
   function after(was) {
     render(); if (!st.md) return;
     if (hpNow() <= 0) return finish(true);
@@ -148,7 +161,7 @@
     if (st.opp.mt === st.matchAt) {
       const was = st.md ? phase() : 0, seen = st.oppSeen; st.oppTm = { mt: st.matchAt, td: st.opp.td, th: st.opp.th }; st.oppSeen = st.opp.th;
       if (st.md) {
-        if (seen != null && st.opp.th > seen && l && l.sp) { B().stackOn($('olFx'), l.sp, st.opp.ld !== l.sp ? [{ l: st.opp.ld > l.sp ? 'GEAR' : 'CUT', d: st.opp.ld - l.sp }] : [], st.opp.ld, st.opp.nm.toUpperCase(), true); struck(); flash('olOpp'); }
+        if (seen != null && st.opp.th > seen && l && l.sp) { B().stackOn($('olFx'), l.sp, st.opp.ld !== l.sp ? [{ l: st.opp.ld > l.sp ? 'GEAR' : 'CUT', d: st.opp.ld - l.sp }] : [], st.opp.ld, st.opp.nm.toUpperCase(), true); struck(l.sp >= 10000); flash('olOpp'); }
         if (teamBonus()) pushPresence();
         after(was);
       }
@@ -184,7 +197,7 @@
       } else {
         try {
           await loadScript('firebase-lite.js?v=58', () => !!window.FBLite);
-          await loadScript('fbroom.js?v=61', () => !!window.LLFbRoom);
+          await loadScript('fbroom.js?v=62', () => !!window.LLFbRoom);
         } catch (e) { throw { code: 'offline' }; }
         for (let i = 0; ; i++) {
           try { room = await window.LLFbRoom.join(c, { host: asHost, resume: !!resume, first: myState() }); break; }
@@ -323,12 +336,12 @@
 
   function paintRoom() {
     $('olModeV').classList.toggle('on', !st.md); $('olModeT').classList.toggle('on', !!st.md);
-    $('olKill').hidden = !st.md || hpNow() <= 0; if (st.md && !$('olKill').firstChild) LLLoot.paint($('olKill'), 'team');
+    $('olKill').hidden = !st.md || hpNow() <= 0; if (st.md && $('olKill').dataset.f !== String(st.matchAt)) { $('olKill').dataset.f = st.matchAt; LLLoot.setup($('olKill'), 'team', true); }
     $('olBoss').hidden = !st.md; $('olFoes').hidden = !st.md; $('olLog').hidden = !!st.md;
     const c = $('olReady'); c.textContent = st.ready ? 'Ready ✓ (tap to cancel)' : 'Ready'; c.classList.toggle('pri', !st.ready); c.disabled = !st.opp;
     $('olReadyTxt').textContent = !st.opp ? 'Waiting for the other player.' : st.ready && !st.opp.ry ? `Waiting for ${st.opp.nm}…` : st.opp.ry && !st.ready ? `${st.opp.nm} is ready. Your turn.` : 'When you’re both ready, both phones count down. Loading your Bey counts as Ready.';
     if (!st.md) return;
-    const f = foe(), q = rule(), hp = hpNow(), img = $('olFoe'); if (img.dataset.f !== f.id) { img.dataset.f = f.id; img.src = 'battle/' + f.set + 'idle.webp'; }
+    const f = foe(), q = rule(), hp = hpNow(), img = $('olFoe'); drawFoe();
     $('olFoes').innerHTML = B().foes.map((m, i) => `<button class="small${st.md === i + 1 ? ' pri' : ''}" data-foe="${i}"${B().unlocked(i) || st.md === i + 1 ? '' : ' disabled'}>${B().unlocked(i) || st.md === i + 1 ? m.name : '🔒'}</button>`).join('');
     img.classList.toggle('down', hp <= 0); $('olFoeName').textContent = f.name; $('olHp').style.width = hp / maxHp() * 100 + '%'; $('olHpTxt').textContent = `${fmt(hp)} / ${fmt(maxHp())}`;
     $('olPhase').textContent = hp <= 0 ? 'Defeated' : 'Phase ' + phase() + (q ? ' · ' + q.name + ': ' + ruleText(q) : '');

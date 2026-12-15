@@ -195,7 +195,7 @@
     const dmg = Math.round(v); track(sp, dmg, pl); R.total += dmg; R.dmg[pl] += dmg; fight.hp = Math.max(0, fight.hp - dmg); if (pl === 2) tag = 'P2 · ' + tag;
     const pal = fever ? 'gold' : R.chain >= 3 ? 'aurora' : 'energy', big = sp >= 10000 || fever;
     A.q = [[now, () => { A.ha = 0; FX() && FX().teleport('hero'); setTimeout(() => { A.hx = 1; A.ha = 1; A.hero = 'attack'; FX() && FX().appear('hero'); }, 120); }],
-      [now + 260, () => { A.mon = 'hurt'; A.mx = -0.5; A.shake = .7 + Math.min(1, mult / 3); stack(sp, L.parts, dmg, pl === 2 ? 'P2' : ''); if (FX()) { FX().impact('mon', Math.min(1.8, .8 + mult * .3), pal); if (big) FX().flash('mon', fever ? 'gold' : 'cursed'); }
+      [now + 260, () => { if (big) hitStop(90); A.mon = 'hurt'; A.mx = -0.5; A.shake = .7 + Math.min(1, mult / 3); stack(sp, L.parts, dmg, pl === 2 ? 'P2' : ''); if (FX()) { FX().impact('mon', Math.min(1.8, .8 + mult * .3), pal); if (big) FX().flash('mon', fever ? 'gold' : 'cursed'); }
         cam('mon', .5 + Math.min(1, mult * .25), R.chain % 2 ? 5 : -5); LL.beep(800 + Math.min(1200, R.chain * 80), .1); hud(); }],
       [now + 700, () => { A.mon = 'idle'; A.mx = 0; A.hx = 0; A.hero = 'idle'; if (fight.hp <= 0) rushFell(); }]];
     if (R.chain % 5 === 0) { R.fever = now + FEVER_MS; FX() && FX().ascend(true); cut(POR('determined'), 'FEVER ×2', 'l', '#ffb800'); LL.say('Fever'); [700, 900, 1100, 1400].forEach((f, i) => setTimeout(() => LL.beep(f, .12), i * 80)); }
@@ -393,8 +393,9 @@
     }
     if (fight.boss && dmg) { const [d2, t2] = phaseRule(sp, dmg); dmg = Math.max(0, Math.round(d2)); L.mark(dmg, t2 || fight.rule && fight.rule.name.toUpperCase() || ''); if (t2) tag = tag ? tag + ' · ' + t2 : t2; }
     fight.prevSp = sp;
-    const kill = !!window.LLLoot && LLLoot.strike($('bKill'), 'solo', sp);
-    if (kill) { fight.oneHit = true; dmg = Math.max(dmg, sp, fight.hp); L.mark(dmg, 'ONE-HIT KILL'); tag = 'ONE-HIT KILL'; }
+    const KZ = window.LLLoot ? LLLoot.strike($('bKill'), 'solo', sp) : {}, kill = KZ.kill;
+    if (kill) { fight.oneHit = true; tag = KZ.chain ? 'KILL CHAIN' : 'ONE-HIT KILL'; dmg = Math.max(dmg, sp, fight.hp); L.mark(dmg, tag); }
+    else if (KZ.chunk) { dmg += Math.round(fight.max * KZ.chunk); tag = `KILL ZONE ×${KZ.n}`; L.mark(dmg, tag); }
     fight.hp = Math.max(0, fight.hp - dmg); fight.turn++;
     if (fight.boss && !kill) { const floor = fight.phase === 1 ? Math.round(fight.max * .5) : fight.phase === 2 ? Math.round(fight.max * .2) : 0; if (fight.hp < floor) fight.hp = floor; }
     let shiftTo = 0; if (fight.boss && fight.hp > 0) { if (fight.phase === 1 && fight.hp <= fight.max * .5) shiftTo = 2; else if (fight.phase === 2 && fight.hp <= fight.max * .2) shiftTo = 3; }
@@ -411,7 +412,7 @@
     A.q = [
       [now, () => { portrait('determined'); const big = sp >= 10000 || isPB; if (big && FX()) { A.hero = 'walk'; A.ha = 0; FX().teleport('hero'); LL.beep(1900, .05); setTimeout(() => { A.hx = 1; A.ha = 1; FX().appear('hero'); }, 200); } else { A.hero = 'walk'; A.hx = 1; FX() && FX().dash('hero'); LL.beep(500, .08); } }],
       [now + 300, () => { A.hero = 'attack'; }],
-      [now + 450, () => { A.mon = dmg ? 'hurt' : 'idle'; A.shake = dmg ? 1 : 0; A.mx = dmg ? -0.5 : 0.8; stack(sp, L.parts, dmg, L.parts.length && dmg ? note : tag); if (dmg) cam('mon', sp >= 10000 ? 1 : .45, sp >= 10000 ? (Math.random() < .5 ? -5 : 5) : 0); if (combo) { cut(POR('determined'), combo.name.toUpperCase(), 'l', combo.c); FX() && FX().flash('mon', combo.seq === 'HHH' ? 'gold' : 'aurora'); cam('mon', 1.3, 7); [0, 1, 2, 3].forEach(i => setTimeout(() => LL.beep(1000 + i * 260, .12), i * 80)); LL.say(combo.name); } else if (/HEADSHOT|OVERDRIVE|ONE-HIT/.test(tag)) cut(POR('determined'), tag + '!', 'l', kill ? '#ffe066' : tag === 'HEADSHOT' ? '#3fd1a8' : '#ff4fd8'); if (dmg && window.LLVfx) { LLVfx.impact('mon', sp / 10000, aim === 'head' ? 'aurora' : 'energy'); if (sp >= 10000 || /OVERDRIVE|HEADSHOT|CRITICAL|VENGEANCE/.test(tag)) LLVfx.flash('mon', /HEADSHOT/.test(tag) ? 'aurora' : 'cursed'); } burst(dmg ? (tag ? 26 : 14) : 0); LL.beep(dmg ? (tag ? 1300 : 900) : 300, .15); hud(); }],
+      [now + 450, () => { if (dmg && (sp >= 10000 || isPB || KZ.hit)) hitStop(KZ.hit || isPB ? 190 : 120); A.mon = dmg ? 'hurt' : 'idle'; A.shake = dmg ? 1 : 0; A.mx = dmg ? -0.5 : 0.8; stack(sp, L.parts, dmg, L.parts.length && dmg ? note : tag); if (dmg) cam('mon', sp >= 10000 ? 1 : .45, sp >= 10000 ? (Math.random() < .5 ? -5 : 5) : 0); if (combo) { cut(POR('determined'), combo.name.toUpperCase(), 'l', combo.c); FX() && FX().flash('mon', combo.seq === 'HHH' ? 'gold' : 'aurora'); cam('mon', 1.3, 7); [0, 1, 2, 3].forEach(i => setTimeout(() => LL.beep(1000 + i * 260, .12), i * 80)); LL.say(combo.name); } else if (/HEADSHOT|OVERDRIVE|ONE-HIT|KILL/.test(tag)) cut(POR('determined'), tag + '!', 'l', KZ.hit ? '#ffe066' : tag === 'HEADSHOT' ? '#3fd1a8' : '#ff4fd8'); if (dmg && window.LLVfx) { LLVfx.impact('mon', sp / 10000, aim === 'head' ? 'aurora' : 'energy'); if (sp >= 10000 || /OVERDRIVE|HEADSHOT|CRITICAL|VENGEANCE/.test(tag)) LLVfx.flash('mon', /HEADSHOT/.test(tag) ? 'aurora' : 'cursed'); } burst(dmg ? (tag ? 26 : 14) : 0); LL.beep(dmg ? (tag ? 1300 : 900) : 300, .15); hud(); }],
       [now + 1000 + late, () => { A.mon = 'idle'; A.mx = 0; A.hx = 0; A.hero = 'idle'; }]
     ];
     if (shiftTo) A.q.push([now + 1150 + late, () => phaseShift(shiftTo)]);
@@ -587,7 +588,7 @@
     if (fight && fight.boss && !fight.over) $('bTurns').textContent = `Phase ${fight.phase}${fight.rule ? ' · ' + fight.rule.name : ''} · ${fight.turns - fight.turn} launches left`;
     if (bz.lv && fight && !fight.over) $('bTurns').textContent = `🔥 BERSERK ${bz.lv} ×${bzMult(bz.lv).toFixed(2).replace(/0$/, '')} · ` + $('bTurns').textContent;
     const pure = mode === 'gauntlet' || mode === 'rush' || mode === 'oneshot' || mode === 'rhythm';
-    if (mode === 'rhythm') { ['bLimit', 'bAscend'].forEach(id => $(id).hidden = true); $('bTurns').textContent = rh ? `Round ${rh.round + 1} · ${rh.score} pts` : `Best: ${LL.cfg.bestRhythm || 0} pts`; $('bHpTxt').textContent = rh ? `${3 - rh.misses} miss${3 - rh.misses === 1 ? '' : 'es'} left` : ''; $('bHp').style.width = rh ? ((3 - rh.misses) / 3 * 100) + '%' : '100%'; $('bLim').parentNode.style.visibility = 'hidden'; } $('bAim').hidden = $('bAimHelp').hidden = pure; if (window.LLLoot) { $('bKill').hidden = pure; if (!pure && !$('bKill').classList.contains('hit') && !$('bKill').firstChild) LLLoot.paint($('bKill'), 'solo'); } if ($('bCombo')) $('bCombo').hidden = pure;
+    if (mode === 'rhythm') { ['bLimit', 'bAscend'].forEach(id => $(id).hidden = true); $('bTurns').textContent = rh ? `Round ${rh.round + 1} · ${rh.score} pts` : `Best: ${LL.cfg.bestRhythm || 0} pts`; $('bHpTxt').textContent = rh ? `${3 - rh.misses} miss${3 - rh.misses === 1 ? '' : 'es'} left` : ''; $('bHp').style.width = rh ? ((3 - rh.misses) / 3 * 100) + '%' : '100%'; $('bLim').parentNode.style.visibility = 'hidden'; } $('bAim').hidden = $('bAimHelp').hidden = pure; if (window.LLLoot) { $('bKill').hidden = pure; const kb = mode === 'boss' ? 'boss' : 'foe', kf = kb + (fight ? fight.kid = fight.kid || Math.random() : ''); if (!pure && $('bKill').dataset.f !== kf) { $('bKill').dataset.f = kf; LLLoot.setup($('bKill'), 'solo', kb === 'boss'); } } if ($('bCombo')) $('bCombo').hidden = pure;
     if (mode === 'oneshot') { ['bLimit', 'bAscend'].forEach(id => $(id).hidden = true); $('bTurns').textContent = os && os.vs ? `Versus · ${os.score[1]}–${os.score[2]}` : `Streak ${os ? os.streak : 0} · Best ${LL.cfg.bestShot || 0}`; if (os && fight && fight.os) { const lo = Math.floor((os.spirit - 600) / 500) * 500; $('bHpTxt').textContent = `Spirit ${fmt(lo)}–${fmt(lo + 1500)}`; $('bHp').style.width = '100%'; } $('bLim').parentNode.style.visibility = 'hidden'; } if (mode === 'gauntlet') gHud();
     if (mode === 'rush') { rHud(); ['bLimit', 'bAscend'].forEach(id => $(id).hidden = true); } else { $('bLim').parentNode.style.visibility = ''; const rc = $('bRushC'); if (rc) rc.hidden = true; }
   }
@@ -669,7 +670,7 @@
     const lift = A.airV * H * .3, bob = Math.sin(now / 260) * 5 * A.airV;
     shadow(hx, base, 34 * (1 - A.airV * .5)); shadow(mx, base, (m.boss ? 40 : 44) * (1 - A.airV * .5));
     sprite(heroImg(A.hero), hx, base - lift + bob, H * .56, true, A.ha);
-    sprite(monImg(m, A.mon), mx, base - lift * .8 - bob, H * (m.boss ? .62 : .66), false, A.fade, monFx);
+    sprite(wornMon(m), mx, base - lift * .8 - bob, H * (m.boss ? .62 : .66), false, A.fade, monLook());
     anchors = { mon: [mx / W, (base - lift * .8 - H * .6) / H], hero: [hx / W, (base - lift - H * .56) / H] };
     return [mx, base - H * .3];
   }
@@ -690,7 +691,7 @@
     const mb = hor + (H - hor) * .42, hb = H - 14, mxp = W * .66 - sway * .6 - A.mx * W * .14, hxp = W * .3 - sway * 1.1 + A.hx * W * .22;
     const zoom = A.shake > .3 ? 1.04 : 1; cx.save(); if (zoom > 1) { cx.translate(mxp, mb); cx.scale(zoom, zoom); cx.translate(-mxp, -mb); }
     const lift = A.airV * H * .3, bob = Math.sin(now / 260) * 5 * A.airV;
-    shadow(mxp, mb, 34 * (1 - A.airV * .5)); sprite(monImg(m, A.mon), mxp, mb - lift * .7 - bob, H * (m.boss ? .5 : .54), false, A.fade, monFx);
+    shadow(mxp, mb, 34 * (1 - A.airV * .5)); sprite(wornMon(m), mxp, mb - lift * .7 - bob, H * (m.boss ? .5 : .54), false, A.fade, monLook());
     shadow(hxp, hb, 40 * (1 - A.airV * .5)); sprite(heroImg(A.hero), hxp, hb - lift + bob, H * .66, true, A.ha);
     cx.restore();
     const v = cx.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, W * .75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); cx.fillStyle = v; cx.fillRect(0, 0, W, H);
@@ -821,8 +822,14 @@
   }
 
   /* ---------- main loop ---------- */
+  // HIT-STOP: on a big rip the foe goes white, the picture holds for a moment, then everything shakes loose
+  let stopAt = 0, stopTo = 0, held = false;
+  function hitStop(ms) { if (document.documentElement.dataset.calm === 'on') return; stopAt = performance.now(); stopTo = stopAt + ms; held = false; $('bStage').classList.add('stopped'); setTimeout(() => { $('bStage').classList.remove('stopped'); A.shake = Math.max(A.shake, 2); }, ms); }
+  const wornMon = m => { const im = monImg(m, A.mon); return window.LLLoot && fight && !fight.rush && !fight.g && !fight.os && mode !== 'rhythm' && fight.max ? LLLoot.worn(im, LLLoot.wearAt(fight.hp / fight.max)) : im; };
+  const monLook = () => performance.now() < stopTo ? 'brightness(0) invert(1)' : monFx;
   function frame(now) {
     requestAnimationFrame(frame);
+    if (performance.now() < stopTo) { if (held) return; held = true; }
     const sec = $('tab-battle'); if (!sec || sec.hidden || !ready) return;
     while (A.q.length && A.q[0][0] <= now) A.q.shift()[1]();
     tick(now); const G = gT;
