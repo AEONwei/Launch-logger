@@ -110,5 +110,7 @@
       }
     };
   }
-  window.LLFbRoom = { join };
+  // the tournament page shares this sign-in and database
+  async function open() { const uid = await within(signIn(), WAIT, 'offline'); window.FBLite.goOnline(db); return { F: window.FBLite, db, uid }; }
+  window.LLFbRoom = { join, open };
 })();

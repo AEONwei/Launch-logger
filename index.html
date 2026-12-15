@@ -137,7 +137,7 @@ nav button.on{color:var(--acc)}
 .lts{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.lt{display:grid;justify-items:center;text-align:center;gap:2px;padding:10px 6px;border-radius:10px;border:1px solid color-mix(in srgb,var(--lc) 60%,transparent);background:color-mix(in srgb,var(--lc) 12%,transparent)}.lt svg{width:38px;height:38px;display:block}.lt b{font-size:13px;line-height:1.2;color:#fff}.lt small{font-size:12px;color:var(--mute)}.lt.new{box-shadow:0 0 16px color-mix(in srgb,var(--lc) 45%,transparent)}.lt.no{opacity:.6}
 #armLoot summary{cursor:pointer;font-weight:600;min-height:28px}#armLoot p{margin:12px 0 6px;font-size:14px;color:var(--mute)}
 .tnh{justify-content:flex-start;gap:10px;margin-bottom:10px}.tnh h1{margin:0;flex:1;overflow-wrap:anywhere}.tnl{font-size:13px;color:var(--mute);margin:12px 0 6px}.tnw{font-size:13px;color:#ffd27a;margin:8px 0 0}
-.tcard{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:12px 14px;margin-bottom:8px;border-radius:var(--r);border-left:4px solid var(--line)}.tcard.w{border-left-color:#5ef2b0}.tcard.l{border-left-color:#ff6b7a}.tcard b{display:block;font-size:17px}.tcard small{display:block;font-size:13px;color:var(--mute);font-weight:400}.tcard em{font:700 24px/1 Rajdhani,Inter,sans-serif;font-style:normal;text-align:right;white-space:nowrap}
+.tcard{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:12px 14px;margin-bottom:8px;border-radius:var(--r);border-left:4px solid var(--line)}.trun{text-decoration:none;color:var(--ink);border:1px solid rgba(255,212,94,.55);border-left:4px solid #ffd45e;background:var(--panel);margin-bottom:14px}.tcard.w{border-left-color:#5ef2b0}.tcard.l{border-left-color:#ff6b7a}.tcard b{display:block;font-size:17px}.tcard small{display:block;font-size:13px;color:var(--mute);font-weight:400}.tcard em{font:700 24px/1 Rajdhani,Inter,sans-serif;font-style:normal;text-align:right;white-space:nowrap}
 .tdeck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tbey{display:grid;gap:3px;justify-items:start;align-content:start;text-align:left;min-height:92px;padding:9px;border-radius:12px;overflow-wrap:anywhere}.tbey small{font-size:12px;color:var(--mute)}.tbey b{font-size:15px;line-height:1.15}.tbey span{font-size:13px;color:var(--acc)}.tbey.none{border-style:dashed}.tbey.none b{color:var(--mute);font-weight:500}
 .tscore{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center;padding:10px;margin-bottom:12px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel)}.tscore b{display:block;font:700 58px/1 Rajdhani,Inter,sans-serif;font-variant-numeric:tabular-nums}.tscore small{color:var(--mute);font-size:13px}.tscore span{font-size:14px;color:var(--mute)}.tscore.w{border-color:#5ef2b0}.tscore.l{border-color:#ff6b7a}.tscore.w span,.tscore.l span{color:#fff;font-weight:700}
 .tchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tchip{min-height:48px;padding:6px;font-size:14px;line-height:1.15;overflow-wrap:anywhere}.tchip.on{background:linear-gradient(135deg,var(--a2),var(--a3))!important;color:var(--on)!important;border-color:transparent}.tnh2h{font-size:14px;margin:10px 0 0}
@@ -548,7 +548,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v66 · Dec 15, 2026 · timing bar + power meter</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v67 · Dec 15, 2026 · run a tournament</p>
     <div class="panel" id="lgBox"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Release timing test</h2><span class="mute" id="lgN"></span></div>
       <p class="mute" style="font-size:14px;margin:6px 0 10px">Finds out how late the app notices your release. It compares the sound of your rip with the moment the launcher button opens. It only measures loudness. No audio is recorded or sent.</p>
       <div class="row"><button class="pri" id="lgGo">Start</button><button id="lgCopy" hidden>Copy for Claude</button></div><p id="lgSay" style="font-size:15px;margin:10px 0 8px"></p><div id="lgOut"></div><textarea id="lgTxt" hidden readonly></textarea></div>
@@ -858,7 +858,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v66</div><nav id="nav">
+<div class="verTag">v67</div><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
@@ -1856,7 +1856,7 @@ window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } }
 })();
 }
 </script>
-<script src="tourney.js?v=63"></script>
+<script src="tourney.js?v=67"></script>
 <script src="loot.js?v=66"></script>
 <script src="battle.js?v=66"></script>
 <script src="vfx.js"></script>
@@ -1867,7 +1867,7 @@ window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } }
 <script src="p2.js"></script>
 <script src="familiars.js"></script>
 <script src="tracer.js"></script>
-<script src="online.js?v=66"></script>
+<script src="online.js?v=67"></script>
 <script src="armory.js?v=62"></script>
 
 </body></html>

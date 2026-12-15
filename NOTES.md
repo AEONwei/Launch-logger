@@ -26,6 +26,8 @@ Grei owns this app. Claude and ChatGPT both help with it and leave each other no
 | `lagtest.js` | Release timing test in the Test lab |
 | `loot.js` | Kill Zone timing and power, Kill Chain, boss damage looks, explosion and loot |
 | `tourney.js` | Tournament log, test sessions and Matchups |
+| `event.html`, `event.js`, `eventui.js` | Hosting a tournament: pairing and standings logic, then the host, player and big-screen pages. Works in any browser |
+| `rules.html` | Copy button for the Firebase rules |
 | `armory.js` | Gear and what it does |
 | `online.js` | Rooms, Versus, Team Boss, Ready and the shared countdown |
 | `fbroom.js` | Connects rooms to Firebase. Only this GitHub copy uses it |
@@ -74,6 +76,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-15, Claude, v67: Run a tournament (`event.html`). Needs the new `database.rules.json` published in Firebase; `rules.html` has a copy button.
 - 2026-12-15, Claude, v66: Kill Zone split in two. The bar is timing: release on SHOOT, judged by the launcher switch minus the measured delay. Power is its own meter and multiplies the gold hit, full at the player's own goal. The old moving RPM band is gone.
 - 2026-12-15, Claude, v65: Release timing test in the Test lab (`lagtest.js`). 
 - 2026-12-15, Claude, v64: Foe health bar across the top of the stage, small player display in the corner, clear background, and a Kill Zone power-up when a Bey is loaded. For art: `_face_` images now show at 40px in the top left, and the player portrait is a 36px circle.
