@@ -280,6 +280,8 @@ i.kS{background:rgba(91,240,255,.18);color:#9ff5ff;border-color:#5bf0ff}i.kM{bac
 .moves{display:grid;gap:6px;margin-top:8px}.mv{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:6px 8px;border-radius:10px;background:rgba(12,14,28,.7);border:1px solid rgba(154,124,255,.18)}
 .mv span{grid-row:1/3;display:flex;gap:3px}.mv b{font:700 14px Cinzel,serif;color:#fff}.mv small{font:12px Inter,sans-serif;color:#b9b6d6}.mv.hot{border-color:var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 50%,transparent)}
 .moves::before{content:"S soft under 7,000 · M medium 7,000–9,499 · H hard 9,500+";font:12px Inter,sans-serif;color:#9a9cb8}
+.ptsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;margin:10px 0}.ptk{padding:8px 10px;border-radius:10px;background:rgba(28,31,52,.85);border:1px solid rgba(154,124,255,.25)}.ptk small{display:block;font-size:12px;color:var(--mute)}.ptk b{font:700 22px Rajdhani,Inter,sans-serif}.ptk.bad{border-color:#ff4f7a}.ptk.bad b{color:#ff8fa8}
+table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt th{text-align:left;color:var(--mute);font-weight:600;padding:4px 6px;border-bottom:1px solid rgba(154,124,255,.25)}table.pt td{padding:5px 6px;border-bottom:1px solid rgba(154,124,255,.1);white-space:nowrap}table.pt tr.bad td{color:#ffb0c0}
 </style>
 
 <div class="wrap">
@@ -402,6 +404,15 @@ i.kS{background:rgba(91,240,255,.18);color:#9ff5ff;border-color:#5bf0ff}i.kM{bac
       <p class="mute" style="font-size:14px;margin:0 0 8px">Pick a test, follow the steps, then tap Done. Everything the Battle Pass sends during it is tagged with the test’s name.</p>
       <div class="note" id="labNow" hidden></div>
       <div class="tests" id="labTests"></div>
+    </div>
+    <div class="panel">
+      <h2>Pull speed test</h2>
+      <p class="mute" style="font-size:14px;margin:0 0 8px">How fast can you rip again and still have the Battle Pass record each launch? Start, do two normal pulls, then go faster each time. The app times every launch that arrives and checks the Pass’s own counter for any it bundled or skipped.</p>
+      <label class="row" style="font-size:14px;margin:0 0 8px"><input type="checkbox" id="ptMic"> Use the mic to hear the rip and measure detection delay</label>
+      <div class="row"><button class="pri" id="ptStart">Start pull speed test</button><button id="ptStop" hidden>Stop</button></div>
+      <p class="mute" id="ptNote" style="font-size:14px;margin:8px 0 0"></p>
+      <div id="ptOut" hidden><div class="ptsum" id="ptSum"></div><p class="note" id="ptVerdict" hidden></p>
+        <div style="overflow-x:auto"><table class="pt"><thead><tr id="ptHead"></tr></thead><tbody id="ptRows"></tbody></table></div></div>
     </div>
     <div class="panel">
       <h2>Device info</h2>
@@ -892,7 +903,7 @@ function handle(r, hist) {
     r.headers.forEach(h => {
       if (h.battery) conn.battery = h.battery;
       const was = conn.attached; conn.attached = h.attached;
-      if (h.attached && !was) { $('bigSub').textContent = 'Bey loaded'; if (cfg.countdown || cfg.cueMode !== 'off' || cfg.tmode !== 'off') countdown(); }
+      if (h.attached && !was) { window.LLPT && LLPT.onLoad(); $('bigSub').textContent = 'Bey loaded'; if (cfg.countdown || cfg.cueMode !== 'off' || cfg.tmode !== 'off') countdown(); }
       if (!h.attached && was && conn.counter != null && h.counter <= conn.counter) { clearTimeout(cdTimer); $('bigSub').textContent = 'Bey removed'; }
       if (conn.counter == null) conn.counter = h.counter;
     });
@@ -909,7 +920,10 @@ function handle(r, hist) {
   conn.attached = false; clearTimeout(cdTimer); tiles();
   if (!hist && r.values.length) {
     if (conn.counter == null || r.counter !== conn.counter) {
-      const sp = r.values[r.values.length - 1];
+      const sp = r.values[r.values.length - 1], delta = conn.counter == null ? 1 : r.counter - conn.counter;
+      window.LLPT && LLPT.onLaunch(r.values, delta, r.counter);
+      // pulls that came too fast arrive bundled: the counter jumps by more than one. Log those too.
+      if (delta > 1 && delta <= 5) r.values.slice(-delta, -1).forEach((v, i) => { const n = r.counter - delta + 1 + i; if (!shots.some(x => x.n === n && x.sp === v)) addShot(v, { n, src: 'live', merged: true }); });
       const shp = shapeOf(r.curve, sp); lastCurve = shp ? r.curve : []; lastShape = shp;
       const s = addShot(sp, { n: r.counter, src: 'live', curve: r.curve, shape: shp, mode: r.mode, raw: lastRaw }); lastLive = s; if (lab.test) { s.test = lab.test; saveShot({ ...s }); }
       startTimer(s);
@@ -1467,4 +1481,5 @@ window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } }
 <script src="battle.js"></script>
 <script src="vfx.js"></script>
 <script src="music.js"></script>
+<script src="pullspeed.js"></script>
 </body></html>
