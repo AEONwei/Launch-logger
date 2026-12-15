@@ -329,7 +329,8 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 .bxsw{display:flex;align-items:center;gap:8px;font-size:14px;margin:0 0 8px}.bxsw i{width:14px;height:14px;border-radius:50%;background:#3a3550;border:1px solid rgb(var(--c2l)/.5)}.bxsw.on i{background:#3fd1a8;box-shadow:0 0 12px #3fd1a8}.bxsw.on b{color:#9ff5dc}
 #labNow{display:grid;gap:6px;border:1px solid #ffb547!important;background:rgba(255,181,71,.1)!important}#labNow .lnTitle{color:#ffd27a;letter-spacing:.08em;animation:recb 1s ease-in-out infinite alternate}@keyframes recb{to{opacity:.45}}
 #labNow .lnBig{font:700 30px/1 Rajdhani,Inter,sans-serif;color:#fff}#labNow .lnBig small{font:500 14px Inter,sans-serif;color:#d6d3ef}#labNow .lnSub{font-size:13px;color:#c9c5e6}
-.verTag{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom) + 66px);font:11px Inter,sans-serif;color:#6f7090;z-index:4;pointer-events:none}
+#muteBtn{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom) + 66px);z-index:5;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:rgba(14,15,28,.86);border:1px solid rgb(var(--c2l)/.35)}#muteBtn svg{width:22px;height:22px;fill:none;stroke:#e9e7ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#muteBtn .x{display:none}#muteBtn[aria-pressed=true]{border-color:#ff6f8c}#muteBtn[aria-pressed=true] svg{stroke:#ff9fb1}#muteBtn[aria-pressed=true] .x{display:block}#muteBtn[aria-pressed=true] .w{display:none}
+.verTag{position:fixed;left:58px;bottom:calc(env(safe-area-inset-bottom) + 66px);font:11px Inter,sans-serif;color:#6f7090;z-index:4;pointer-events:none}
 .bzone{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse at center,transparent 45%,rgba(61,245,255,.22) 80%,rgb(var(--c2)/.45)),repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px)}
 .bzone b{position:absolute;top:8px;left:50%;transform:translateX(-50%);font:700 13px Rajdhani,Inter,sans-serif;letter-spacing:.3em;color:#bff8ff;text-shadow:0 0 10px #3df5ff;padding:3px 10px;border:1px solid rgba(91,240,255,.6);border-radius:8px;background:rgba(6,10,20,.5)}
 .bstage.inzone .bzone{opacity:1}.bstage #bCanvas,.bstage #b3d{transition:filter .4s}.bstage.inzone #bCanvas,.bstage.inzone #b3d{filter:saturate(.55) contrast(1.15) brightness(1.05) hue-rotate(-12deg)}
@@ -585,7 +586,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v71 · Dec 15, 2026 · Match day warm-up</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v72 · Dec 15, 2026 · mute button</p>
     <div class="panel" id="lgBox"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Release timing test</h2><span class="mute" id="lgN"></span></div>
       <p class="mute" style="font-size:14px;margin:6px 0 10px">Finds out how late the app notices your release. It compares the sound of your rip with the moment the launcher button opens. It only measures loudness. No audio is recorded or sent.</p>
       <div class="row"><button class="pri" id="lgGo">Start</button><button id="lgCopy" hidden>Copy for Claude</button></div><p id="lgSay" style="font-size:15px;margin:10px 0 8px"></p><div id="lgOut"></div><textarea id="lgTxt" hidden readonly></textarea></div>
@@ -886,6 +887,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
       <div class="set"><span>Daily launch limit<small>Warns you when you pass it, to protect your shoulder</small></span><input type="number" id="sCap" step="5"></div>
       <div class="set"><span>Auto countdown<small>Says 3, 2, 1, go when a Bey is loaded</small></span><input type="checkbox" id="sCount"></div>
       <div class="set"><span>Countdown delay<small>Seconds after loading before it starts</small></span><input type="number" id="sDelay" step="0.5" min="0"></div>
+      <div class="set"><span>Mute all sound<small>Voice, beeps and music. Same as the speaker button</small></span><input type="checkbox" id="sMute"></div>
       <div class="set"><span>Announce launch power<small>Reads each number out loud</small></span><input type="checkbox" id="sVoice"></div>
       <div class="set"><span>Low launch mark<small>Launches under this count as drops</small></span><input type="number" id="sLow" step="500"></div>
     </div>
@@ -908,7 +910,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v71</div><nav id="nav">
+<div class="verTag">v72</div><button id="muteBtn" aria-pressed="false" aria-label="Mute all sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
@@ -1195,6 +1197,7 @@ document.addEventListener('click', e => {
   cfg.ui = { ...(cfg.ui || {}), ...(c ? { sc: c.dataset.sc } : { [o.parentNode.dataset.lk]: o.dataset.v }) }; saveCfg(); renderLook();
 });
 function renderSettings() {
+  muteUI();
   if (window.LLTrain) LLTrain.settings();
   renderLook();
   $('sGoal').value = cfg.goal; $('sCap').value = cfg.cap; $('sCount').checked = cfg.countdown; $('sDelay').value = cfg.delay; $('sVoice').checked = cfg.voice; $('sLow').value = cfg.low; $('sSvc').value = cfg.svc; $('sRaw').checked = cfg.rawlog !== false;
@@ -1214,8 +1217,13 @@ function renderAll() { refreshGame(true); if (tab === 'tour' && window.LLTour) L
 
 /* ---------- voice + sound ---------- */
 let actx = null;
-function beep(f = 880, d = .15) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.25, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + d); o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + d); } catch (e) {} }
+function beep(f = 880, d = .15) { if (cfg.mute) return; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.25, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + d); o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + d); } catch (e) {} }
+// one switch for everything: voice, beeps and music. Words and countdowns still show on screen.
+function setMute(m) { cfg.mute = !!m; saveCfg(); if (m) { try { speechSynthesis.cancel(); } catch (e) {} if (actx) { actx.close().catch(() => {}); actx = null; } } // closing it hands the phone's audio back to calls and other apps
+  if (window.LLMusic) LLMusic.mute(); muteUI(); if (!m) beep(880, .1); }
+function muteUI() { const b = $('muteBtn'); b.setAttribute('aria-pressed', !!cfg.mute); b.setAttribute('aria-label', cfg.mute ? 'Sound is off. Turn it on' : 'Mute all sound'); $('sMute').checked = !!cfg.mute; }
 function say(text) {
+  if (cfg.mute) return;
   if (window.LLTour && LLTour.quiet()) return;
   if (tts) { tts.speak(text).catch(() => sayLocal(text)); return; }
   sayLocal(text);
@@ -1781,6 +1789,7 @@ const warm = { on: false, i: -1, left: 0, count: 0, iv: null };
 let cueIdx = 0, target = null;
 const cues = () => cfg.cues && cfg.cues.length ? cfg.cues : DEFAULT_CUES;
 function sayWait(text) {
+  if (cfg.mute) return new Promise(r => setTimeout(r, 900)); // long enough to read it
   return new Promise(res => {
     const done = () => { clearTimeout(t); res(); }, t = setTimeout(res, 1200 + text.length * 70);
     if (tts) { tts.speak(text).then(done, () => { sayLocal(text); }); return; }
@@ -1928,6 +1937,7 @@ $('btnExport').onclick = async () => {
 const num = (id, k, min) => $(id).addEventListener('change', () => { const v = +$(id).value; if (!isNaN(v) && v >= min) { cfg[k] = v; saveCfg(); renderAll(); } });
 num('sGoal', 'goal', 1000); num('sCap', 'cap', 1); num('sDelay', 'delay', 0); num('sLow', 'low', 0);
 $('sCount').onchange = () => { cfg.countdown = $('sCount').checked; saveCfg(); };
+$('muteBtn').onclick = () => { setMute(!cfg.mute); toast(cfg.mute ? 'Sound off' : 'Sound on'); }; $('sMute').onchange = () => setMute($('sMute').checked); setTimeout(muteUI, 0);
 $('sVoice').onchange = () => { cfg.voice = $('sVoice').checked; saveCfg(); };
 $('sRaw').onchange = () => { cfg.rawlog = $('sRaw').checked; saveCfg(); };
 $('sSvc').onchange = () => { cfg.svc = $('sSvc').value.trim(); saveCfg(); };
@@ -1943,7 +1953,7 @@ function renderIdeas() { const v = cfg.ideaVotes || {}; document.querySelectorAl
 document.addEventListener('click', e => { const pl = e.target.closest('.ideaPlay'); if (pl) { go('battle', true); setTimeout(() => window.LLBattle && LLBattle.play(pl.dataset.play), 50); return; } });
 document.addEventListener('click', e => { const b = e.target.closest('.ideaVote'); if (!b) return; e.preventDefault(); cfg.ideaVotes = cfg.ideaVotes || {}; cfg.ideaVotes[b.dataset.id] = !cfg.ideaVotes[b.dataset.id]; saveCfg(); renderIdeas(); beep(1100, .06); });
 setTimeout(renderIdeas, 0);
-window.LL = { get loading() { return cfgLoading; }, busy: () => !!lab.probing, get attached() { return !!conn.attached; }, write, speedOf, goalNow: () => window.LLTrain ? LLTrain.goal() : cfg.goal || 10000, connected: () => !!(conn.wr && conn.wr !== true), countdown, get cfg() { return cfg; }, saveCfg, say, beep, toast, refreshGame, addShot, afterLaunch, tagShot(id, combo) { const x = shots.find(q => q.id === id); if (x && combo) { x.combo = combo.slice(0, 60); saveShot({ ...x }); } }, get shots() { return shots; }, get econ() { return E; }, go };
+window.LL = { get loading() { return cfgLoading; }, busy: () => !!lab.probing, get attached() { return !!conn.attached; }, write, speedOf, goalNow: () => window.LLTrain ? LLTrain.goal() : cfg.goal || 10000, connected: () => !!(conn.wr && conn.wr !== true), countdown, get cfg() { return cfg; }, saveCfg, setMute, say, beep, toast, refreshGame, addShot, afterLaunch, tagShot(id, combo) { const x = shots.find(q => q.id === id); if (x && combo) { x.combo = combo.slice(0, 60); saveShot({ ...x }); } }, get shots() { return shots; }, get econ() { return E; }, go };
 window.__ll = { conn, decode, handle, addShot, onPage, get shots() { return shots; } };
 (async () => {
   if (!window.claude?.use) return;
@@ -1966,12 +1976,12 @@ window.__ll = { conn, decode, handle, addShot, onPage, get shots() { return shot
 <script src="loot.js?v=70"></script>
 <script src="battle.js?v=69"></script>
 <script src="vfx.js"></script>
-<script src="music.js"></script>
+<script src="music.js?v=72"></script>
 <script src="pullspeed.js"></script>
 <script src="lagtest.js?v=70"></script>
 <script src="train.js?v=71"></script>
 <script src="ready.js?v=71"></script>
-<script src="updates.js?v=71"></script>
+<script src="updates.js?v=72"></script>
 <script src="buttonlab.js"></script>
 <script src="p2.js"></script>
 <script src="familiars.js"></script>

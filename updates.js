@@ -4,6 +4,7 @@
   const $ = id => document.getElementById(id), LL = () => window.LL;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const LOG = [
+    { v: 72, d: 'Dec 15, 2026', name: 'Quiet mode', items: [['mute', 'Mute button', 'The speaker in the bottom corner turns off voice, beeps and music at once.', 'App', 'home', '#muteBtn']] },
     { v: 71, d: 'Dec 15, 2026', name: 'Match day', items: [
       ['ready', 'Match day warm-up', 'Loosen up, breathe and lock in your match power with as few launches as possible.', 'Training', 'ready', '#rdBox'],
       ['pack', 'Before you leave checklist', 'Deck, launchers, Battle Pass and the rest, so nothing stays home.', 'Training', 'ready', '.rdpack'],

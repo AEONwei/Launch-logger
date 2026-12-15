@@ -4,7 +4,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   let ctx = null, master = null, cur = null, want = null, timer = null, unlocked = false;
-  const on = () => { try { return (window.LL && LL.cfg.music) !== false; } catch (e) { return true; } };
+  const on = () => { try { return window.LL ? !LL.cfg.mute && LL.cfg.music !== false : true; } catch (e) { return true; } };
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 
   /* ---------- voices ---------- */
@@ -93,7 +93,9 @@
   function silentWav() { const n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, t) => [...t].forEach((c, i) => b[o + i] = c.charCodeAt(0));
     w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
     let s = ''; b.forEach(x => s += String.fromCharCode(x)); return 'data:audio/wav;base64,' + btoa(s); }
+  const muted = () => !!(window.LL && LL.cfg && LL.cfg.mute);
   function unlock() {
+    if (muted()) return; // muted means the app holds no audio at all, so calls and other apps aren't interrupted
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     try { if (!keep) { keep = new Audio(silentWav()); keep.loop = true; keep.setAttribute('playsinline', ''); } if (keep.paused) keep.play().catch(() => {}); } catch (e) {}
     try {
@@ -148,5 +150,5 @@
   box.addEventListener('click', () => { unlock(); if (!on()) { LL.cfg.music = true; LL.saveCfg(); } setTimeout(() => { if (ctx && ctx.state === 'running') { hold = Date.now() + 3500; play('win'); want = undefined; } meterText(); }, 120); });
   setInterval(meterText, 500);
   function zone(on) { if (!zf || on === zOn) return; zOn = on; zf.frequency.setTargetAtTime(on ? 650 : 20000, ctx.currentTime, .25); }
-  window.LLMusic = { boss(n) { bossPh = n; }, zone, toggle() { LL.cfg.music = !on(); LL.saveCfg(); if (!on()) { stop(); want = null; } else { want = undefined; unlock(); } label(); return on(); }, on, label };
+  window.LLMusic = { boss(n) { bossPh = n; }, zone, mute() { if (!on()) { stop(); want = null; if (ctx) ctx.suspend().catch(() => {}); if (keep) keep.pause(); try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) {} } else { want = undefined; unlock(); } label(); }, toggle() { if (LL.cfg.mute) { LL.cfg.music = true; LL.setMute(false); return true; } LL.cfg.music = !on(); LL.saveCfg(); if (!on()) { stop(); want = null; } else { want = undefined; unlock(); } label(); return on(); }, on, label };
 })();
