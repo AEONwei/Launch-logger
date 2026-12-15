@@ -192,7 +192,7 @@
   function boxShow(title, txt, cls) { const b = $('bBrace'); b.hidden = false; b.className = 'brace ' + (cls || ''); b.querySelector('b').textContent = title; $('bBraceTxt').textContent = txt; }
   // COUNTER FLURRY: the foe charges a strike; for 20 seconds every rip adds up. Reach the
   // (inflated) total before it lands to block it and throw part of it back.
-  const BRACE_MS = 20000, NEED_K = 2.4;
+  const BRACE_MS = 20000, NEED_K = 2.8, STEP = .15, TIERS = ['', 'RISING', 'SURGE', 'OVERFLOW', 'TRANSCEND'], TPAL = ['energy', 'energy', 'aurora', 'gold', 'gold'];
   function braceStart(m) {
     if (!fight || fight.over) return;
     const now = performance.now();
@@ -201,20 +201,26 @@
     fight.brace = { start: now, until: now + BRACE_MS, m, pow: pw, need, total: 0, rips: 0, said: {}, beat: now };
     A.mon = 'attack'; A.mx = .3; portrait('determined'); if (FX()) { FX().aura(true, 'energy'); FX().foeAura && FX().foeAura(true); }
     cut(FACE(m), fmt(pw) + '!', 'r', '#ff2a1a'); cam('mon', .6, 3);
-    boxShow(`BLOCK · 0 / ${fmt(need)}`, `${m.name} charges a ${fmt(pw)} strike${dis ? ` (disarmed −${fmt(dis)})` : ''}. Rip as many times as you can. Reach ${fmt(need)} total to block it.`, 'fill');
+    boxShow(`BLOCK · 0 / ${fmt(need)}`, `${m.name} charges a ${fmt(pw)} strike${dis ? ` (disarmed −${fmt(dis)})` : ''}. Every rip adds up and the multiplier climbs. Reach ${fmt(need)} to block it.`, 'fill');
     $('bBraceBar').style.width = '0%';
-    msg(`${m.name} charges a ${fmt(pw)} strike. You have 20 seconds: rip as many times as you can. Your launches add up, and ${fmt(need)} blocks it and throws it back.`);
+    msg(`${m.name} charges a ${fmt(pw)} strike. You have 20 seconds: rip as many times as you can. Your launches add up, each one at a higher multiplier, and ${fmt(need)} blocks it and throws it back.`);
     LL.say(`Incoming. Rip ${fmt(need)} total`); LL.beep(700, .1); setTimeout(() => LL.beep(900, .12), 140);
   }
   function braceAdd(sp) {
-    const b = fight && fight.brace; if (!b) return; b.total += sp; b.rips++;
+    const b = fight && fight.brace; if (!b) return;
+    // every rip in the flurry climbs: ×1, ×1.15, ×1.3, ×1.45… and each tier hits bigger
+    const mult = 1 + STEP * b.rips, add = Math.round(sp * mult); b.total += add; b.rips++;
+    const tier = Math.min(TIERS.length - 1, b.rips - 1), tname = TIERS[tier], pal = TPAL[tier];
     const now = performance.now(), pct = Math.min(1, b.total / b.need);
-    A.q = [[now, () => { A.hero = 'attack'; A.hx = .7; FX() && FX().dash('hero'); }],
-      [now + 220, () => { A.mon = 'hurt'; A.shake = .7; pop('+' + fmt(sp), `${fmt(b.total)} / ${fmt(b.need)}`, 'mon'); if (FX()) FX().impact('mon', .7 + pct * .6, 'energy'); cam('mon', .5 + pct * .5, b.rips % 2 ? 4 : -4); LL.beep(900 + pct * 700, .1); }],
+    A.q = [[now, () => { A.hero = 'attack'; A.hx = .7; if (tier >= 2 && FX()) { A.ha = 0; FX().teleport('hero'); setTimeout(() => { A.ha = 1; FX().appear('hero'); }, 140); } else FX() && FX().dash('hero'); }],
+      [now + 220, () => { A.mon = 'hurt'; A.shake = .6 + tier * .25; pop('+' + fmt(add), `${mult > 1 ? '×' + mult.toFixed(2) + ' ' + tname + ' · ' : ''}${fmt(b.total)} / ${fmt(b.need)}`, 'mon');
+        if (FX()) { FX().impact('mon', .7 + tier * .3, pal); if (tier >= 2) FX().flash('mon', pal === 'gold' ? 'gold' : 'aurora'); }
+        if (tier >= 2) cut(POR('determined'), `×${mult.toFixed(2)} ${tname}`, 'l', pal === 'gold' ? '#ffb800' : '#3fd1a8');
+        cam('mon', .5 + tier * .25, b.rips % 2 ? 4 + tier : -4 - tier); [0, 1, 2].slice(0, 1 + Math.min(2, tier)).forEach((k, i) => setTimeout(() => LL.beep(900 + tier * 220 + i * 180, .1), i * 70)); }],
       [now + 650, () => { A.mon = 'attack'; A.hx = 0; A.hero = 'cast'; }]];
     $('bBrace').querySelector('b').textContent = `BLOCK · ${fmt(b.total)} / ${fmt(b.need)}`;
-    $('bBraceTxt').textContent = b.total >= b.need ? 'Blocked!' : `${b.rips} rip${b.rips === 1 ? '' : 's'} · ${fmt(b.need - b.total)} to go`;
-    if (b.total >= b.need) setTimeout(() => braceFinish(true), 500); else LL.say(fmt(b.need - b.total) + ' to go');
+    $('bBraceTxt').textContent = b.total >= b.need ? 'Blocked!' : `${b.rips} rip${b.rips === 1 ? '' : 's'} · ${fmt(b.need - b.total)} to go · next ×${(1 + STEP * b.rips).toFixed(2)}`;
+    if (b.total >= b.need) setTimeout(() => braceFinish(true), 650); else LL.say(`${tname ? tname.toLowerCase() + '. ' : ''}${fmt(b.need - b.total)} to go`);
   }
   function braceFinish(blocked) {
     const b = fight && fight.brace; if (!b) return; fight.brace = null; if (FX()) { FX().aura(false); FX().foeAura && FX().foeAura(false); } $('bBrace').hidden = true;
