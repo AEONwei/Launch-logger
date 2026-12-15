@@ -447,7 +447,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v12.15-t</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v12.15-u</p>
     <p class="mute" id="labConn" style="margin:-6px 0 12px"></p>
     <div class="panel">
       <h2>Guided tests</h2>
@@ -498,8 +498,8 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
   <section id="tab-trace" hidden>
     <h1>Path tracer</h1>
     <p class="mute" style="margin:-6px 0 12px">Film a battle from straight above, then trace where the Bey went. Save traces by bit to see which ones hold the centre and which ride the rim.</p>
-    <div class="panel"><div class="row" style="gap:8px"><button class="pri" id="trLive">● Live camera</button><label class="btnlike">🎥 Record video<input type="file" id="trRec" accept="video/*" capture="environment" hidden></label><label class="btnlike">📁 Pick a video<input type="file" id="trFile" accept="video/*" hidden></label><button id="trStop" hidden>■ Stop</button></div><p class="mute" style="font-size:13px;margin:8px 0 0">Hold the phone straight above the stadium with the whole stadium in view. Live traces in real time; Record or Pick traces a clip.</p>
-      <div id="trWork" hidden style="margin-top:10px"><video id="trVid" playsinline muted hidden></video>
+    <div class="panel"><div class="row" style="gap:8px"><button class="pri" id="trLive">● Live camera</button><button id="trRecBtn">🎥 Record video</button><input type="file" id="trRec" accept="video/*" capture="environment" hidden><label class="btnlike">📁 Pick a video<input type="file" id="trFile" accept="video/*" hidden></label><button id="trStop" hidden>■ Stop</button><button id="trRecStop" class="pri" hidden>■ Stop recording</button></div><p class="mute" style="font-size:13px;margin:8px 0 0">Hold the phone straight above the stadium with the whole stadium in view. Live traces in real time; Record or Pick traces a clip.</p>
+      <div id="trWork" hidden style="margin-top:10px"><video id="trVid" playsinline webkit-playsinline muted style="position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none"></video>
         <canvas id="trCv" class="trcv"></canvas>
         <input type="range" id="trScrub" min="0" max="1" step="0.033" value="0" style="width:100%;margin:8px 0">
         <p class="note" id="trStep"></p>
@@ -688,7 +688,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v12.15-t</div><nav id="nav">
+<div class="verTag">v12.15-u</div><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
@@ -947,7 +947,8 @@ function renderHome() {
   $('homeStatus').textContent = conn.wr ? 'Battle Pass connected' : $('cStatT').textContent === 'Not connected' ? 'Battle Pass not connected' : $('cStatT').textContent;
   $('homeSnap').innerHTML = [['Launches today', td.length], ['Best today', fmt(td.length ? Math.max(...td) : null)], ['All-time best', fmt(allBest() || null)]].map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');
 }
-function go(t) { tab = t; document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x.dataset.t === t)); document.querySelectorAll('section').forEach(s => s.hidden = s.id !== 'tab-' + t); window.scrollTo(0, 0); renderAll(); }
+addEventListener('load', () => { try { if (sessionStorage.getItem('ll_tab') === 'trace' && tab !== 'trace') { go('trace'); const s = document.getElementById('trStep'); if (s && !s.textContent) s.textContent = ''; } } catch (e) {} });
+function go(t) { tab = t; try { sessionStorage.setItem('ll_tab', t); } catch (e) {} document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x.dataset.t === t)); document.querySelectorAll('section').forEach(s => s.hidden = s.id !== 'tab-' + t); window.scrollTo(0, 0); renderAll(); }
 function renderAll() { refreshGame(true); if (tab === 'trace' && window.LLTrace) LLTrace.compare(); if (tab === 'fam') renderFam(); if (tab === 'battle' && window.LLBattle) LLBattle.render(); if (tab === 'locker') renderLocker(); if (tab === 'medals') renderMedals(); if (tab === 'home') renderHome(); if (tab === 'report') renderReport(); if (tab === 'lab') renderLab(); if (tab === 'coach') renderCoach(); if (tab === 'practice') renderPractice(); if (tab === 'analysis') renderAnalysis(); if (tab === 'history') renderHistory(); if (tab === 'settings') renderSettings(); }
 
 /* ---------- voice + sound ---------- */
