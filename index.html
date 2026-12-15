@@ -283,6 +283,9 @@ i.kS{background:rgba(91,240,255,.18);color:#9ff5ff;border-color:#5bf0ff}i.kM{bac
 .ptsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;margin:10px 0}.ptk{padding:8px 10px;border-radius:10px;background:rgba(28,31,52,.85);border:1px solid rgba(154,124,255,.25)}.ptk small{display:block;font-size:12px;color:var(--mute)}.ptk b{font:700 22px Rajdhani,Inter,sans-serif}.ptk.bad{border-color:#ff4f7a}.ptk.bad b{color:#ff8fa8}
 table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt th{text-align:left;color:var(--mute);font-weight:600;padding:4px 6px;border-bottom:1px solid rgba(154,124,255,.25)}table.pt td{padding:5px 6px;border-bottom:1px solid rgba(154,124,255,.1);white-space:nowrap}table.pt tr.bad td{color:#ffb0c0}
 .bxlog{list-style:none;margin:8px 0 0;padding:0;font:12px ui-monospace,Menlo,monospace;max-height:220px;overflow:auto}.bxlog li{padding:3px 0;border-bottom:1px solid rgba(154,124,255,.1);color:#b9b6d6;word-break:break-all}.bxlog li.hot{color:#ffe066}.bxlog li.mark{color:#5bf0ff}
+.coachbox{margin-top:10px}.cscore{display:flex;align-items:center;gap:10px}.cscore b{font:700 40px/1 Rajdhani,Inter,sans-serif;background:linear-gradient(135deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}.cscore span{font:600 13px Inter,sans-serif;color:var(--ink)}.cscore small{color:var(--mute);font-weight:400}
+.cphase{display:flex;gap:6px;margin:8px 0}.cphase span{font:700 12px Rajdhani,Inter,sans-serif;letter-spacing:.06em;padding:4px 9px;border-radius:8px;border:1px solid rgba(154,124,255,.3)}.cphase .ok{color:#9ff5dc;border-color:var(--a1)}.cphase .lo{color:#ffb0c0;border-color:#ff4f7a}.cphase .hi{color:#ffe08a;border-color:#ffb547}
+.ctip{font-size:14px;margin:6px 0 0;line-height:1.45}.ctip b{display:inline-block;font:700 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#1b0b12;background:linear-gradient(135deg,#FFD27A,#ff6fd8);padding:2px 7px;border-radius:6px;margin-right:6px}
 </style>
 
 <div class="wrap">
@@ -354,7 +357,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
       <div class="panel">
         <h2>Launch curve</h2>
         <div class="fig sm" id="curveFig"></div>
-        <p class="mute" style="font-size:13px;margin:6px 0 0" id="curveInfo"></p>
+        <p class="mute" style="font-size:13px;margin:6px 0 0" id="curveInfo"></p><div class="coachbox" id="curveCoach"></div>
       </div>
     </div>
     <div class="panel">
@@ -565,7 +568,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 
   <section id="tab-history" hidden>
     <div class="row" style="justify-content:space-between"><h1>History</h1><select id="histDay"></select></div>
-    <div class="panel"><div class="row" style="justify-content:space-between"><span class="mute" id="histInfo"></span><button class="small" id="btnExport">Export CSV</button></div></div>
+    <div class="panel"><div class="row" style="justify-content:space-between"><span class="mute" id="histInfo"></span><span class="row" style="gap:6px"><button class="small" id="btnClaude">Copy for Claude</button><button class="small" id="btnExport">Export CSV</button></span></div></div>
     <div class="panel" id="sendBox" hidden>
       <h2>Send to my log</h2>
       <p class="mute" style="font-size:14px;margin:0 0 8px" id="sendInfo"></p>
@@ -702,16 +705,60 @@ function shotRow(s, best, del) {
 /* ---------- charts ---------- */
 const figs = new Map();
 function fig(id, draw) { const el = $(id); figs.set(el, draw); if (!el._ro) { el._ro = new ResizeObserver(() => { const f = figs.get(el); if (f) f(el, el.clientWidth, el.clientHeight); }); el._ro.observe(el); } draw(el, el.clientWidth, el.clientHeight); }
+/* ---------- launch coach: compare each pull with your ideal shape ---------- */
+const NRS = 20;
+function resample(a, n) { if (a.length === 1) return Array(n).fill(a[0]); return Array.from({ length: n }, (_, i) => { const x = i / (n - 1) * (a.length - 1), k = Math.floor(x), f = x - k; return a[k] + ((a[k + 1] ?? a[k]) - a[k]) * f; }); }
+function pullInfo(raw) { const v = speedOf(raw); if (v.length < 4) return null; let pk = 0; v.forEach((x, i) => { if (x > v[pk]) pk = i; }); return { v, pk, pull: v.slice(0, pk + 1), peak: v[pk], after: v.slice(pk + 1) }; }
+// your ideal = the average shape of your best launches that have a clean curve
+function idealShape(excludeId) {
+  const best = shots.filter(s => s.curve && s.curve.length && s.shape && s.id !== excludeId).sort((a, b) => b.sp - a.sp).slice(0, 8)
+    .map(s => pullInfo(s.curve)).filter(q => q && q.pull.length >= 3);
+  if (best.length < 3) return { n: Array.from({ length: NRS }, (_, i) => .35 + .65 * Math.pow(i / (NRS - 1), .9)), ticks: 8, from: 0 };
+  const ns = best.map(q => resample(q.pull.map(x => x / q.peak), NRS));
+  return { n: ns[0].map((_, i) => ns.reduce((a, r) => a + r[i], 0) / ns.length), ticks: Math.round(best.reduce((a, q) => a + q.pull.length, 0) / best.length), from: best.length };
+}
+function diagnose(raw, sp, excludeId) {
+  const q = pullInfo(raw); if (!q || q.pull.length < 3) return null; const I = idealShape(excludeId), n = resample(q.pull.map(x => x / q.peak), NRS);
+  const third = i => n[i], s1 = n[6], s2 = n[13], i1 = I.n[6], i2 = I.n[13];
+  const dev = n.reduce((a, x, i) => a + Math.abs(x - I.n[i]), 0) / NRS, score = Math.max(0, Math.min(100, Math.round(100 - dev * 260)));
+  const dips = q.pull.slice(1).filter((x, i) => x < q.pull[i] * .985).length;
+  let flat = 0; for (let i = 2; i < q.pull.length - 1; i++) if (q.pull[i] - q.pull[i - 1] < q.peak * .02) flat++;
+  const finishGain = Math.round((1 - s2) * 100), idealFinish = Math.round((1 - i2) * 100);
+  const ease = q.after.length ? Math.round((q.peak - Math.min(...q.after.slice(0, 2))) / q.peak * 100) : 0;
+  // power delivery: energy goes as speed squared, so each tick's share of v² growth is the force you put in there
+  const e2 = q.pull.slice(1).map((x, i) => x * x - q.pull[i] * q.pull[i]), eT = e2.reduce((a, b) => a + Math.max(0, b), 0) || 1, cut = Math.max(1, Math.round(e2.length * .4));
+  const early = Math.round(e2.slice(0, cut).reduce((a, b) => a + Math.max(0, b), 0) / eT * 100);
+  const tips = [];
+  if (early >= 68) tips.push({ k: 'front-loaded', say: 'Front loaded. Keep driving through the back half.', t: `Front-loaded: ${early}% of your power went in during the first 40% of the pull, and the back 60% added only ${100 - early}%. Holding even half your opening force through the back half is worth about 8% more speed, and a little more than that gets 11.8k to 13k. That’s where your next level is.` });
+  if (s1 < i1 - .08) tips.push({ k: 'slow start', say: 'Slow start. Load up, exhale, and start the pull with intent.', t: `Slow start: ${Math.round(s1 * 100)}% of your peak after the first third, your best launches are at ${Math.round(i1 * 100)}%. Set your stance and lean forward before you pull, breathe out, and start the pull with intent instead of easing into it.` });
+  if (s1 > i1 + .08 && s2 - s1 < (i2 - i1) - .06) tips.push({ k: 'early burst', say: 'Hot start, flat middle. Keep accelerating through the middle.', t: 'Hot start, then it flattened in the middle. That’s usually an arm-only yank. Keep building speed through the middle: let your hips and torso turn with the pull, smooth, not a jerk of the shoulder.' });
+  if (dips || flat >= 2) tips.push({ k: 'hitch', say: 'There was a hitch mid pull. Keep the string on one straight line.', t: `Hitch in the middle: speed ${dips ? 'dropped' : 'stalled'} ${dips || flat} time${(dips || flat) === 1 ? '' : 's'} during the pull. Usually the string angle or the hand catching. Pull straight out from the launcher, on one line, with a relaxed grip.` });
+  if (finishGain < idealFinish - 7) tips.push({ k: 'weak finish', say: 'You eased off at the end. Pull all the way through.', t: `Weak finish: the last third added ${finishGain}% of your speed, your best add ${idealFinish}%. You’re easing off before the end. Pull all the way to full extension, think “finish past the target”.` });
+  if (q.pull.length < I.ticks - 2) tips.push({ k: 'short pull', say: 'Short pull. Use the full string.', t: `Short pull: ${q.pull.length} ticks to peak, your best average ${I.ticks}. Use the full length of the string; start with the ripcord fully in.` });
+  if (ease > 12) tips.push({ k: 'stopped hand', say: 'You slowed before release. Let the hand follow through.', t: `Slowed before release (−${ease}% right after the peak). Don’t stop the hand at the end; let the follow-through carry it.` });
+  if (!tips.length) tips.push({ k: 'clean', say: score >= 85 ? 'Clean shape. Repeat that.' : 'Solid shape.', t: score >= 85 ? `Clean shape that matches your best launches (score ${score}). Remember what that felt like and repeat it.` : `No single problem stands out (score ${score}). Small gains now come from a smoother, longer build.` });
+  return { q, n, I, score, tips, finishGain, s1, s2, early };
+}
+let lastCoachSaid = null;
 function drawCurve() {
   if (!lastCurve.length) { const l = [...shots].reverse().find(s => s.curve && s.curve.length); if (l) { lastCurve = l.curve; lastShape = l.shape; } }
-  const sh = lastShape;
+  const sh = lastShape, cur = [...shots].reverse().find(s => s.curve === lastCurve), D = lastCurve.length ? diagnose(lastCurve, cur && cur.sp, cur && cur.id) : null;
   $('curveInfo').textContent = sh ? `Starts at ${fmt(sh.start)}, builds ${fmt(sh.rise)} per tick, peaks at ${fmt(sh.peak)} on tick ${sh.peakAt}${sh.fit && sh.fit !== sh.peak ? `, true peak about ${fmt(sh.fit)}` : ''}` : 'Your speed through the pull, in launch-power units, from the last live launch.';
+  const box = $('curveCoach');
+  if (box) { if (!D) box.innerHTML = '<p class="mute" style="font-size:13px;margin:0">After a live launch, your pull is compared with your ideal shape here.</p>';
+    else box.innerHTML = `<div class="cscore"><b>${D.score}</b><span>shape score<br><small>vs ${D.I.from ? `your best ${D.I.from} launches` : 'a smooth build (log more launches to learn yours)'}</small></span></div>` +
+      `<div class="cphase"><span class="${D.early >= 68 ? 'lo' : 'ok'}">Power early ${D.early}% · late ${100 - D.early}%</span></div><div class="cphase">${[['Start', D.s1, D.I.n[6]], ['Middle', D.s2, D.I.n[13]], ['Finish', 1, 1]].map(([l, a, b], i) => { const d = i === 2 ? (D.finishGain - Math.round((1 - D.I.n[13]) * 100)) / 100 : a - b; const c = Math.abs(d) < .06 ? 'ok' : d < 0 ? 'lo' : 'hi'; return `<span class="${c}">${l} ${c === 'ok' ? '✓' : c === 'lo' ? '▼' : '▲'}</span>`; }).join('')}</div>` +
+      D.tips.map(t => `<p class="ctip"><b>${t.k}</b> ${esc(t.t)}</p>`).join(''); }
   fig('curveFig', (el, W, H) => {
     const v = speedOf(lastCurve); if (v.length < 3 || !W) { el.innerHTML = `<svg><text x="${W / 2}" y="${H / 2}" text-anchor="middle">Appears after a live launch</text></svg>`; return; }
     const mx = Math.max(...v), x = i => 6 + i / (v.length - 1) * (W - 12), y = d => H - 8 - d / (mx || 1) * (H - 20);
     const pk = v.indexOf(mx);
-    el.innerHTML = `<svg><rect x="6" y="0" width="${x(pk) - 6}" height="${H}" fill="var(--acc)" opacity=".08"/><polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${v.map((d, i) => x(i) + ',' + y(d)).join(' ')}"/><circle cx="${x(pk)}" cy="${y(mx)}" r="4" fill="var(--gold)"/><text x="${Math.max(30, x(pk) / 2)}" y="${H - 10}" text-anchor="middle">pull</text><text x="${(x(pk) + W) / 2}" y="${H - 10}" text-anchor="middle">after release</text></svg>`;
+    let ideal = '';
+    if (D) { const pts = D.I.n.map((u, i) => `${x(i / (NRS - 1) * pk)},${y(u * mx)}`).join(' '); ideal = `<polyline fill="none" stroke="var(--a1)" stroke-width="2" stroke-dasharray="5 4" opacity=".9" points="${pts}"/><text x="${W - 8}" y="14" text-anchor="end"><tspan fill="var(--a1)">- - your ideal</tspan>  <tspan fill="var(--acc)">— this launch</tspan></text>`; }
+    el.innerHTML = `<svg><rect x="6" y="0" width="${x(pk) - 6}" height="${H}" fill="var(--acc)" opacity=".08"/>${ideal}<polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${v.map((d, i) => x(i) + ',' + y(d)).join(' ')}"/><circle cx="${x(pk)}" cy="${y(mx)}" r="4" fill="var(--gold)"/><text x="${Math.max(30, x(pk) / 2)}" y="${H - 10}" text-anchor="middle">pull</text><text x="${(x(pk) + W) / 2}" y="${H - 10}" text-anchor="middle">after release</text></svg>`;
   });
+  // speak the main tip once per new launch, if voice coaching is on
+  if (D && cur && cur.id !== lastCoachSaid && cur.src === 'live' && Date.now() - cur.t < 15000) { lastCoachSaid = cur.id; if (cfg.curveVoice !== false) setTimeout(() => say(D.tips[0].say), 2200); }
 }
 function drawTrend(list) {
   const byDay = groupDays(list);
@@ -1456,8 +1503,15 @@ $('importForm').addEventListener('submit', e => {
   nums.forEach((v, i) => addShot(v, { t: base + i * 1000, src: 'import', combo: '' }));
   $('importIn').value = ''; $('importMsg').textContent = `Added ${nums.length} launches to ${$('importDate').value}.`;
 });
+// everything with a speed curve, compact, to paste into a chat for analysis
+$('btnClaude').onclick = async () => {
+  const withC = shots.filter(s => s.curve && s.curve.length);
+  const txt = 'LAUNCH LOGGER EXPORT v1\n' + JSON.stringify({ n: shots.length, curves: withC.length, shots: shots.map(s => [s.day, s.t, s.sp, s.src, s.curve && s.curve.length ? s.curve : 0]) });
+  try { await navigator.clipboard.writeText(txt); toast(`Copied ${shots.length} launches (${withC.length} with curves). Paste it into the chat with Claude.`); }
+  catch (e) { const o = $('csvOut'); o.hidden = false; o.value = txt; o.select(); toast('Select all and copy the text below, then paste it to Claude.'); }
+};
 $('btnExport').onclick = async () => {
-  const rows = [['day', 'time', 'launch_power', 'combo', 'spin_seconds', 'source']].concat(shots.map(s => [s.day, new Date(s.t).toLocaleTimeString(), s.sp, s.combo, s.spin ?? '', s.src]));
+  const rows = [['day', 'time', 'launch_power', 'combo', 'spin_seconds', 'source', 'curve_gaps']].concat(shots.map(s => [s.day, new Date(s.t).toLocaleTimeString(), s.sp, s.combo, s.spin ?? '', s.src, (s.curve || []).join(' ')]));
   const csv = rows.map(r => r.map(c => /[",\n]/.test(String(c)) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(',')).join('\n');
   if (downloads) { try { await downloads.save({ filename: 'launches-' + today() + '.csv', data: new Blob([csv], { type: 'text/csv' }) }); return; } catch (e) { if (e.code === 'declined') return; } }
   const o = $('csvOut'); o.hidden = false; o.value = csv; o.select();
