@@ -11,7 +11,7 @@
 
   function setStep(t) { $('trStep').textContent = t; }
   function pick(file) {
-    const url = URL.createObjectURL(file); V = $('trVid'); V.src = url; V.muted = true; V.playsInline = true;
+    const url = URL.createObjectURL(file); V = $('trVid'); V.srcObject = null; V.src = url; V.muted = true; V.playsInline = true;
     st = { taps: [], trail: [] }; $('trWork').hidden = false; $('trRes').hidden = true;
     V.onloadedmetadata = () => { $('trScrub').max = Math.max(0, V.duration - .2); $('trScrub').value = 0; seek(0).then(drawFrame); setStep('1. Slide to the moment the Bey lands (after the rip). 2. Tap the stadium centre, 3. tap the stadium edge, 4. tap the Bey. Then Trace.'); };
   }
@@ -28,9 +28,10 @@
     const tr = st.trail; if (tr.length > 1) { for (let i = 1; i < tr.length; i++) { const k = i / tr.length; g.strokeStyle = `hsl(${180 + 140 * k},100%,${60 + 10 * k}%)`; g.lineWidth = 3; g.beginPath(); g.moveTo(tr[i - 1][0] * s, tr[i - 1][1] * s); g.lineTo(tr[i][0] * s, tr[i][1] * s); g.stroke(); } }
   }
   function tap(e) {
-    if (!st || st.tracing) return; const c = $('trCv'), r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height * (c.height / c.width);
+    if (!st || (st.tracing && !st.live)) return; if (st.live && st.liveOn) return; const c = $('trCv'), r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height * (c.height / c.width);
     if (st.taps.length >= 3) st.taps = []; st.taps.push([x, y]); st.trail = []; drawFrame();
-    setStep(['Now tap the stadium edge.', 'Now tap the Bey.', 'Ready. Tap Trace.'][st.taps.length - 1]); $('trGo').disabled = st.taps.length < 3;
+    setStep(st.live ? ['Now tap the stadium edge.', 'Now rip, then tap the Bey as soon as it lands. Tracing starts on that tap.', 'Tracing live…'][st.taps.length - 1] : ['Now tap the stadium edge.', 'Now tap the Bey.', 'Ready. Tap Trace.'][st.taps.length - 1]); $('trGo').disabled = st.taps.length < 3;
+    if (st.live && st.taps.length === 3) liveGo();
   }
   // grayscale of the current frame at working resolution
   function gray(cv, g) { g.drawImage(V, 0, 0, cv.width, cv.height); const d = g.getImageData(0, 0, cv.width, cv.height).data, out = new Float32Array(cv.width * cv.height); for (let i = 0; i < out.length; i++) out[i] = d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11; return out; }
@@ -83,9 +84,40 @@
       return `<div class="trg"><svg viewBox="-1.1 -1.1 2.2 2.2" class="trmini"><circle r="1" fill="#0b0a16" stroke="rgba(63,209,168,.6)" stroke-width=".02"/><circle r=".75" fill="none" stroke="rgba(154,124,255,.3)" stroke-width=".01" stroke-dasharray=".04"/><circle r=".33" fill="none" stroke="rgba(154,124,255,.3)" stroke-width=".01" stroke-dasharray=".04"/>${paths}</svg>
         <div><b>${esc(lab)}</b><small>${xs.length} trace${xs.length === 1 ? '' : 's'}</small><span>Centre ${Math.round(m('centre'))}% · rim ${Math.round(m('rim'))}% · ${m('laps').toFixed(1)} laps · ${m('dur').toFixed(1)} s</span><em>${[...new Set(xs.map(x => x.s.style))].join(', ')}</em></div></div>`; }).join('');
   }
-  document.addEventListener('change', e => { if (e.target.id === 'trFile' && e.target.files[0]) pick(e.target.files[0]); if (e.target.id === 'trScrub' && V) seek(+e.target.value).then(() => { st.trail = []; drawFrame(); }); });
+  document.addEventListener('change', e => { if ((e.target.id === 'trFile' || e.target.id === 'trRec') && e.target.files[0]) pick(e.target.files[0]); if (e.target.id === 'trScrub' && V) seek(+e.target.value).then(() => { st.trail = []; drawFrame(); }); });
   document.addEventListener('input', e => { if (e.target.id === 'trScrub' && V && !st.tracing) seek(+e.target.value).then(drawFrame); });
   document.addEventListener('click', e => { if (e.target.id === 'trCv') tap(e); if (e.target.id === 'trGo') trace(); if (e.target.id === 'trKeep') keep(); });
+  // LIVE: trace straight from the camera, in real time
+  let stream = null;
+  async function liveStart() {
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } }, audio: false }); }
+    catch (e) { setStep('Camera not available here (' + e.name + '). Use Record video instead.'); $('trWork').hidden = false; return; }
+    V = $('trVid'); V.srcObject = stream; V.muted = true; V.playsInline = true; await V.play().catch(() => {});
+    st = { taps: [], trail: [], live: true }; $('trWork').hidden = false; $('trRes').hidden = true; $('trScrub').hidden = true; $('trGo').hidden = true; $('trStop').hidden = false; $('trLive').hidden = true;
+    setStep('Hold the phone steady above the stadium. Tap the stadium centre, then its edge.');
+    (function preview() { if (!st || !st.live) return; if (!st.liveOn) drawFrame(); requestAnimationFrame(preview); })();
+  }
+  function liveGo() {
+    const ar = V.videoHeight / V.videoWidth, cw = WK, ch = Math.round(WK * ar), cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const g = cv.getContext('2d', { willReadFrequently: true });
+    const [C, E, B] = st.taps, Rpx = Math.hypot(E[0] - C[0], E[1] - C[1]) * cw; let pos = [B[0] * cw, B[1] * cw], vel = [0, 0], prev = null, t0 = performance.now(), still = 0, lastT = 0;
+    st.liveOn = true; st.trail = [];
+    (function loop(now) {
+      if (!st || !st.liveOn) return; requestAnimationFrame(loop); if (now - lastT < 28) return; lastT = now;
+      const cur = gray(cv, g);
+      if (prev) { const search = Math.max(8, Rpx * .35), px = pos[0] + vel[0], py = pos[1] + vel[1]; let sw = 0, sx = 0, sy = 0;
+        for (let y = Math.max(0, py - search | 0); y < Math.min(ch, py + search); y++) for (let x = Math.max(0, px - search | 0); x < Math.min(cw, px + search); x++) {
+          if (Math.hypot(x - C[0] * cw, y - C[1] * cw) > Rpx * 1.02) continue; const d = Math.abs(cur[y * cw + x] - prev[y * cw + x]); if (d < 18) continue;
+          const w = d * Math.exp(-((x - px) ** 2 + (y - py) ** 2) / (2 * (search * .5) ** 2)); sw += w; sx += w * x; sy += w * y; }
+        if (sw > 400) { const nx = sx / sw, ny = sy / sw; vel = [(nx - pos[0]) * .6, (ny - pos[1]) * .6]; pos = [nx, ny]; still = 0; } else { still++; vel = [0, 0]; }
+        if (still > 45) { liveStop(); return; } }
+      prev = cur; st.trail.push([pos[0] / cw, pos[1] / cw, (now - t0) / 1000]); drawFrame();
+      $('trProg').textContent = `Live · ${((now - t0) / 1000).toFixed(1)} s`;
+    })(performance.now());
+  }
+  function liveStop() { if (!st) return; const had = st.liveOn && st.trail.length > 5; st.liveOn = false; $('trProg').textContent = '';
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } st.live = false; $('trStop').hidden = true; $('trLive').hidden = false; $('trGo').hidden = false; $('trScrub').hidden = false;
+    if (had) { drawFrame(); results(); setStep('Done. Name it and save, or start again.'); } else setStep('Stopped.'); }
+  document.addEventListener('click', e => { if (e.target.id === 'trLive') liveStart(); if (e.target.id === 'trStop') liveStop(); });
   window.LLTrace = { compare };
   addEventListener('load', () => setTimeout(compare, 300));
 })();

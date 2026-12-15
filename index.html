@@ -328,6 +328,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 .trcv{width:100%;border-radius:10px;display:block;background:#000;touch-action:manipulation}.trsum{display:grid;gap:4px}.trsum b{font:700 20px Cinzel,serif;color:#fff}.trsum span{font-size:14px;color:#d6d3ef}
 .trcmp{display:grid;gap:10px}.trg{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;padding:10px;border-radius:var(--r);background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--edge) border-box;border:1px solid transparent}
 .trmini{width:110px;height:110px}.trg b{display:block;font:700 17px Cinzel,serif;color:#fff}.trg small{display:block;color:var(--mute)}.trg span{display:block;font-size:13px;color:#d6d3ef;margin-top:4px}.trg em{display:block;font:700 12px Rajdhani,Inter,sans-serif;font-style:normal;letter-spacing:.08em;color:var(--a1);margin-top:2px}
+.btnlike{display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;border-radius:11px;background:rgba(32,35,58,.9);border:1px solid rgba(154,124,255,.28);font:600 15px Inter,sans-serif;cursor:pointer}
 </style>
 
 <div class="wrap">
@@ -443,7 +444,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v12.15-r</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v12.15-s</p>
     <p class="mute" id="labConn" style="margin:-6px 0 12px"></p>
     <div class="panel">
       <h2>Guided tests</h2>
@@ -494,7 +495,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
   <section id="tab-trace" hidden>
     <h1>Path tracer</h1>
     <p class="mute" style="margin:-6px 0 12px">Film a battle from straight above, then trace where the Bey went. Save traces by bit to see which ones hold the centre and which ride the rim.</p>
-    <div class="panel"><label class="row" style="gap:10px"><input type="file" id="trFile" accept="video/*"><span class="mute" style="font-size:13px">Record or pick a video (phone held above the stadium, stadium fully in view)</span></label>
+    <div class="panel"><div class="row" style="gap:8px"><button class="pri" id="trLive">● Live camera</button><label class="btnlike">🎥 Record video<input type="file" id="trRec" accept="video/*" capture="environment" hidden></label><label class="btnlike">📁 Pick a video<input type="file" id="trFile" accept="video/*" hidden></label><button id="trStop" hidden>■ Stop</button></div><p class="mute" style="font-size:13px;margin:8px 0 0">Hold the phone straight above the stadium with the whole stadium in view. Live traces in real time; Record or Pick traces a clip.</p>
       <div id="trWork" hidden style="margin-top:10px"><video id="trVid" playsinline muted hidden></video>
         <canvas id="trCv" class="trcv"></canvas>
         <input type="range" id="trScrub" min="0" max="1" step="0.033" value="0" style="width:100%;margin:8px 0">
@@ -684,7 +685,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v12.15-r</div><nav id="nav">
+<div class="verTag">v12.15-s</div><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
