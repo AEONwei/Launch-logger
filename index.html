@@ -318,6 +318,13 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 .idea summary{list-style:none;cursor:pointer;display:grid;gap:3px}.idea summary::-webkit-details-marker{display:none}.idea summary b{font:700 18px Cinzel,serif;color:#fff}.idea summary span{font-size:14px;color:#d6d3ef}.idea summary em{font:700 11px Rajdhani,Inter,sans-serif;font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--a1)}
 .idea p{font-size:14px;color:#c9c5e6;margin:8px 0}.idea.starred{background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(135deg,#FFD27A,#ff6fd8) border-box}.idea[open] summary b::after{content:' ▾';color:var(--a1)}
 #bLeave{display:none;margin-right:auto}#tab-battle.infight #bLeave{display:inline-block}
+.fams{display:grid;gap:10px}.fam{border-radius:var(--r);padding:12px;background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--edge) border-box;border:1px solid transparent}
+.fam.on{background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(135deg,#FFD27A,#3fd1a8) border-box;box-shadow:0 0 22px rgba(63,209,168,.25)}
+.famtop{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center}.famtop b{display:block;font:700 19px Cinzel,serif;color:#fff}.famtop small{display:block;color:#b9b6d6;font-size:13px}
+.famart{filter:drop-shadow(0 0 10px var(--c1));animation:famf 3s ease-in-out infinite}@keyframes famf{50%{transform:translateY(-3px)}}
+.famlv{display:inline-block;margin-top:4px;font:700 13px Rajdhani,Inter,sans-serif;letter-spacing:.1em;color:#ffe08a}.famxp{height:6px;border-radius:4px;background:rgba(0,0,0,.5);margin-top:4px;overflow:hidden}.famxp i{display:block;height:100%;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3))}
+.famst{display:flex;gap:12px;font:600 13px Inter,sans-serif;color:#d6d3ef;margin:8px 0 4px;font-variant-numeric:tabular-nums}.famctl{margin-top:8px}.famctl select{min-height:34px;padding:4px 8px;font-size:13px}
+.fambadge{display:inline-flex;align-items:center;gap:3px;margin-left:6px;vertical-align:middle}.fambadge svg{animation:none}.fambadge em{font:700 10px Rajdhani,Inter,sans-serif;font-style:normal;color:#ffe08a}
 </style>
 
 <div class="wrap">
@@ -332,7 +339,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
     <div class="home">
       <button class="hb hb-main" data-go="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span><b>Practice</b><small>Connect your Battle Pass and launch</small></span></button>
       <button class="hb hb-main hb-battle" data-go="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg><span><b>Battle</b><small>Your launch power is your damage. Stand against what you won’t accept.</small></span></button>
-      <button class="hb" data-go="ideas"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg><span><b>Game ideas</b><small>Browse what could come next, star your favourites</small></span></button><button class="hb" data-go="locker"><svg viewBox="0 0 24 24"><path d="M8 3l4 3 4-3 4 4-3 3v11H7V10L4 7z"/></svg><span><b>Locker</b><small>Your aurora unlocks looks, moves and stages</small></span></button>
+      <button class="hb" data-go="fam"><svg viewBox="0 0 24 24"><path d="M12 3c4 3 7 6 7 10a7 7 0 0 1-14 0c0-4 3-7 7-10z"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/></svg><span><b>Familiars</b><small>Your Beys as spirit companions that level up</small></span></button><button class="hb" data-go="ideas"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg><span><b>Game ideas</b><small>Browse what could come next, star your favourites</small></span></button><button class="hb" data-go="locker"><svg viewBox="0 0 24 24"><path d="M8 3l4 3 4-3 4 4-3 3v11H7V10L4 7z"/></svg><span><b>Locker</b><small>Your aurora unlocks looks, moves and stages</small></span></button>
       <button class="hb" data-go="medals"><svg viewBox="0 0 24 24"><circle cx="12" cy="15" r="5"/><path d="M9 10 6 3h4l2 4 2-4h4l-3 7"/></svg><span><b>Medals</b><small>Badges you’ve earned</small></span></button>
       <button class="hb" data-go="coach"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>Coach</b><small>Warm-up and launch cues</small></span></button>
       <button class="hb" data-go="lab"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg><span><b>Test lab</b><small>Decode more from the Battle Pass</small></span></button>
@@ -433,7 +440,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v12.15-p</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v12.15-q</p>
     <p class="mute" id="labConn" style="margin:-6px 0 12px"></p>
     <div class="panel">
       <h2>Guided tests</h2>
@@ -476,6 +483,13 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
     <div class="panel"><button class="pri" id="btnLabCopy">Copy lab results for Claude</button><p class="mute" id="labCopyMsg" style="font-size:14px;margin:8px 0 0"></p><textarea id="labOut" hidden readonly style="margin-top:8px"></textarea></div>
   </section>
 
+  <section id="tab-fam" hidden>
+    <h1>Familiars</h1>
+    <p class="mute" style="margin:-6px 0 12px">Every Bey you play becomes a spirit companion. It levels up with every launch you log while it’s selected, and the active one lends you a bonus in Battle. Pick which Bey you’re using here or in Practice.</p>
+    <div class="fams" id="famList"></div>
+    <form id="famAdd" class="row" style="margin-top:12px"><input id="famIn" placeholder="Add a Bey, e.g. Wizard Rod" style="flex:1"><button class="pri">Add</button></form>
+    <p class="mute" style="font-size:12px;margin-top:10px">Spirit art is original, not the official Bey designs.</p>
+  </section>
   <section id="tab-ideas" hidden>
     <h1>Game ideas</h1>
     <p class="mute" style="margin:-6px 0 12px">Ideas for what to build next. Tap one to read more, and star the ones you want. Tell Claude which to build.</p>
@@ -490,7 +504,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
     <div class="bstage" id="bStage"><canvas id="bCanvas" width="400" height="250"></canvas><div id="b3d" hidden></div><div class="grain"></div><div id="bFlash"></div><div class="bzone"><b id="bZoneTag">ZONE</b></div><div class="rushc" id="bRushC" hidden></div><div class="bfx" id="bFx"></div>
       <div class="bhud">
       <img id="bPor" src="battle/por_neutral.webp" alt="">
-      <div class="bme"><b id="bHeroName">Grei</b><div class="hearts" id="bHearts"></div><div class="lg"><i id="bLim"></i></div><small id="bTurns"></small></div>
+      <div class="bme"><b id="bHeroName">Grei</b><span id="famBadge" class="fambadge"></span><div class="hearts" id="bHearts"></div><div class="lg"><i id="bLim"></i></div><small id="bTurns"></small></div>
       <div class="bfoe"><img id="bFoePor" src="battle/oni_face_idle.webp" alt=""><div><b id="bMonName"></b><div class="hp"><s id="bHpTrail"></s><i id="bHp"></i></div><small id="bHpTxt"></small></div></div>
     </div>
       <div class="brace" id="bBrace" hidden><b>LIMIT BREAK</b><span id="bBraceTxt"></span><div class="bb"><span class="zone"></span><i id="bBraceBar"></i></div><em id="bBraceSec"></em></div></div>
@@ -648,7 +662,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v12.15-p</div><nav id="nav">
+<div class="verTag">v12.15-q</div><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
@@ -908,7 +922,7 @@ function renderHome() {
   $('homeSnap').innerHTML = [['Launches today', td.length], ['Best today', fmt(td.length ? Math.max(...td) : null)], ['All-time best', fmt(allBest() || null)]].map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');
 }
 function go(t) { tab = t; document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x.dataset.t === t)); document.querySelectorAll('section').forEach(s => s.hidden = s.id !== 'tab-' + t); window.scrollTo(0, 0); renderAll(); }
-function renderAll() { refreshGame(true); if (tab === 'battle' && window.LLBattle) LLBattle.render(); if (tab === 'locker') renderLocker(); if (tab === 'medals') renderMedals(); if (tab === 'home') renderHome(); if (tab === 'report') renderReport(); if (tab === 'lab') renderLab(); if (tab === 'coach') renderCoach(); if (tab === 'practice') renderPractice(); if (tab === 'analysis') renderAnalysis(); if (tab === 'history') renderHistory(); if (tab === 'settings') renderSettings(); }
+function renderAll() { refreshGame(true); if (tab === 'fam') renderFam(); if (tab === 'battle' && window.LLBattle) LLBattle.render(); if (tab === 'locker') renderLocker(); if (tab === 'medals') renderMedals(); if (tab === 'home') renderHome(); if (tab === 'report') renderReport(); if (tab === 'lab') renderLab(); if (tab === 'coach') renderCoach(); if (tab === 'practice') renderPractice(); if (tab === 'analysis') renderAnalysis(); if (tab === 'history') renderHistory(); if (tab === 'settings') renderSettings(); }
 
 /* ---------- voice + sound ---------- */
 let actx = null;
@@ -1593,6 +1607,7 @@ cfg = { ...cfg, ...lsGet('ll_cfg', {}) };
 shots = lsGet('ll_shots', []); sortShots();
 if (!navigator.bluetooth) $('bleNote').innerHTML = '<div class="note">Bluetooth isn’t available here. On iPhone, open this page in the free Bluefy browser to connect your Battle Pass. Everything else works here.</div>';
 pickTarget(); tiles(); renderAll();
+function renderFam() { window.LLFam && LLFam.render(); }
 function renderIdeas() { const v = cfg.ideaVotes || {}; document.querySelectorAll('.ideaVote').forEach(b => { const on = !!v[b.dataset.id]; b.textContent = on ? '★ Starred' : '☆ I want this'; b.classList.toggle('pri', on); b.closest('.idea').classList.toggle('starred', on); });
   const picks = [...document.querySelectorAll('.idea.starred summary b')].map(x => x.textContent); $('ideaPicks').textContent = picks.length ? 'Your picks: ' + picks.join(', ') + '.' : ''; }
 document.addEventListener('click', e => { const b = e.target.closest('.ideaVote'); if (!b) return; e.preventDefault(); cfg.ideaVotes = cfg.ideaVotes || {}; cfg.ideaVotes[b.dataset.id] = !cfg.ideaVotes[b.dataset.id]; saveCfg(); renderIdeas(); beep(1100, .06); });
@@ -1619,4 +1634,5 @@ window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } }
 <script src="pullspeed.js"></script>
 <script src="buttonlab.js"></script>
 <script src="p2.js"></script>
+<script src="familiars.js"></script>
 </body></html>

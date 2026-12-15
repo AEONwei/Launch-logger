@@ -170,11 +170,12 @@
   }
   function rushHit(sp, pl = 1) {
     if (!rush || !fight || !fight.rush) rStart(); const R = rush, now = performance.now(), m = MON[fight.mi];
-    if (R.last && now - R.last > CHAIN_MS) R.chain = 0;
+    const FB = window.LLFam ? LLFam.bonus() : { dmg: 1, chain: 0 }, CW = CHAIN_MS + FB.chain;
+    if (R.last && now - R.last > CW) R.chain = 0;
     R.chain++; R.last = now; R.rips++; R.best = Math.max(R.best, R.chain);
     const fever = R.fever > now; let mult = Math.min(3, 1 + .1 * (R.chain - 1)) * (fever ? 2 : 1), tag = R.chain > 1 ? `${R.chain} HIT · ×${mult.toFixed(1)}` : '';
     if (sp >= 10000) { mult *= 1.25; tag = 'BIG · ' + tag; }
-    const dmg = Math.round(sp * mult); R.total += dmg; R.dmg[pl] += dmg; fight.hp = Math.max(0, fight.hp - dmg); if (pl === 2) tag = 'P2 · ' + tag;
+    const dmg = Math.round(sp * mult * FB.dmg); R.total += dmg; R.dmg[pl] += dmg; fight.hp = Math.max(0, fight.hp - dmg); if (pl === 2) tag = 'P2 · ' + tag;
     const pal = fever ? 'gold' : R.chain >= 3 ? 'aurora' : 'energy', big = sp >= 10000 || fever;
     A.q = [[now, () => { A.ha = 0; FX() && FX().teleport('hero'); setTimeout(() => { A.hx = 1; A.ha = 1; A.hero = 'attack'; FX() && FX().appear('hero'); }, 120); }],
       [now + 260, () => { A.mon = 'hurt'; A.mx = -0.5; A.shake = .7 + Math.min(1, mult / 3); pop(fmt(dmg), tag, 'mon'); if (FX()) { FX().impact('mon', Math.min(1.8, .8 + mult * .3), pal); if (big) FX().flash('mon', fever ? 'gold' : 'cursed'); }
@@ -194,10 +195,10 @@
   }
   function rHud() {
     const R = rush, now = performance.now(); if (!R) { $('bTurns').textContent = `Best rush: ${fmt(LL.cfg.bestRush || 0)}`; return; }
-    const left = R.last ? Math.max(0, CHAIN_MS - (now - R.last)) : CHAIN_MS, fever = R.fever > now;
+    const CW = CHAIN_MS + (window.LLFam ? LLFam.bonus().chain : 0), left = R.last ? Math.max(0, CW - (now - R.last)) : CW, fever = R.fever > now;
     const two = window.LLP2 && LLP2.connected();
     $('bTurns').textContent = `${two ? `P1 ${fmt(R.dmg[1])} · P2 ${fmt(R.dmg[2])} · ` : ''}Wave ${R.wave + 1} · ${R.chain ? R.chain + ' chain' : 'no chain'}${R.chain && left ? ' · ' + Math.ceil(left / 1000) + 's' : ''}${fever ? ' · FEVER ' + Math.ceil((R.fever - now) / 1000) + 's' : ''}`;
-    const rc = $('bRushC'); if (rc) { rc.hidden = !R.chain; rc.className = 'rushc' + (fever ? ' fever' : ''); rc.innerHTML = `<b>${R.chain}</b><span>CHAIN · ×${(Math.min(3, 1 + .1 * (R.chain - 1)) * (fever ? 2 : 1)).toFixed(1)}</span><i style="width:${left / CHAIN_MS * 100}%"></i>`; }
+    const rc = $('bRushC'); if (rc) { rc.hidden = !R.chain; rc.className = 'rushc' + (fever ? ' fever' : ''); rc.innerHTML = `<b>${R.chain}</b><span>CHAIN · ×${(Math.min(3, 1 + .1 * (R.chain - 1)) * (fever ? 2 : 1)).toFixed(1)}</span><i style="width:${left / CW * 100}%"></i>`; }
     $('bLim').parentNode.style.visibility = 'hidden';
   }
   /* ---------- ONE SHOT: one hit, one shot, one kill. A duel decided by a single rip. ---------- */
@@ -286,6 +287,7 @@
       if (aim === 'head') { if (Math.abs(sp - fight.aimT) <= 500) { dmg *= 2; tag = 'HEADSHOT'; noArmor = true; } else { dmg *= .6; tag = tag || 'GRAZED'; } fight.aimT = rollT(); }
       else if (aim === 'arms') { if (sp >= 9000) { fight.disarm += 1500; tag = tag || 'DISARMED'; } else dmg *= .8; }
       else if (aim === 'legs') { dmg *= .8; if (sp >= 7000) { fight.crippled = true; tag = tag || 'CRIPPLED'; } }
+      if (window.LLFam) dmg *= LLFam.bonus().dmg;
       if (m.armor && !has('pierce') && !noArmor) dmg -= m.armor;
       dmg = Math.max(0, Math.round(dmg));
     }
@@ -339,7 +341,7 @@
     if (!fight || fight.over) return;
     const now = gt();
     const pow = Math.round(((m.strike || 10000) + (run ? 300 * Math.floor((run.stage - 1) / MON.length) : 0) + (Math.random() - .5) * 1000) / 100) * 100;
-    const dis = fight.disarm; fight.disarm = 0; const pw = Math.max(6000, pow - dis), need = Math.round(pw * NEED_K / 100) * 100;
+    const dis = fight.disarm; fight.disarm = 0; const pw = Math.max(6000, pow - dis), need = Math.round(pw * NEED_K * (window.LLFam ? LLFam.bonus().need : 1) / 100) * 100;
     fight.brace = { start: now, until: now + BRACE_MS, m, pow: pw, need, total: 0, rips: 0, said: {}, beat: now };
     A.mon = 'attack'; A.mx = .3; portrait('determined'); if (FX()) { FX().aura(true, 'energy'); FX().foeAura && FX().foeAura(true); }
     cut(FACE(m), fmt(pw) + '!', 'r', '#ff2a1a'); cam('mon', .6, 3);
