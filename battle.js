@@ -7,11 +7,11 @@
   const fmt = n => Math.round(n).toLocaleString('en-US');
   // Each foe is a real thing people stand against. Shown as symbols, never as the people it harms.
   const MON = [
-    { id: 'oni', name: 'Cruelty', set: 'oni_', hp: 20000, turns: 4, guard: 6000, reward: 40, stage: 'corner', note: 'Strikes back at launches under 6,000.', why: 'The small, everyday meanness that tells itself it’s only a joke.' },
-    { id: 'oniB', name: 'The Silence', set: 'oniB_', hp: 30000, turns: 4, guard: 7500, armor: 1000, reward: 60, stage: 'alley', note: 'Thick hide: every hit loses 1,000. Strikes back under 7,500.', why: 'For everyone who was hurt behind a closed door and told to keep quiet. Abuse lives on silence.' },
-    { id: 'oniS', name: 'The Chain', set: 'oniS_', hp: 36000, turns: 4, guard: 8500, evade: 7000, reward: 90, stage: 'skyline', note: 'Slips past launches under 7,000. Strikes back under 8,500.', why: 'Slavery, trafficking, every system that owns a person. It is older than any of us and it is still here.' },
-    { id: 'oniG', name: 'Hatred', set: 'oniG_', hp: 45000, turns: 5, guard: 9000, armor: 1500, reward: 130, stage: 'boulevard', note: 'Armoured: every hit loses 1,500. Strikes back under 9,000.', why: 'Contempt for people because of who they are. It spreads like poison, one shrug at a time.' },
-    { id: 'echo', name: 'Old Wounds', set: 'echo_', hp: 52000, turns: 5, guard: 9500, half: 9500, reward: 220, stage: 'rooftop', boss: 1, note: 'Launches under 9,500 only do half. Strikes back under 9,500.', why: 'Your own shadow, made of what happened to you. You can’t delete it. You can stop letting it lead.' }
+    { id: 'oni', name: 'Cruelty', set: 'oni_', hp: 20000, turns: 4, guard: 6000, strike: 9000, reward: 40, stage: 'corner', note: 'Strikes back at launches under 6,000.', why: 'The small, everyday meanness that tells itself it’s only a joke.' },
+    { id: 'oniB', name: 'The Silence', set: 'oniB_', hp: 30000, turns: 4, guard: 7500, strike: 9500, armor: 1000, reward: 60, stage: 'alley', note: 'Thick hide: every hit loses 1,000. Strikes back under 7,500.', why: 'For everyone who was hurt behind a closed door and told to keep quiet. Abuse lives on silence.' },
+    { id: 'oniS', name: 'The Chain', set: 'oniS_', hp: 36000, turns: 4, guard: 8500, strike: 10000, evade: 7000, reward: 90, stage: 'skyline', note: 'Slips past launches under 7,000. Strikes back under 8,500.', why: 'Slavery, trafficking, every system that owns a person. It is older than any of us and it is still here.' },
+    { id: 'oniG', name: 'Hatred', set: 'oniG_', hp: 45000, turns: 5, guard: 9000, strike: 10500, armor: 1500, reward: 130, stage: 'boulevard', note: 'Armoured: every hit loses 1,500. Strikes back under 9,000.', why: 'Contempt for people because of who they are. It spreads like poison, one shrug at a time.' },
+    { id: 'echo', name: 'Old Wounds', set: 'echo_', hp: 52000, turns: 5, guard: 9500, strike: 11000, half: 9500, reward: 220, stage: 'rooftop', boss: 1, note: 'Launches under 9,500 only do half. Strikes back under 9,500.', why: 'Your own shadow, made of what happened to you. You can’t delete it. You can stop letting it lead.' }
   ];
   // Roguelike run: relics picked between stages change the rules.
   const RELICS = [
@@ -58,11 +58,11 @@
   const has = id => run && run.relics.includes(id);
   function foe() { const m = MON[fight ? fight.mi : sel]; if (!run) return m; const k = 1 + .12 * (run.stage - 1); return { ...m, hp: Math.round(m.hp * k / 1000) * 1000, turns: m.turns + (has('patience') ? 1 : 0) }; }
   function start() {
-    if (mode === 'run' && !run) { run = { stage: 1, relics: [], hearts: 3, coins: 0, last: 0, mom: 0, venge: false }; }
+    if (mode === 'run' && !run) { run = { stage: 1, relics: [], hearts: 3, coins: 0, last: 0, mom: 0, venge: false, limit: 0 }; }
     if (mode === 'run') sel = (run.stage - 1) % MON.length;
     else if (!unlocked(sel)) return;
     const m = foe();
-    fight = { mi: sel, hp: m.hp, max: m.hp, turns: m.turns, turn: 0, hearts: run ? run.hearts : 3, over: false, result: null, log: [], warded: false };
+    fight = { mi: sel, hp: m.hp, max: m.hp, turns: m.turns, turn: 0, hearts: run ? run.hearts : 3, over: false, result: null, log: [], warded: false, limit: run ? run.limit : 0 };
     Object.assign(A, { hero: 'idle', mon: 'idle', hx: 0, mx: 0, fade: 1, q: [] });
     msg(`${run ? 'Stage ' + run.stage + '. ' : ''}${m.name} stands before you. ${m.why} ${m.note}`);
     LL.say((run ? 'Stage ' + run.stage + '. ' : '') + m.name);
@@ -86,6 +86,7 @@
     }
     fight.hp = Math.max(0, fight.hp - dmg); fight.turn++;
     if (run) { run.last = sp; if (has('mom')) run.mom += 600; }
+    gain(25 * Math.min(1.5, sp / 10000));
     let counter = fight.hp > 0 && sp < m.guard;
     if (counter && has('ward') && !fight.warded) { fight.warded = true; counter = false; tag = tag || 'WARDED'; }
     const win = fight.hp <= 0, lose = !win && !counter && fight.turn >= m.turns;
@@ -108,34 +109,69 @@
   // LIMIT BREAK: when a foe strikes back you get a window to launch and blunt the blow.
   // Timed counter: the foe winds up, the strike lands at a set moment, and only a launch
   // released inside the window around that moment, at 10,000 or more, turns it back.
-  const WIND_MS = 10000, WIN_MS = 1500, COUNTER_AT = 10000;
+  const WIND_MS = 10000, WIN_MS = 1500, BEAT_MS = 9000;
+  function gain(n) { if (!fight) return; const was = fight.limit; fight.limit = Math.min(100, fight.limit + n); if (run) run.limit = fight.limit;
+    if (was < 100 && fight.limit >= 100) { LL.say('Limit ready'); LL.beep(1500, .15); setTimeout(() => LL.beep(1800, .2), 160); } hud(); }
+  function boxShow(title, txt, cls) { const b = $('bBrace'); b.hidden = false; b.className = 'brace ' + (cls || ''); b.querySelector('b').textContent = title; $('bBraceTxt').textContent = txt; }
   function braceStart(m) {
     if (!fight || fight.over) return;
     const now = performance.now(), strike = now + WIND_MS;
-    fight.brace = { start: now, strike, until: strike + WIN_MS, m, said: {} };
+    const pow = Math.round(((m.strike || 10000) + (run ? 300 * Math.floor((run.stage - 1) / MON.length) : 0) + (Math.random() - .5) * 1000) / 100) * 100;
+    fight.brace = { start: now, strike, until: strike + WIN_MS, m, pow, said: {} };
     A.mon = 'attack'; A.mx = .5; portrait('determined');
-    $('bBrace').hidden = false; $('bBraceTxt').textContent = `Load up. Rip it on “NOW” with ${fmt(COUNTER_AT)}+ to counter.`;
-    msg(`LIMIT BREAK. ${m.name} winds up. Time your launch to the strike, and make it ${fmt(COUNTER_AT)} or more.`);
-    LL.say('Limit break. Load up'); LL.beep(700, .1); setTimeout(() => LL.beep(900, .12), 140);
+    boxShow('COUNTER · ' + fmt(pow), `It strikes with ${fmt(pow)}. Rip on “NOW” with ${fmt(pow)}+ to block it.`);
+    msg(`${m.name} winds up a ${fmt(pow)} strike. Load up. Time your rip to the blow and beat ${fmt(pow)} to block it and throw it back.`);
+    LL.say(`Incoming ${fmt(pow)}. Load up`); LL.beep(700, .1); setTimeout(() => LL.beep(900, .12), 140);
+  }
+  // LIMIT: FF8-style chain. Three timed rips, each on-beat rip raises the multiplier;
+  // land all three on the beat and the ultimate opens.
+  const ULT = 'Aurora Divide';
+  function limitStart() {
+    if (!fight || fight.over || fight.brace || fight.chain || fight.limit < 100) return;
+    fight.limit = 0; if (run) run.limit = 0;
+    fight.chain = { n: 0, mult: 1, perfect: 0, total: 0, ult: false }; beat();
+    $('bLimit').hidden = true; A.hero = 'cast'; portrait('determined'); LL.beep(1200, .12); setTimeout(() => LL.beep(1600, .2), 150); hud();
+  }
+  function beat() { const c = fight.chain, now = performance.now(), strike = now + BEAT_MS;
+    c.t = { start: now, strike, until: strike + WIN_MS, said: {} };
+    if (c.ult) { boxShow('★ ' + ULT.toUpperCase() + ' ★', `Ultimate. One last rip on “NOW”. ×${(c.mult + 1).toFixed(1)}, ignores all defences.`, 'ult'); msg(`All three on the beat. ${ULT} is open. Load up for one last rip.`); LL.say(ULT + '. Load up'); }
+    else { boxShow(`LIMIT BREAK · ${c.n + 1}/3`, `Rip on “NOW”. Next hit ×${c.mult.toFixed(1)}. Off-beat hits do half and break the streak.`, 'lim'); msg(c.n ? `Hit ${c.n + 1} of 3. Reload. Next beat is ×${c.mult.toFixed(1)}.` : `LIMIT BREAK. Three rips, each on the beat. Every on-beat rip raises the multiplier, and three in a row opens the ultimate.`); LL.say(c.n ? 'Reload' : 'Limit break. Load up'); }
+  }
+  function chainResolve(sp) {
+    const c = fight.chain, t = c.t, now = performance.now(), m = foe(); if (!t) return; c.t = null; $('bBrace').hidden = true;
+    const onBeat = sp != null && Math.abs(now - t.strike) <= WIN_MS; let dmg = 0, tag;
+    if (sp == null) tag = 'MISSED';
+    else if (c.ult) { dmg = onBeat ? sp * (c.mult + 1) : sp; tag = onBeat ? ULT.toUpperCase() : 'OFF BEAT'; }
+    else if (onBeat) { dmg = sp * c.mult; tag = `×${c.mult.toFixed(1)} ON BEAT`; c.perfect++; c.mult += .5; }
+    else { dmg = sp * .5; tag = now < t.strike ? 'EARLY' : 'LATE'; c.mult = Math.max(1, c.mult - .5); }
+    dmg = Math.round(dmg); c.total += dmg; fight.hp = Math.max(0, fight.hp - dmg);
+    const ult = c.ult && onBeat;
+    A.q = [[now, () => { A.hero = sp == null ? 'idle' : 'attack'; A.hx = sp == null ? 0 : 1; }],
+      [now + 300, () => { if (dmg) { A.mon = 'hurt'; A.mx = -0.6; A.shake = ult ? 1.6 : 1; A.flash = ult ? 1 : .3; burst(ult ? 70 : 28); } pop(dmg ? fmt(dmg) : '—', tag, 'mon'); LL.beep(dmg ? (ult ? 1800 : 1300) : 250, ult ? .4 : .15); hud(); }],
+      [now + 1000, () => { A.mon = 'idle'; A.mx = 0; A.hx = 0; A.hero = 'idle';
+        if (fight.hp <= 0) { fight.chain = null; msg(`${ult ? ULT + '. ' : ''}${fmt(c.total)} total.`); return end(true, false, m); }
+        if (c.ult || c.n === 2 && c.perfect < 3) { fight.chain = null; msg(`Limit ends: ${fmt(c.total)} total${ult ? ', ultimate landed' : ''}. ${m.turns - fight.turn} launch${m.turns - fight.turn === 1 ? '' : 'es'} left.`); LL.say(fmt(c.total) + ' total'); portrait('neutral'); hud(); return; }
+        c.n++; if (c.n === 3) c.ult = true; beat(); }]];
+    LL.say(dmg ? (ult ? ULT : fmt(dmg)) : 'missed');
   }
   function braceResolve(sp) {
     const b = fight && fight.brace; if (!b) return; fight.brace = null; $('bBrace').hidden = true;
     const m = b.m, now = performance.now(), early = sp != null && now < b.strike - WIN_MS; let res;
-    if (sp == null) res = 'hit'; else if (early) res = 'early'; else if (sp >= COUNTER_AT) res = 'parry'; else res = 'weak';
+    if (sp == null) res = 'hit'; else if (early) res = 'early'; else if (sp >= b.pow) res = 'parry'; else res = 'weak';
     if (res === 'early' || res === 'weak') res = res === 'early' ? 'hit-early' : 'hit-weak';
     A.q = [[now, () => { A.mon = 'attack'; A.mx = 1; if (res !== 'hit') { A.hero = 'attack'; } }],
       [now + 300, () => {
-        if (res.startsWith('hit')) { fight.hearts--; if (run) { run.hearts = fight.hearts; run.mom = 0; run.venge = true; } A.hero = 'hurt'; A.flash = 1; A.shake = .6; portrait('hurt'); pop('−1 ♥', sp == null ? 'TOO LATE' : res === 'hit-early' ? 'TOO EARLY' : 'TOO WEAK', 'hero'); LL.beep(160, .25); }
-        else { const back = Math.round(sp * .5); fight.hp = Math.max(0, fight.hp - back); A.mon = 'hurt'; A.shake = 1; burst(34); pop(fmt(back), 'COUNTER', 'mon'); LL.beep(1400, .2); LL.say('Counter'); }
+        if (res.startsWith('hit')) { gain(40); fight.hearts--; if (run) { run.hearts = fight.hearts; run.mom = 0; run.venge = true; } A.hero = 'hurt'; A.flash = 1; A.shake = .6; portrait('hurt'); pop('−1 ♥', sp == null ? 'TOO LATE' : res === 'hit-early' ? 'TOO EARLY' : 'TOO WEAK', 'hero'); LL.beep(160, .25); }
+        else { gain(20); const back = Math.round(sp * .5); fight.hp = Math.max(0, fight.hp - back); A.mon = 'hurt'; A.shake = 1; burst(34); pop(fmt(back), 'COUNTER', 'mon'); LL.beep(1400, .2); LL.say('Counter'); }
         hud(); }],
       [now + 1000, () => { A.mon = 'idle'; A.mx = 0; A.hero = 'idle'; }],
       [now + 1200, () => { const win = fight.hp <= 0, lose = !win && (fight.hearts <= 0 || fight.turn >= m.turns);
-        if (!win && !lose) { msg(`${res === 'parry' ? `Countered with ${fmt(sp)}. It staggers back.` : sp == null ? 'Too late. It lands.' : res === 'hit-early' ? `Too early, ${fmt(sp)} hit nothing. It lands.` : `On time, but ${fmt(sp)} wasn’t enough. It breaks through.`} ${m.turns - fight.turn} launch${m.turns - fight.turn === 1 ? '' : 'es'} left.`); portrait(fight.hearts < 2 ? 'hurt' : 'neutral'); }
+        if (!win && !lose) { msg(`${res === 'parry' ? `Blocked ${fmt(b.pow)} with ${fmt(sp)} and threw it back.` : sp == null ? 'Too late. It lands.' : res === 'hit-early' ? `Too early, ${fmt(sp)} hit nothing. It lands.` : `On time, but ${fmt(sp)} couldn’t stop ${fmt(b.pow)}. It breaks through.`} ${m.turns - fight.turn} launch${m.turns - fight.turn === 1 ? '' : 'es'} left.`); portrait(fight.hearts < 2 ? 'hurt' : 'neutral'); }
         end(win, lose, m); }]];
   }
   function end(win, lose, m) {
     if (!win && !lose) { portrait(fight.hearts < 2 ? 'hurt' : 'neutral'); return; }
-    fight.over = true; fight.result = win ? 'win' : 'lose';
+    fight.over = true; fight.result = win ? 'win' : 'lose'; fight.chain = null; $('bBrace').hidden = true; $('bLimit').hidden = true;
     if (win) {
       const coins = Math.round(m.reward * (run ? .6 + .1 * run.stage : 1)) + (fight.hearts === 3 && !run ? 20 : 0);
       LL.cfg.wins = [...wins(), { m: m.id, t: Date.now(), coins, launches: fight.turn, run: !!run }]; LL.saveCfg(); LL.refreshGame(true);
@@ -146,7 +182,7 @@
         msg(`${m.name} falls. Not forever, but tonight you stood against it. +${coins} aurora. Choose what you carry into stage ${run.stage}.`);
         LL.say(m.name + ' falls. Choose a relic'); offerRelics();
       } else {
-        msg(`${m.name} falls in ${fight.turn} launch${fight.turn === 1 ? '' : 'es'}. Not forever, but tonight you stood against it. +${coins} coins${fight.hearts === 3 ? ', flawless' : ''}.${MON[fight.mi + 1] ? ' Next: ' + MON[fight.mi + 1].name + '.' : ''}`);
+        msg(`${m.name} falls in ${fight.turn} launch${fight.turn === 1 ? '' : 'es'}. Not forever, but tonight you stood against it. +${coins} aurora${fight.hearts === 3 ? ', flawless' : ''}.${MON[fight.mi + 1] ? ' Next: ' + MON[fight.mi + 1].name + '.' : ''}`);
         LL.say(m.name + ' falls');
         if (MON[fight.mi + 1]) sel = fight.mi + 1;
       }
@@ -176,6 +212,8 @@
     $('bTurns').textContent = (run ? `Stage ${run.stage} · ` : '') + (fight && !fight.over ? `${turns - fight.turn} of ${turns} launches left` : `${turns} launches`);
     $('bRelics').innerHTML = run && run.relics.length ? run.relics.map(id => `<span class="rchip" title="${RELICS.find(r => r.id === id).name}">${icon(id, 30)}</span>`).join('') : (mode === 'run' ? `Best run: ${LL.cfg.bestRun || 0} stages` : '');
     $('bHeroName').textContent = LL.cfg.name || 'Grei';
+    const lim = fight ? fight.limit : (run ? run.limit : 0); $('bLim').style.width = lim + '%'; $('bLim').parentNode.classList.toggle('full', lim >= 100);
+    $('bLimit').hidden = !(fight && !fight.over && lim >= 100 && !fight.brace && !fight.chain);
   }
   function renderList() {
     $('bMons').innerHTML = MON.map((m, i) => { const ok = unlocked(i), beat = wins().filter(w => w.m === m.id).length;
@@ -357,13 +395,14 @@
     requestAnimationFrame(frame);
     const sec = $('tab-battle'); if (!sec || sec.hidden || !ready) return;
     while (A.q.length && A.q[0][0] <= now) A.q.shift()[1]();
-    if (fight && fight.brace) { const b = fight.brace, toStrike = b.strike - now, tot = b.until - b.start;
+    const tm = fight && (fight.brace || (fight.chain && fight.chain.t));
+    if (tm) { const b = tm, toStrike = b.strike - now, tot = b.until - b.start;
       $('bBraceBar').style.left = Math.min(100, (now - b.start) / tot * 100) + '%';
       const inWin = Math.abs(toStrike) <= WIN_MS; $('bBrace').classList.toggle('now', inWin);
       $('bBraceSec').textContent = inWin ? 'NOW!' : toStrike > 0 ? Math.ceil(toStrike / 1000) + '…' : '';
       [3, 2, 1].forEach(k => { if (toStrike <= k * 1000 && !b.said[k]) { b.said[k] = 1; LL.beep(660, .12); LL.say(String(k)); } });
       if (toStrike <= 0 && !b.said.now) { b.said.now = 1; LL.beep(1250, .3); LL.say('Now'); }
-      if (now > b.until) braceResolve(null); }
+      if (now > b.until) { if (fight.brace) braceResolve(null); else chainResolve(null); } }
     { const mm = MON[fight ? fight.mi : sel], face = 'battle/' + mm.set.replace('_', '') + '_face_' + (A.mon === 'hurt' ? 'hurt' : A.mon === 'attack' ? 'attack' : 'idle') + '.webp', fp = $('bFoePor'); if (fp && fp.getAttribute('src') !== face) fp.setAttribute('src', face); }
     A.shake *= .9; A.flash *= .9; if (fight && fight.over && fight.result === 'win') A.fade = Math.max(0, A.fade - .02);
     const m = MON[fight ? fight.mi : sel], stage = $('bStage');
@@ -391,14 +430,15 @@
   function setView(v) { view = v; LL.cfg.bview = v; LL.saveCfg(); document.querySelectorAll('#bView button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); if (v === '3d') { init3d(); setTimeout(resize3d, 50); } }
   $('bView').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) setView(b.dataset.v); });
   $('bMons').addEventListener('click', e => { const b = e.target.closest('[data-mi]'); if (!b || b.disabled) return; sel = +b.dataset.mi; if (!fight || fight.over) { fight = null; A.fade = 1; A.hero = 'idle'; } renderList(); hud(); msg(MON[sel].note); });
+  $('bLimit').onclick = limitStart;
   $('bStart').onclick = () => { if (!run && fight && fight.over && fight.result === 'win' && MON[fight.mi + 1]) sel = fight.mi + 1; start(); renderList(); $('bStart').textContent = 'Restart'; };
   $('bMode').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m; run = null; fight = null; A.fade = 1; A.hero = 'idle'; $('bPick').hidden = true; $('bStart').hidden = false; $('bStart').textContent = mode === 'run' ? 'Begin run' : 'Fight';
     document.querySelectorAll('#bMode button').forEach(x => x.classList.toggle('on', x === b)); if (mode === 'run') sel = 0; renderList(); hud();
     msg(mode === 'run' ? 'A run: face each foe in turn. Between stages, choose a relic that bends the rules. Foes grow stronger each stage. One run ends when your hearts do.' : `Choose a foe. ${MON[sel].why}`); });
-  $('bManual').addEventListener('submit', e => { e.preventDefault(); const v = +$('bIn').value; if (!(v > 0 && v < 30000)) return; if (!$('bPick').hidden) { msg('Choose a relic first, then launch.'); return; } if (!fight || (fight.over && !fight.brace)) start(); LL.afterLaunch(LL.addShot(v, { src: 'manual' })); $('bIn').value = ''; });
+  $('bManual').addEventListener('submit', e => { e.preventDefault(); const v = +$('bIn').value; if (!(v > 0 && v < 30000)) return; if (!$('bPick').hidden) { msg('Choose a relic first, then launch.'); return; } if (!fight || (fight.over && !fight.brace && !fight.chain)) start(); LL.afterLaunch(LL.addShot(v, { src: 'manual' })); $('bIn').value = ''; });
   window.LLBattle = {
     render() { renderList(); hud(); setView(view); if (!fight) msg(`Pick a monster and tap Fight. Every real launch is an attack: your launch power is the damage. ${MON[sel].note}`); },
-    onLaunch(s, isPB) { const sec = $('tab-battle'); if (!sec || sec.hidden || s.warm) return; if (!$('bPick').hidden) { msg('Choose a relic first, then launch.'); return; } if (fight && fight.brace) { braceResolve(s.sp); return; } if (!fight || fight.over) start(); hit(s.sp, isPB); },
+    onLaunch(s, isPB) { const sec = $('tab-battle'); if (!sec || sec.hidden || s.warm) return; if (!$('bPick').hidden) { msg('Choose a relic first, then launch.'); return; } if (fight && fight.brace) { braceResolve(s.sp); return; } if (fight && fight.chain) { chainResolve(s.sp); return; } if (!fight || fight.over) start(); hit(s.sp, isPB); },
     quick() { const i = MON.map((_, k) => k).filter(unlocked).pop(); sel = i; start(); }
   };
 })();
