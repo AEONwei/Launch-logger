@@ -274,6 +274,12 @@ nav button.on{color:#fff!important;text-shadow:0 0 12px rgba(122,92,255,.9)}nav 
 .brace{border-radius:12px!important;backdrop-filter:blur(6px)}
 .bconn{color:#a7a9c6}
 .ladder{display:flex;gap:4px;flex-wrap:wrap}.ladder i{font:700 12px Rajdhani,Inter,sans-serif;font-style:normal;padding:3px 7px;border-radius:7px;border:1px solid rgba(154,124,255,.3);color:#8f90ad}.ladder i.done{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;border-color:transparent}.ladder i.cur{color:#fff;border-color:var(--a1);box-shadow:0 0 10px rgba(63,209,168,.6)}
+.combo{margin:0 0 10px}.crow{display:flex;align-items:center;gap:8px}.crow span{font:700 11px Inter,sans-serif;letter-spacing:.15em;color:#5bf0ff}
+.slots{display:flex;gap:5px}.slots i,.mv i{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;font:700 13px Rajdhani,Inter,sans-serif;font-style:normal;border:1px solid rgba(154,124,255,.3);color:#777a96}
+i.kS{background:rgba(91,240,255,.18);color:#9ff5ff;border-color:#5bf0ff}i.kM{background:rgba(154,124,255,.22);color:#d6ccff;border-color:#9a7cff}i.kH{background:rgba(255,111,216,.22);color:#ffc2ee;border-color:#ff6fd8;box-shadow:0 0 8px rgba(255,111,216,.4)}
+.moves{display:grid;gap:6px;margin-top:8px}.mv{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:6px 8px;border-radius:10px;background:rgba(12,14,28,.7);border:1px solid rgba(154,124,255,.18)}
+.mv span{grid-row:1/3;display:flex;gap:3px}.mv b{font:700 14px Cinzel,serif;color:#fff}.mv small{font:12px Inter,sans-serif;color:#b9b6d6}.mv.hot{border-color:var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 50%,transparent)}
+.moves::before{content:"S soft under 7,000 · M medium 7,000–9,499 · H hard 9,500+";font:12px Inter,sans-serif;color:#9a9cb8}
 </style>
 
 <div class="wrap">
@@ -424,7 +430,7 @@ nav button.on{color:#fff!important;text-shadow:0 0 12px rgba(122,92,255,.9)}nav 
       <div class="bme"><b id="bHeroName">Grei</b><div class="hearts" id="bHearts"></div><div class="lg"><i id="bLim"></i></div><small id="bTurns"></small></div>
       <div class="bfoe"><img id="bFoePor" src="battle/oni_face_idle.webp" alt=""><div><b id="bMonName"></b><div class="hp"><s id="bHpTrail"></s><i id="bHp"></i></div><small id="bHpTxt"></small></div></div>
     </div>
-    <div class="bmsg"><p id="bMsg"></p><p class="relicline" id="bRelics"></p><div class="aim" id="bAim"><span>AIM</span><button data-a="core" class="on">Core</button><button data-a="head">Head <small id="bAimT"></small></button><button data-a="arms">Arms</button><button data-a="legs">Legs</button></div><p class="aimhelp" id="bAimHelp"></p><div id="bPick" hidden></div>
+    <div class="bmsg"><p id="bMsg"></p><p class="relicline" id="bRelics"></p><div class="aim" id="bAim"><span>AIM</span><button data-a="core" class="on">Core</button><button data-a="head">Head <small id="bAimT"></small></button><button data-a="arms">Arms</button><button data-a="legs">Legs</button></div><p class="aimhelp" id="bAimHelp"></p><div class="combo" id="bCombo"><div class="crow"><span>COMBO</span><div class="slots"></div><button class="small" type="button" id="bMovesBtn">Moves</button></div><div class="moves" hidden></div></div><div id="bPick" hidden></div>
       <div class="row"><button class="pri" id="bStart">Fight</button><button class="pri limbtn" id="bLimit" hidden>LIMIT ✦</button><button class="pri ascbtn" id="bAscend" hidden>BANKAI ⚡</button><form id="bManual" class="row"><input id="bIn" type="number" inputmode="numeric" placeholder="Enter RPM"><button class="small">Strike</button></form></div></div>
     <h2 class="bh2">What you stand against</h2>
     <div class="mons" id="bMons"></div>

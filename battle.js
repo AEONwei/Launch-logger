@@ -74,6 +74,22 @@
   function aimUI() { document.querySelectorAll('#bAim [data-a]').forEach(b => b.classList.toggle('on', b.dataset.a === aim));
     $('bAimT').textContent = fight && !fight.over ? fmt(fight.aimT) : ''; $('bAimHelp').textContent = AIMS[aim].d(); }
   function foe() { const m = MON[fight ? fight.mi : sel]; if (!run) return m; const k = 1 + .12 * (run.stage - 1); return { ...m, hp: Math.round(m.hp * k / 1000) * 1000, turns: m.turns + (has('patience') ? 1 : 0) }; }
+  /* ---------- COMBOS: every rip is a button (S soft · M medium · H hard); three in the right order fire a skill ---------- */
+  const cls = sp => sp >= 9500 ? 'H' : sp >= 7000 ? 'M' : 'S';
+  const COMBOS = [
+    { seq: 'SMH', name: 'Crescendo', d: 'Third hit ×2', c: '#3fd1a8' },
+    { seq: 'HSH', name: 'Feint Strike', d: 'Third hit ×1.6, ignores armour and dodges', c: '#7a5cff' },
+    { seq: 'HHH', name: 'Storm Barrage', d: 'Third hit ×1.8, and it can’t strike back', c: '#ffb800' },
+    { seq: 'SSH', name: 'Coiled Spring', d: 'Third hit ×1.4, and you heal a heart', c: '#ff6fd8' },
+    { seq: 'MMM', name: 'Steady Flow', d: 'Limit gauge +60', c: '#5bf0ff' }];
+  function comboUI() {
+    const el = $('bCombo'); if (!el) return; const seq = (fight && !fight.g && fight.seq) || '';
+    el.hidden = mode === 'gauntlet';
+    const cur = seq.length % 3 ? seq.slice(-(seq.length % 3)) : seq.slice(-3), shown = cur.split('').concat(['', '', '']).slice(0, 3);
+    el.querySelector('.slots').innerHTML = shown.map(k => `<i class="k${k || '0'}">${k || '·'}</i>`).join('');
+    el.querySelector('.moves').innerHTML = COMBOS.map(c => { const part = seq ? (c.seq.startsWith(seq.slice(-(seq.length % 3 || 3))) && seq.length % 3 ? ' hot' : '') : '';
+      return `<div class="mv${part}" style="--c:${c.c}"><span>${c.seq.split('').map(k => `<i class="k${k}">${k}</i>`).join('')}</span><b>${c.name}</b><small>${c.d}</small></div>`; }).join('');
+  }
   /* ---------- GAUNTLET: a ladder of foes, each holding a number. Accuracy, not power. ---------- */
   // each rung is a 1,000-wide range that can start anywhere from 4,500 to 11,000 (e.g. 6,230–7,230),
   // in no fixed order, and never too close to the one before, so you keep re-aiming
@@ -160,11 +176,24 @@
       if (m.armor && !has('pierce') && !noArmor) dmg -= m.armor;
       dmg = Math.max(0, Math.round(dmg));
     }
+    // combo input: the last three rips in this fight, in order
+    fight.seq = (fight.seq || '') + cls(sp); let combo = null;
+    if (fight.seq.length % 3 === 0) { combo = COMBOS.find(c => fight.seq.endsWith(c.seq)) || null; }
+    if (combo) {
+      const k = { SMH: 2, HSH: 1.6, HHH: 1.8, SSH: 1.4 }[combo.seq];
+      if (combo.seq === 'HSH') dmg = sp; // feint: undo evade and armour, start clean
+      if (k) dmg = Math.round(dmg * k);
+      if (combo.seq === 'HHH') fight.noCounter = true;
+      if (combo.seq === 'SSH') { const cap = Math.max(3, run ? run.hearts : 3); fight.hearts = Math.min(cap, fight.hearts + 1); if (run) run.hearts = fight.hearts; }
+      if (combo.seq === 'MMM') setTimeout(() => gain(60), 500);
+      tag = combo.name.toUpperCase(); fight.lastCombo = combo;
+    }
     fight.hp = Math.max(0, fight.hp - dmg); fight.turn++;
     if (run) { run.last = sp; if (has('mom')) run.mom += 600; }
     gain(25 * Math.min(1.5, sp / 10000));
     let counter = fight.hp > 0 && sp < m.guard;
     if (fight.crippled) { fight.crippled = false; if (counter) { counter = false; tag = 'CRIPPLED'; } }
+    if (fight.noCounter) { fight.noCounter = false; counter = false; }
     if (counter && has('ward') && !fight.warded) { fight.warded = true; counter = false; tag = tag || 'WARDED'; }
     const win = fight.hp <= 0, lose = !win && !counter && fight.turn >= m.turns;
     fight.log.push({ sp, dmg, tag });
@@ -173,7 +202,7 @@
     A.q = [
       [now, () => { portrait('determined'); const big = sp >= 10000 || isPB; if (big && FX()) { A.hero = 'walk'; A.ha = 0; FX().teleport('hero'); LL.beep(1900, .05); setTimeout(() => { A.hx = 1; A.ha = 1; FX().appear('hero'); }, 200); } else { A.hero = 'walk'; A.hx = 1; FX() && FX().dash('hero'); LL.beep(500, .08); } }],
       [now + 300, () => { A.hero = 'attack'; }],
-      [now + 450, () => { A.mon = dmg ? 'hurt' : 'idle'; A.shake = dmg ? 1 : 0; A.mx = dmg ? -0.5 : 0.8; pop(dmg ? fmt(dmg) : 'MISS', tag, 'mon'); if (dmg) cam('mon', sp >= 10000 ? 1 : .45, sp >= 10000 ? (Math.random() < .5 ? -5 : 5) : 0); if (/HEADSHOT|OVERDRIVE/.test(tag)) cut(POR('determined'), tag + '!', 'l', tag === 'HEADSHOT' ? '#3fd1a8' : '#ff4fd8'); if (dmg && window.LLVfx) { LLVfx.impact('mon', sp / 10000, aim === 'head' ? 'aurora' : 'energy'); if (sp >= 10000 || /OVERDRIVE|HEADSHOT|CRITICAL|VENGEANCE/.test(tag)) LLVfx.flash('mon', /HEADSHOT/.test(tag) ? 'aurora' : 'cursed'); } burst(dmg ? (tag ? 26 : 14) : 0); LL.beep(dmg ? (tag ? 1300 : 900) : 300, .15); hud(); }],
+      [now + 450, () => { A.mon = dmg ? 'hurt' : 'idle'; A.shake = dmg ? 1 : 0; A.mx = dmg ? -0.5 : 0.8; pop(dmg ? fmt(dmg) : 'MISS', tag, 'mon'); if (dmg) cam('mon', sp >= 10000 ? 1 : .45, sp >= 10000 ? (Math.random() < .5 ? -5 : 5) : 0); if (combo) { cut(POR('determined'), combo.name.toUpperCase(), 'l', combo.c); FX() && FX().flash('mon', combo.seq === 'HHH' ? 'gold' : 'aurora'); cam('mon', 1.3, 7); [0, 1, 2, 3].forEach(i => setTimeout(() => LL.beep(1000 + i * 260, .12), i * 80)); LL.say(combo.name); } else if (/HEADSHOT|OVERDRIVE/.test(tag)) cut(POR('determined'), tag + '!', 'l', tag === 'HEADSHOT' ? '#3fd1a8' : '#ff4fd8'); if (dmg && window.LLVfx) { LLVfx.impact('mon', sp / 10000, aim === 'head' ? 'aurora' : 'energy'); if (sp >= 10000 || /OVERDRIVE|HEADSHOT|CRITICAL|VENGEANCE/.test(tag)) LLVfx.flash('mon', /HEADSHOT/.test(tag) ? 'aurora' : 'cursed'); } burst(dmg ? (tag ? 26 : 14) : 0); LL.beep(dmg ? (tag ? 1300 : 900) : 300, .15); hud(); }],
       [now + 1000, () => { A.mon = 'idle'; A.mx = 0; A.hx = 0; A.hero = 'idle'; }]
     ];
     if (counter) A.q.push([now + 1150, () => braceStart(m)]);
@@ -339,7 +368,7 @@
     const turns = fight ? fight.turns : m.turns;
     $('bTurns').textContent = (run ? `Stage ${run.stage} · ` : '') + (fight && !fight.over ? `${turns - fight.turn} of ${turns} launches left` : `${turns} launches`);
     $('bRelics').innerHTML = run && run.relics.length ? run.relics.map(id => `<span class="rchip" title="${RELICS.find(r => r.id === id).name}">${icon(id, 30)}</span>`).join('') : (mode === 'run' ? `Best run: ${LL.cfg.bestRun || 0} stages` : '');
-    $('bHeroName').textContent = LL.cfg.name || 'Grei'; aimUI();
+    $('bHeroName').textContent = LL.cfg.name || 'Grei'; aimUI(); comboUI();
     const lim = fight ? fight.limit : (run ? run.limit : 0); $('bLim').style.width = lim + '%'; $('bLim').parentNode.classList.toggle('full', lim >= 100);
     $('bLimit').hidden = !(fight && !fight.over && lim >= 100 && !fight.brace && !fight.chain && !fight.ssj);
     $('bAscend').hidden = !(fight && !fight.over && !fight.ascended && fight.turn >= 1 && !fight.brace && !fight.chain && !fight.ssj);
@@ -580,6 +609,7 @@
   function setView(v) { view = v; LL.cfg.bview = v; LL.saveCfg(); document.querySelectorAll('#bView button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); if (v === '3d') { init3d(); setTimeout(resize3d, 50); } }
   $('bView').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) setView(b.dataset.v); });
   $('bMons').addEventListener('click', e => { const b = e.target.closest('[data-mi]'); if (!b || b.disabled) return; sel = +b.dataset.mi; if (!fight || fight.over) { fight = null; A.fade = 1; A.hero = 'idle'; } renderList(); hud(); msg(MON[sel].note); });
+  $('bMovesBtn').onclick = () => { const mv = document.querySelector('#bCombo .moves'); mv.hidden = !mv.hidden; };
   $('bLimit').onclick = limitStart; $('bAscend').onclick = ascendStart;
   $('bAim').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; aim = b.dataset.a; LL.beep(800, .05); aimUI(); });
   $('bMusic').onclick = () => { if (window.LLMusic) LLMusic.toggle(); };
