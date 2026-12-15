@@ -317,6 +317,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 .ideas{display:grid;gap:8px}.idea{border-radius:var(--r);padding:12px 14px;background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--edge) border-box;border:1px solid transparent}
 .idea summary{list-style:none;cursor:pointer;display:grid;gap:3px}.idea summary::-webkit-details-marker{display:none}.idea summary b{font:700 18px Cinzel,serif;color:#fff}.idea summary span{font-size:14px;color:#d6d3ef}.idea summary em{font:700 11px Rajdhani,Inter,sans-serif;font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--a1)}
 .idea p{font-size:14px;color:#c9c5e6;margin:8px 0}.idea.starred{background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(135deg,#FFD27A,#ff6fd8) border-box}.idea[open] summary b::after{content:' ▾';color:var(--a1)}
+#bLeave{display:none;margin-right:auto}#tab-battle.infight #bLeave{display:inline-block}
 </style>
 
 <div class="wrap">
@@ -432,7 +433,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v12.15-n</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v12.15-p</p>
     <p class="mute" id="labConn" style="margin:-6px 0 12px"></p>
     <div class="panel">
       <h2>Guided tests</h2>
@@ -482,8 +483,9 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
     <p class="mute" id="ideaPicks" style="margin-top:12px;font-size:14px"></p>
   </section>
   <section id="tab-battle" hidden>
-    <div class="bhead"><h1>Battle</h1><div class="seg" id="bView"><button data-v="2d">2D</button><button data-v="25d">2.5D</button><button data-v="3d">3D</button></div></div>
+    <div class="bhead"><h1>Battle</h1><button class="small" id="bLeave">✕ Leave</button><div class="seg" id="bView"><button data-v="2d">2D</button><button data-v="25d">2.5D</button><button data-v="3d">3D</button></div></div>
     <div class="bconn"><span id="bConnTxt">Battle Pass not connected</span><span class="row" style="gap:6px"><button class="small" id="bMusic">♪ Music on</button><button class="small" id="bConn">Connect</button></span></div>
+    <div class="bconn p2c"><span id="p2Txt">Player 2: not connected. Connect a second Battle Pass for co-op or versus.</span><button class="small" id="p2Btn">Connect Player 2</button></div>
     <div class="seg wide" id="bMode"><button data-m="hunt" class="on">Hunt</button><button data-m="run">Long Night</button><button data-m="gauntlet">Gauntlet</button><button data-m="rush">Rush</button><button data-m="oneshot">One Shot</button></div>
     <div class="bstage" id="bStage"><canvas id="bCanvas" width="400" height="250"></canvas><div id="b3d" hidden></div><div class="grain"></div><div id="bFlash"></div><div class="bzone"><b id="bZoneTag">ZONE</b></div><div class="rushc" id="bRushC" hidden></div><div class="bfx" id="bFx"></div>
       <div class="bhud">
@@ -646,7 +648,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v12.15-n</div><nav id="nav">
+<div class="verTag">v12.15-p</div><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
@@ -693,6 +695,7 @@ function saveCfg() {
 function addShot(sp, extra = {}) {
   const t = extra.t || Date.now();
   const s = { id: (extra.n != null ? 'c' + extra.n + '-' : 'm') + t.toString(36) + Math.random().toString(36).slice(2, 5), sp: Math.round(sp), t, day: dayKey(t), n: extra.n ?? null, combo: extra.combo ?? cfg.combo ?? '', spin: null, src: extra.src || 'manual' };
+  if (extra.player) s.player = extra.player;
   if (extra.curve) Object.assign(s, { curve: extra.curve, shape: extra.shape || null, mode: extra.mode || null, raw: extra.raw || [] });
   if (extra.src === 'live' || extra.src === 'manual') { warmHook(s); if (!s.warm && cfg.tmode !== 'off' && target) { s.target = target; s.tol = cfg.ttol; } }
   if (!db) { shots.push(s); sortShots(); lsSet('ll_shots', shots); renderAll(); } else { shots.push(s); sortShots(); renderAll(); saveShot(s); }
@@ -735,7 +738,7 @@ function renderPractice() {
 function shotRow(s, best, del) {
   const idx = s.app_no ?? shots.filter(x => x.day === s.day && x.t <= s.t).length;
   const time = new Date(s.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  const meta = [time, s.warm ? 'warm-up' : '', s.target ? 'target ' + fmt(s.target) : '', s.combo, s.spin ? s.spin.toFixed(1) + ' s spin' : ''].filter(Boolean).map(esc).join(' · ');
+  const meta = [s.player === 2 ? ((cfg.p2name || 'Player 2')) : '', time, s.warm ? 'warm-up' : '', s.target ? 'target ' + fmt(s.target) : '', s.combo, s.spin ? s.spin.toFixed(1) + ' s spin' : ''].filter(Boolean).map(esc).join(' · ');
   return `<div class="shot${s.sp === best ? ' pb' : ''}${s.sp < cfg.low ? ' lo' : ''}"><span class="n">#${idx}</span><span class="m">${meta}</span><span class="v">${fmt(s.sp)}${s.sp === best ? ' ★' : ''}</span>${del ? `<button class="small danger" data-del="${esc(s.id)}">Delete</button>` : '<span></span>'}</div>`;
 }
 
@@ -1615,4 +1618,5 @@ window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } }
 <script src="music.js"></script>
 <script src="pullspeed.js"></script>
 <script src="buttonlab.js"></script>
+<script src="p2.js"></script>
 </body></html>
