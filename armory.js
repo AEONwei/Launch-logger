@@ -64,7 +64,7 @@
   /* ---------- effects on monsters ---------- */
   const st = { burn: 0, lastId: null, mult: 1, tag: '', parts: [], hits: 0, lastSp: 0, streak: 0, best: 0 };
   function compute(shot) {
-    const s = set(), w = s.weapon, c = s.charm, sp = shot.sp, goal = (LLx().cfg.goal || 10000), boss = window.LLBattle && LLBattle.phase && LLBattle.phase() > 0;
+    const s = set(), w = s.weapon, c = s.charm, sp = shot.sp, goal = (LLx().cfg.goal || 10000), boss = (window.LLBattle && LLBattle.phase && LLBattle.phase() > 0) || (window.LLOnline && LLOnline.bossOn());
     let m = 1; const parts = [], x = (k, label) => { m *= k; parts.push([label, k]); }; let note = '';
     st.hits++;
     if (w === 'w_ember' && sp >= 10000) x(1.2, 'EMBER BURN');
@@ -89,9 +89,16 @@
     if (s.effect === 'e_moon') { const f = $('bFlash'); if (f) { f.style.transition = 'none'; f.style.opacity = '.45'; requestAnimationFrame(() => { f.style.transition = 'opacity .8s'; f.style.opacity = '0'; }); } }
     LLx().beep(1500, .06);
   }
+  let famBonus = null;
+  // the online boss asks for one launch's boosts directly, typed launches included
+  function boosts(shot) {
+    if (shot.id !== st.lastId) { st.lastId = shot.id; const q = compute(shot); st.mult = q.m; st.parts = q.parts; st.tag = q.tag; }
+    const b = famBonus ? famBonus() : { dmg: 1 }, parts = [[b.name || 'FAMILIAR', b.dmg || 1], ...st.parts];
+    return { dmg: parts.reduce((a, p) => a * p[1], 1), parts };
+  }
   function hookFam() {
     const F = window.LLFam; if (!F || F._arm) return !!F;
-    const orig = F.bonus.bind(F);
+    const orig = F.bonus.bind(F); famBonus = orig;
     F.bonus = () => {
       const b = { ...orig() }, s = set();
       // a hit is happening: the newest real launch is the one being struck with
@@ -151,5 +158,5 @@
     if (ev.target.id === 'armGo') { st.hits = 0; st.burn = 0; st.streak = 0; st.lastSp = 0; st.best = LLx().shots.reduce((m, x) => Math.max(m, x.warm ? 0 : x.sp), 0); LLx().say('Gear up. ' + (G(set().weapon) || G('w_cord'))[2] + ' equipped.'); LLx().go('battle'); return; }
     if (ev.target.id === 'bGearBtn') { LLx().go('armory'); }
   });
-  window.LLArmory = { render, gearLine, set };
+  window.LLArmory = { render, gearLine, set, boosts };
 })();

@@ -12,9 +12,12 @@
   const num = v => (typeof v === 'number' && isFinite(v) && v >= 0 && v < 40000) ? v : null;
 
   let api = null, room = null, code = null, host = false, unsubs = [], joining = false;
-  const st = { mine: [], opp: null, oppPeer: null, others: 0, lastOppId: null, pend: { me: null, opp: null }, rounds: [], matchAt: Date.now(), bp: null, lastPing: 0, awayT: 0, lastPeer: null };
-  try { const sv = JSON.parse(sessionStorage.getItem('ll_online') || 'null'); if (sv && sv.code) { st.rounds = sv.rounds || []; st.matchAt = sv.matchAt || Date.now(); st.mine = sv.mine || []; st.lastPeer = sv.lastPeer || null; st.lastOppId = sv.lastOppId || null; if (sv.pend) st.pend = sv.pend; } } catch (e) {}
-  const persist = () => { try { sessionStorage.setItem('ll_online', JSON.stringify({ code, host, rounds: st.rounds.slice(-50), matchAt: st.matchAt, mine: st.mine.slice(-200), pend: st.pend, lastPeer: st.lastPeer, lastOppId: st.lastOppId })); } catch (e) {} };
+  const st = { mine: [], opp: null, oppPeer: null, others: 0, lastOppId: null, pend: { me: null, opp: null }, rounds: [], matchAt: Date.now(), bp: null, lastPing: 0, awayT: 0, lastPeer: null,
+    R: 1, ready: false, strikeR: 0, goAt: 0, md: 0, tm: null, oppTm: null, oppSeen: null, prevSp: 0, rhit: null, bonusR: 0, done: 0, oldPeer: false };
+  const zero = () => ({ td: 0, th: 0, hr: 0, ld: 0 }); st.tm = zero();
+  const KEEP = ['R', 'md', 'tm', 'oppTm', 'oppSeen', 'prevSp', 'bonusR', 'done'];
+  try { const sv = JSON.parse(sessionStorage.getItem('ll_online') || 'null'); if (sv && sv.code) { st.rounds = sv.rounds || []; st.matchAt = sv.matchAt || Date.now(); st.mine = sv.mine || []; st.lastPeer = sv.lastPeer || null; st.lastOppId = sv.lastOppId || null; if (sv.pend) st.pend = sv.pend; KEEP.forEach(k => { if (sv[k] != null) st[k] = sv[k]; }); } } catch (e) {}
+  const persist = () => { try { sessionStorage.setItem('ll_online', JSON.stringify({ code, host, rounds: st.rounds.slice(-50), matchAt: st.matchAt, mine: st.mine.slice(-200), pend: st.pend, lastPeer: st.lastPeer, lastOppId: st.lastOppId, ...Object.fromEntries(KEEP.map(k => [k, st[k]])) })); } catch (e) {} };
 
   function status(kind, t, s) { const el = $('olStat'); if (!el) return; el.className = 'cstat ' + kind; $('olStatT').textContent = t; $('olStatS').textContent = s || ''; }
   function loadScript(src, test) { return new Promise((res, rej) => { if (test()) return res(); const s = document.createElement('script'); s.src = src; s.onload = () => test() ? res() : rej(new Error('library did not load')); s.onerror = () => rej(new Error('couldn’t load ' + src.split('/').pop())); document.head.appendChild(s); }); }
@@ -26,7 +29,7 @@
   const myLast = () => st.mine[st.mine.length - 1] || null;
   function myState() {
     const l = myLast();
-    return { v: 1, nm: myName(), bp: !!(LL() && LL().connected()), l: l ? { id: String(l.id).slice(0, 64), sp: l.sp } : null, best: myBest(), n: st.mine.length, avg: myAvg() == null ? null : Math.round(myAvg()), mt: st.matchAt };
+    return { v: 1, nm: myName(), bp: !!(LL() && LL().connected()), l: l ? { id: String(l.id).slice(0, 64), sp: l.sp } : null, best: myBest(), n: st.mine.length, avg: myAvg() == null ? null : Math.round(myAvg()), mt: st.matchAt, rd: st.R, ry: st.ready ? 1 : 0, md: st.md, ...st.tm };
   }
   function pushPresence(extra = {}) {
     if (!room) return;
@@ -49,9 +52,75 @@
   function onLaunch(s) {
     if (!room || !s || s.warm) return;
     st.mine.push({ id: s.id, sp: s.sp, at: Date.now() }); if (st.mine.length > 200) st.mine.shift();
+    if (st.md) { teamHit(s); return; }
     st.pend.me = { sp: s.sp, at: Date.now() };
     if (stale(st.pend.opp)) st.pend.opp = null;
     pushPresence(); resolve(); persist(); render();
+  }
+
+  /* ---------- matches, Ready and the shared countdown ---------- */
+  function newMatch(at, md) { st.matchAt = at; if (md != null) st.md = md; st.rounds = []; st.pend = { me: null, opp: null }; st.tm = zero(); st.oppTm = null; st.oppSeen = 0; st.prevSp = 0; st.rhit = null; st.bonusR = 0; st.ready = false; const b = $('olFx'); if (b) b.replaceChildren(); persist(); }
+  const freshMatch = md => { newMatch(Math.max(Date.now(), st.matchAt + 1), md); pushPresence(); render(); };
+  // Each phone carries the round number and whether it is ready. Both ready on the same round starts the count;
+  // a phone that sees the other one already move on starts too, so nobody is left behind.
+  function checkReady() {
+    const o = st.opp; if (!o || !o.rd) return;
+    if (st.ready && ((o.rd === st.R && o.ry) || o.rd === st.R + 1)) return startCount();
+    if (o.rd > st.R) { st.R = o.rd; st.ready = false; pushPresence(); persist(); }
+  }
+  let cds = [];
+  function startCount() {
+    st.strikeR = st.R; st.R = Math.max(st.R + 1, st.opp.rd); st.ready = false; st.goAt = Date.now() + 2400; st.pend = { me: null, opp: null }; st.rhit = null; pushPresence(); persist(); render();
+    cds.forEach(clearTimeout); const el = $('olCount');
+    cds = ['3', '2', '1', 'GO SHOOT!'].map((w, i) => setTimeout(() => { el.hidden = false; el.textContent = w; el.className = i === 3 ? 'go' : ''; void el.offsetWidth; el.classList.add('in'); LL().beep(i === 3 ? 1100 : 660, i === 3 ? .4 : .15); LL().say(i === 3 ? 'Go, shoot!' : w); }, i * 800));
+    cds.push(setTimeout(() => { el.hidden = true; }, 3600));
+  }
+  const inStrike = () => st.strikeR && Date.now() > st.goAt - 1500 && Date.now() < st.goAt + 10000;
+  function setReady(v) { if (!room || !st.opp) { LL().toast('Wait for the other player first'); return; } st.ready = v; pushPresence(); checkReady(); render(); }
+
+  /* ---------- team boss: each phone reports only its own damage, so the health bar can never disagree for long ---------- */
+  const B = () => window.LLBattle, foe = () => B().foes[st.md - 1];
+  const oppT = () => st.oppTm && st.oppTm.mt === st.matchAt ? st.oppTm : { td: 0, th: 0 };
+  const maxHp = () => Math.round(foe().hp * 4.5), hpNow = () => Math.max(0, maxHp() - st.tm.td - oppT().td);
+  const limit = () => 2 * (foe().turns + 5), used = () => st.tm.th + oppT().th;
+  const phase = () => { const p = hpNow() / maxHp(); return p > .5 ? 1 : p > .2 ? 2 : 3; };
+  const rule = () => phase() === 1 ? null : phase() === 3 ? B().phases.last : B().phases.two[st.matchAt % B().phases.two.length];
+  const core = () => 6000 + ((st.matchAt % 9973) * 31 + used() * 7919) % 46 * 100;
+  const ruleText = q => q.id === 'frenzy' ? 'Every hit lands for ×1.3.' : q.id === 'core' ? `Land inside ${fmt(core())}–${fmt(core() + 1000)} for ×1.8. Outside does half.` : q.id === 'last' ? 'Beat your own last launch for ×1.2, or it does a third.' : q.d;
+  function teamHit(s) {
+    if (hpNow() <= 0 || used() >= limit()) { LL().toast('This fight is over. Tap New match to go again'); return; }
+    const sp = s.sp, L = B().ledger(sp), q = rule(), was = phase(); let d = sp;
+    if (sp >= Math.max(LL().cfg.goal || 10000, 10000)) { d *= 1.25; L.mark(d, 'CRITICAL'); }
+    d = B().gearSteps(d, LLArmory.boosts(s), L.mark);
+    if (q) {
+      if (q.id === 'stone' && sp < 10000) { d *= .25; L.mark(d, 'DEFLECTED'); }
+      else if (q.id === 'core') { const hit = sp >= core() && sp < core() + 1000; d *= hit ? 1.8 : .5; L.mark(d, hit ? 'CORE HIT' : 'OFF CORE'); }
+      else if (q.id === 'frenzy') { d *= 1.3; L.mark(d, 'FRENZY'); }
+      else if (q.id === 'last') { const up = !st.prevSp || sp > st.prevSp; d = up ? d * 1.2 : d / 3; L.mark(d, up ? 'CLIMB' : 'FALTERED'); }
+    }
+    d = Math.round(d); st.prevSp = sp; const r = inStrike() ? st.strikeR : 0; st.rhit = r ? { r, d } : null;
+    st.tm = { td: st.tm.td + d, th: st.tm.th + 1, hr: r, ld: d };
+    if (!s.typed) B().track(sp, d); B().stackOn($('olFx'), sp, L.parts, d, 'YOU'); struck();
+    teamBonus(); pushPresence(); persist(); after(was);
+  }
+  // both launched on the same countdown: each phone adds a quarter of its own hit
+  function teamBonus() {
+    const o = st.opp; if (!st.rhit || !o || !o.hr || o.mt !== st.matchAt || o.hr !== st.rhit.r || st.bonusR === st.rhit.r) return false;
+    const b = Math.round(st.rhit.d * .25); st.bonusR = st.rhit.r; st.tm.td += b; const el = $('olTeamFx'), tot = b + Math.round((o.ld || 0) * .25);
+    setTimeout(() => { el.textContent = 'TEAM ATTACK +' + fmt(tot); el.hidden = false; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); LL().beep(1500, .3); struck(); setTimeout(() => { el.hidden = true; }, 2200); }, 900);
+    return true;
+  }
+  function struck() { const i = $('olFoe'); if (!i || !st.md) return; i.src = 'battle/' + foe().set + 'hurt.webp'; i.classList.remove('hit'); void i.offsetWidth; i.classList.add('hit'); clearTimeout(struck.t); struck.t = setTimeout(() => { if (st.md) i.src = 'battle/' + foe().set + 'idle.webp'; }, 600); }
+  function after(was) {
+    render(); if (!st.md) return;
+    if (hpNow() <= 0) return finish(true);
+    const now = phase(); if (now > was) { const q = rule(); LL().say(`Phase ${now}. ${q.name}`); LL().toast(`Phase ${now}: ${q.name}`); LL().beep(120, .5); }
+    if (used() >= limit()) { const m = st.matchAt; setTimeout(() => { if (m === st.matchAt && st.md && hpNow() > 0) finish(false); }, 2000); }
+  }
+  function finish(win) {
+    if (st.done === st.matchAt) return; st.done = st.matchAt; persist();
+    if (win) { const c = B().teamWin(st.md - 1, used()); LL().say(foe().name + ' falls. You did it together'); LL().toast(`${foe().name} falls. +${c} aurora each`); [880, 1100, 1320, 1760].forEach((f, i) => setTimeout(() => LL().beep(f, .15), i * 110)); }
+    else LL().say('Not yet. Go again'); render();
   }
 
   /* ---------- the other phone ---------- */
@@ -68,11 +137,23 @@
     const fresh = st.oppPeer !== p.peer, back = st.lastPeer === p.peer; st.oppPeer = st.lastPeer = p.peer;
     const pr = p.presence, l = pr.l && typeof pr.l === 'object' ? { id: clean(pr.l.id, 64), sp: num(pr.l.sp) } : null;
     st.opp = { nm: clean(pr.nm, 16) || 'Opponent', bp: !!pr.bp, best: num(pr.best), n: num(pr.n), avg: num(pr.avg), l, guest: p.guest };
-    if (fresh) { if (!back) st.lastOppId = l ? l.id : null; LL() && LL().toast(st.opp.nm + ' joined the room'); LL() && LL().beep(990, .12); if (host) hideCode(true); pushPresence(); }
+    const int = k => typeof pr[k] === 'number' && isFinite(pr[k]) && pr[k] >= 0 ? Math.round(pr[k]) : 0;
+    Object.assign(st.opp, { mt: int('mt'), rd: int('rd'), ry: !!pr.ry, md: Math.min(int('md'), 5), td: Math.min(int('td'), 1e8), th: int('th'), hr: int('hr'), ld: Math.min(int('ld'), 1e7) }); st.oldPeer = pr.rd == null;
+    if (fresh) { if (!back) st.lastOppId = l ? l.id : null; LL() && LL().toast(st.opp.nm + ' joined the room'); LL() && LL().beep(990, .12); if (host) hideCode(true);
+      if (!back) { if (st.matchAt) newMatch(Math.max(Date.now(), st.matchAt + 1)); st.oppSeen = null; } pushPresence(); }
     // they started a new match after we did: follow them
-    const mt = num(pr.mt) == null ? Number(pr.mt) : pr.mt;
-    if (typeof pr.mt === 'number' && pr.mt > st.matchAt && Date.now() - pr.mt < 600000) { st.matchAt = pr.mt; st.rounds = []; st.pend = { me: null, opp: null }; persist(); }
+    if (st.opp.mt > st.matchAt && st.opp.mt < Date.now() + 864e5) { newMatch(st.opp.mt, st.opp.md); pushPresence(); }
+    if (st.opp.mt === st.matchAt) {
+      const was = st.md ? phase() : 0, seen = st.oppSeen; st.oppTm = { mt: st.matchAt, td: st.opp.td, th: st.opp.th }; st.oppSeen = st.opp.th;
+      if (st.md) {
+        if (seen != null && st.opp.th > seen && l && l.sp) { B().stackOn($('olFx'), l.sp, st.opp.ld !== l.sp ? [{ l: st.opp.ld > l.sp ? 'GEAR' : 'CUT', d: st.opp.ld - l.sp }] : [], st.opp.ld, st.opp.nm.toUpperCase(), true); struck(); flash('olOpp'); }
+        if (teamBonus()) pushPresence();
+        after(was);
+      }
+    }
+    checkReady();
     if (typeof pr.ping === 'number' && pr.ping > st.lastPing) { st.lastPing = pr.ping; if (!fresh) LL() && LL().toast('Link check from ' + st.opp.nm + ' ✓'); }
+    if (st.md && l) st.lastOppId = l.id;
     if (l && l.sp && l.id !== st.lastOppId) {
       st.lastOppId = l.id; st.pend.opp = { sp: l.sp, at: Date.now() };
       if (stale(st.pend.me)) st.pend.me = null;
@@ -92,7 +173,7 @@
     joining = true; status('busy', 'Joining room ' + c + '…', 'One moment.');
     try {
       if (room) await leave(true);
-      if (!resume) { st.matchAt = Date.now(); st.rounds = []; st.mine = []; st.pend = { me: null, opp: null }; st.lastPeer = null; st.lastOppId = null; }
+      if (!resume) { newMatch(asHost ? Date.now() : 0, 0); st.R = 1; st.done = 0; st.oppSeen = null; st.mine = []; st.pend = { me: null, opp: null }; st.lastPeer = null; st.lastOppId = null; }
       if (onClaude()) {
         if (!window.claude?.use) throw { code: 'no_claude' };
         api = api || await window.claude.use('room');
@@ -101,7 +182,7 @@
       } else {
         try {
           await loadScript('firebase-lite.js?v=58', () => !!window.FBLite);
-          await loadScript('fbroom.js?v=58', () => !!window.LLFbRoom);
+          await loadScript('fbroom.js?v=60', () => !!window.LLFbRoom);
         } catch (e) { throw { code: 'offline' }; }
         for (let i = 0; ; i++) {
           try { room = await window.LLFbRoom.join(c, { host: asHost, resume: !!resume, first: myState() }); break; }
@@ -194,7 +275,8 @@
     el.querySelector('.last').textContent = p.l && p.l.sp ? 'latest launch' : 'no launch yet';
     el.querySelector('.stats').textContent = p.n ? `best ${fmt(p.best)} · avg ${fmt(p.avg)} · ${p.n} rip${p.n === 1 ? '' : 's'}` : '';
     const bp = el.querySelector('.bp'); bp.className = 'bp ' + (p.bp ? 'on' : 'off'); bp.textContent = p.bp ? '● Battle Pass connected' : '○ Battle Pass not connected';
-    el.querySelector('.wins').textContent = wins;
+    el.querySelector('.wins').textContent = wins; if (st.md) el.lastChild.textContent = 'damage';
+    if (who === 'me' ? st.ready : p.ry) { const b = document.createElement('div'); b.className = 'rdy'; b.textContent = '✓ READY'; el.append(b); }
     return el;
   }
   function render(justWon) {
@@ -202,11 +284,16 @@
     if (!room) { lobby(); if (!$('olLobby').hidden) return; $('olLobby').hidden = false; $('olRoom').hidden = true; return; }
     const r = st.rounds.filter(x => x.at >= st.matchAt || true), wm = r.filter(x => x.w === 'me').length, wo = r.filter(x => x.w === 'opp').length;
     const l = myLast(), me = { nm: myName(), bp: !!(LL() && LL().connected()), l: l ? { sp: l.sp } : null, best: myBest(), n: st.mine.length, avg: myAvg() };
-    const vs = $('olVs'); vs.replaceChildren(card('me', me, wm, 'me' + (justWon === 'me' ? ' win' : '')), card('opp', st.opp, wo, justWon === 'opp' ? 'win' : ''));
+    const vs = $('olVs'); vs.replaceChildren(card('me', me, st.md ? fmt(st.tm.td) : wm, 'me' + (justWon === 'me' ? ' win' : '')), card('opp', st.opp, st.md ? fmt(oppT().td) : wo, justWon === 'opp' ? 'win' : ''));
     if (justWon) setTimeout(() => document.querySelectorAll('.olp.win').forEach(x => x.classList.remove('win')), 2500);
+    paintRoom();
     const rb = $('olRound'); rb.replaceChildren();
     const t = document.createElement('b'), s = document.createElement('span');
-    if (!st.opp) { t.textContent = 'Room ' + code; s.textContent = host ? 'Waiting for your opponent to scan the code.' : 'Waiting for the other player…'; }
+    if (st.oldPeer && st.opp) { t.textContent = st.opp.nm + ' has an older version'; s.textContent = 'Ask them to close Launch Logger and open it again.'; }
+    else if (st.md && hpNow() <= 0) { const o = oppT(), all = st.tm.td + o.td || 1, top = st.tm.td >= o.td ? me.nm : st.opp ? st.opp.nm : 'Your partner'; t.textContent = foe().name + ' falls'; s.textContent = `${used()} launches together. Most damage: ${top} (${Math.round(Math.max(st.tm.td, o.td) / all * 100)}%). True best: you ${fmt(me.best)}${st.opp ? `, ${st.opp.nm} ${fmt(st.opp.best)}` : ''}.`; }
+    else if (st.md && used() >= limit()) { t.textContent = foe().name + ' holds'; s.textContent = `${fmt(hpNow())} health left. Tap New match and go again.`; }
+    else if (st.md && st.opp) { t.textContent = `${limit() - used()} launches left`; s.textContent = 'Every rip from either of you hurts it. Launch on the same countdown for a Team Attack.'; }
+    else if (!st.opp) { t.textContent = 'Room ' + code; s.textContent = host ? 'Waiting for your opponent to scan the code.' : 'Waiting for the other player…'; }
     else if (st.pend.me && !st.pend.opp) { t.textContent = 'You ripped ' + fmt(st.pend.me.sp); s.textContent = 'Waiting for ' + st.opp.nm + '’s launch…'; }
     else if (st.pend.opp && !st.pend.me) { t.textContent = st.opp.nm + ' ripped ' + fmt(st.pend.opp.sp); s.textContent = 'Your launch decides the round.'; }
     else if (r.length) { const x = r[r.length - 1], d = Math.abs(x.me - x.opp); t.textContent = x.w === 'me' ? `You out-ripped them by ${fmt(d)}` : x.w === 'opp' ? `${st.opp.nm} out-ripped you by ${fmt(d)}` : 'Dead even'; s.textContent = `Round ${r.length} · ${fmt(x.me)} vs ${fmt(x.opp)}`; }
@@ -216,7 +303,7 @@
     if (!r.length) { const p = document.createElement('p'); p.className = 'mute'; p.style.margin = '0'; p.textContent = 'No rounds yet.'; list.append(p); }
     r.slice().reverse().slice(0, 30).forEach((x, i) => { const row = document.createElement('div'); row.className = 'shot'; const n = document.createElement('span'); n.className = 'n'; n.textContent = '#' + (r.length - i); const m = document.createElement('span'); m.className = 'm'; m.textContent = x.w === 'me' ? 'You win' : x.w === 'opp' ? (st.opp ? st.opp.nm : 'They') + ' wins' : 'Tie'; const v = document.createElement('span'); v.className = 'v'; v.textContent = fmt(x.me) + ' – ' + fmt(x.opp); row.append(n, m, v, document.createElement('span')); list.append(row); });
     const visitor = window.LLVisitor ? ' Your launches stay on this phone only.' : '';
-    if (room && room.connected && room.connected()) status('ok', st.opp ? 'In room ' + code + ' with ' + st.opp.nm : 'In room ' + code, (me.bp ? '' : 'Connect your Battle Pass on Practice, then come back. ') + (st.others ? st.others + ' more watching. ' : '') + visitor);
+    if (room && room.connected && room.connected()) status('ok', st.opp ? 'In room ' + code + ' with ' + st.opp.nm : 'In room ' + code, (me.bp ? '' : 'No Battle Pass connected. Connect it on Practice, or type your launches below. ') + (st.others ? st.others + ' more watching. ' : '') + visitor);
   }
 
   /* ---------- name ---------- */
@@ -232,7 +319,25 @@
     $('olHow').textContent = onClaude() ? 'Your opponent needs their own Claude account, and you invite them once: Share, then add their email.' : 'No accounts needed. Your opponent opens this same page in Bluefy: ' + PAGE().replace(/^https?:\/\//, '');
   }
 
+  function paintRoom() {
+    $('olModeV').classList.toggle('on', !st.md); $('olModeT').classList.toggle('on', !!st.md);
+    $('olBoss').hidden = !st.md; $('olFoes').hidden = !st.md; $('olLog').hidden = !!st.md;
+    const c = $('olReady'); c.textContent = st.ready ? 'Ready ✓ (tap to cancel)' : 'Ready'; c.classList.toggle('pri', !st.ready); c.disabled = !st.opp;
+    $('olReadyTxt').textContent = !st.opp ? 'Waiting for the other player.' : st.ready && !st.opp.ry ? `Waiting for ${st.opp.nm}…` : st.opp.ry && !st.ready ? `${st.opp.nm} is ready. Your turn.` : 'When you’re both ready, both phones count down. Loading your Bey counts as Ready.';
+    if (!st.md) return;
+    const f = foe(), q = rule(), hp = hpNow(), img = $('olFoe'); if (img.dataset.f !== f.id) { img.dataset.f = f.id; img.src = 'battle/' + f.set + 'idle.webp'; }
+    $('olFoes').innerHTML = B().foes.map((m, i) => `<button class="small${st.md === i + 1 ? ' pri' : ''}" data-foe="${i}"${B().unlocked(i) || st.md === i + 1 ? '' : ' disabled'}>${B().unlocked(i) || st.md === i + 1 ? m.name : '🔒'}</button>`).join('');
+    img.classList.toggle('down', hp <= 0); $('olFoeName').textContent = f.name; $('olHp').style.width = hp / maxHp() * 100 + '%'; $('olHpTxt').textContent = `${fmt(hp)} / ${fmt(maxHp())}`;
+    $('olPhase').textContent = hp <= 0 ? 'Defeated' : 'Phase ' + phase() + (q ? ' · ' + q.name + ': ' + ruleText(q) : '');
+    $('olBoss').dataset.ph = phase();
+  }
+
   /* ---------- buttons ---------- */
+  $('olModeV').onclick = () => { if (st.md) freshMatch(0); };
+  $('olModeT').onclick = () => { if (!st.md) freshMatch(1); };
+  $('olFoes').addEventListener('click', e => { const b = e.target.closest('[data-foe]'); if (b && !b.disabled && st.md !== +b.dataset.foe + 1) freshMatch(+b.dataset.foe + 1); });
+  $('olReady').onclick = () => setReady(!st.ready);
+  $('olTypeForm').addEventListener('submit', e => { e.preventDefault(); const i = $('olType'), v = Math.round(+i.value); if (!(v > 0 && v < 30000)) { LL().toast('Type a launch between 1 and 29,999'); return; } i.value = ''; i.blur(); onLaunch({ id: 'typed' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), sp: v, t: Date.now(), typed: true }); });
   function newCode() { let c = ''; const a = new Uint32Array(4); crypto.getRandomValues(a); a.forEach(v => c += ABC[v % ABC.length]); return c; }
   $('olHost').onclick = () => { enter(newCode(), true); };
   $('olScan').onclick = () => { if (cam || !askName()) return; startCam(); };
@@ -240,7 +345,7 @@
   $('olJoinForm').addEventListener('submit', e => { e.preventDefault(); enter($('olCodeIn').value, false); });
   $('olLeave').onclick = () => leave(false);
   $('olShowCode').onclick = () => hideCode(!$('olCodeBox').hidden);
-  $('olReset').onclick = () => { st.matchAt = Math.max(Date.now(), st.matchAt + 1); st.rounds = []; st.pend = { me: null, opp: null }; persist(); pushPresence(); render(); LL() && LL().toast('New match: rounds back to 0–0'); };
+  $('olReset').onclick = () => { freshMatch(st.md); LL() && LL().toast(st.md ? 'New fight: full health' : 'New match: rounds back to 0–0'); };
   $('olTest').onclick = () => { if (!room) return; pushPresence({ ping: Date.now() }); LL() && LL().toast(st.opp ? 'Link check sent to ' + st.opp.nm : 'Nobody else is in the room yet'); };
   // Battle Pass connects or drops: tell the other phone
   setInterval(() => { if (!room) return; const bp = !!(LL() && LL().connected()); if (bp !== st.bp) { st.bp = bp; pushPresence(); render(); } }, 2000);
@@ -249,5 +354,7 @@
   // a code in the link (if the viewer passes it through), or a room this tab was in before a reload
   try { const m = (location.hash + location.search).match(/room=([A-Za-z0-9]{4})/); if (m) setTimeout(() => enter(m[1], false), 600); else { const sv = JSON.parse(sessionStorage.getItem('ll_online') || 'null'); if (sv && sv.code) setTimeout(() => enter(sv.code, !!sv.host, true), 800); } } catch (e) {}
 
-  window.LLOnline = { onLaunch, render: () => render() };
+  window.LLOnline = { onLaunch, render: () => render(), bossOn: () => !!(room && st.md),
+    // a Bey was loaded: in a room that means Ready, and the shared countdown replaces the solo one
+    onLoad() { const t = $('tab-online'); if (!room || !st.opp || !t || t.hidden) return false; if (!st.ready && Date.now() > st.goAt + 1500) setReady(true); return true; } };
 })();

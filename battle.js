@@ -615,13 +615,13 @@
     return out;
   }
   const stackMs = (sp, parts) => parts.length ? stackLines(sp, parts).length * GAP : 0;
-  function stack(sp, parts, dmg, note) {
-    if (!parts.length || !dmg) { pop(dmg ? fmt(dmg) : 'MISS', note, 'mon'); return; }
-    const fx = $('bFx'), lines = stackLines(sp, parts), box = document.createElement('div'); fx.querySelectorAll('.dstack').forEach(x => x.remove());
-    box.className = 'dstack' + (lines.length > 6 ? ' many' : ''); fx.appendChild(box);
+  function stack(sp, parts, dmg, note, on, side) {
+    if (!on && (!parts.length || !dmg)) { pop(dmg ? fmt(dmg) : 'MISS', note, 'mon'); return; }
+    const fx = on || $('bFx'), lines = stackLines(sp, parts), box = document.createElement('div'); fx.querySelectorAll(side ? '.dstack.left' : '.dstack:not(.left)').forEach(x => x.remove());
+    box.className = 'dstack' + (side ? ' left' : '') + (lines.length > 6 ? ' many' : ''); fx.appendChild(box);
     const hits = lines.filter(x => x.k !== 'minus').length;
     lines.forEach((x, i) => setTimeout(() => {
-      if (!box.isConnected) return; const d = document.createElement('div'); d.className = 'dl ' + x.k; d.style.marginRight = (i % 2 ? 10 : 0) + 'px';
+      if (!box.isConnected) return; const d = document.createElement('div'); d.className = 'dl ' + x.k; d.style[side ? 'marginLeft' : 'marginRight'] = (i % 2 ? 10 : 0) + 'px';
       const a = document.createElement('small'), b = document.createElement('b'); a.textContent = x.l; b.textContent = x.t; d.append(a, b); box.prepend(d);
       if (i) { LL.beep(x.k === 'minus' ? 260 : Math.min(2200, 950 + i * 110), .05); if (x.k === 'plus') A.shake = Math.max(A.shake || 0, .45); }
     }, i * GAP));
@@ -893,6 +893,10 @@
     msg(mode === 'boss' ? 'Boss: pick a foe you’ve unlocked. It has 2.5× HP and can’t be skipped past a phase. At half health it transforms: new look, new music, and a new rule (Stone Skin, Shifting Core or Frenzy). At 20% it makes a Last Stand where every rip must beat the one before. Double aurora if you win.' : mode === 'rhythm' ? 'Rhythm: the foe beats out a pattern of soft, medium and hard. Then it’s your turn: rip each one back on its beat. Soft is under 7,000, medium 7,000 to 9,499, hard 9,500 and up. On the beat with the right power is Perfect; right power off the beat is Good; wrong power is a miss. Three misses ends it. Patterns grow each round.' : mode === 'oneshot' ? 'One Shot: one hit, one shot, one kill. Each foe has a spirit number. You get one rip. Beat its number and it falls in a single strike; fall short and you are cut down. Win and the next duel is stronger. Load, breathe, be still, then put everything into one.' : mode === 'rush' ? 'Rush: rip nonstop. No turns, no counters, no waiting. Every rip hits, foes keep coming, and the chain multiplier climbs as long as you rip again within 15 seconds. Every 5 in a row sets off a 12-second Fever at double damage.' : mode === 'gauntlet' ? `The Gauntlet: seven foes, each holding a 1,000-wide range that can sit anywhere between 4,500 and 12,000, like 6,230 to 7,230. Every gauntlet is different. Land inside the range to break through; dead centre scores most. Three hearts. This one trains control, not power.` : mode === 'run' ? 'A run: face each foe in turn. Between stages, choose a relic that bends the rules. Foes grow stronger each stage. One run ends when your hearts do.' : `Choose a foe. ${MON[sel].why}`); });
   $('bManual').addEventListener('submit', e => { e.preventDefault(); const v = +$('bIn').value; if (!(v > 0 && v < 30000)) return; if (!$('bPick').hidden) { msg('Choose a relic first, then launch.'); return; } if (mode !== 'rush' && (!fight || (fight.over && !fight.brace && !fight.chain && !fight.ssj))) start(); LL.afterLaunch(LL.addShot(v, { src: 'manual' })); $('bIn').value = ''; });
   window.LLBattle = {
+    // used by the online team boss, so both modes share the same foes, hits and records
+    foes: MON, unlocked, ledger, gearSteps, track, phases: { two: PH2, last: PH3 },
+    stackOn(el, sp, parts, dmg, note, left) { stack(sp, parts, dmg, note, el, left); },
+    teamWin(i, launches) { const m = MON[i], coins = m.reward * 2; LL.cfg.wins = [...wins(), { m: m.id, t: Date.now(), coins, launches, run: false, team: true }]; LL.cfg.bossWins = (LL.cfg.bossWins || 0) + 1; LL.saveCfg(); LL.refreshGame(true); renderList(); return coins; },
     render() { if (window.LLMusic) LLMusic.label(); trueRender(); renderList(); hud(); setView(view); if (!fight) msg(`Pick a monster and tap Fight. Every real launch is an attack: your launch power is the damage. ${MON[sel].note}`); },
     onLaunch(s, isPB) { const sec = $('tab-battle'); if (!sec || sec.hidden || s.warm) return; if (!$('bPick').hidden) { msg('Choose a relic first, then launch.'); return; }
       if (mode === 'gauntlet') { if (!fight || fight.over || !fight.g) start(); gauntHit(s.sp); return; }

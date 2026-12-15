@@ -17,6 +17,20 @@
   const within = (p, ms, code) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(fail(code)), ms); })]).finally(() => clearTimeout(t)); };
   let app = null, auth = null, db = null;
 
+  /* The database rules only know the basic fields, so the battle state (round, ready, mode, team damage)
+     travels packed inside the launch id, which the rules allow as free text up to 64 characters. */
+  const X = ['rd', 'ry', 'md', 'td', 'th', 'hr', 'ld'];
+  function pack(p) {
+    const o = { ...p }, l = p.l || {}; X.forEach(k => delete o[k]);
+    const sid = String(l.id || '').replace(/[^A-Za-z0-9]/g, '').slice(-10);
+    o.l = { id: [sid, ...X.map(k => Math.max(0, Math.round(+p[k] || 0)).toString(36))].join('~').slice(0, 64), sp: l.sp || 0 };
+    return o;
+  }
+  function unpack(v) {
+    const a = String(v.l && v.l.id || '').split('~'); if (a.length !== X.length + 1) return v;
+    const o = { ...v, l: a[0] && v.l.sp ? { id: a[0], sp: v.l.sp } : null }; X.forEach((k, i) => { o[k] = parseInt(a[i + 1], 36) || 0; }); return o;
+  }
+
   async function signIn() {
     const F = window.FBLite;
     if (!app) {
@@ -39,7 +53,7 @@
     let seat = null, last = first || {}, up = false, gone = false, claiming = null, snap = {}, lostT = 0;
     const offs = [], peersCbs = new Set(), connCbs = new Set(), errCbs = new Set();
     const seatRef = s => F.ref(db, `rooms/${code}/${s}`);
-    const body = () => { const o = { uid: me, t: F.serverTimestamp() }; for (const k in last) if (last[k] != null) o[k] = last[k]; return o; };
+    const body = () => { const o = { uid: me, t: F.serverTimestamp() }; const p = pack(last); for (const k in p) if (p[k] != null) o[k] = p[k]; return o; };
     const mine = v => !!v && v.uid === me;
     const live = v => !!v && !!v.uid && Date.now() - (v.t || 0) < STALE;
 
@@ -62,7 +76,7 @@
       })().finally(() => { claiming = null; });
       return claiming;
     }
-    const tell = () => { const peers = SEATS.filter(s => live(snap[s])).map(s => ({ peer: snap[s].uid, isMe: mine(snap[s]), kind: 'viewer', guest: true, presence: snap[s] })); peersCbs.forEach(f => f({ peers })); };
+    const tell = () => { const peers = SEATS.filter(s => live(snap[s])).map(s => ({ peer: snap[s].uid, isMe: mine(snap[s]), kind: 'viewer', guest: true, presence: unpack(snap[s]) })); peersCbs.forEach(f => f({ peers })); };
     const stop = e => { if (gone) return; shut(); errCbs.forEach(f => f({ code: e.code || 'offline' })); };
     function shut() { gone = true; clearTimeout(lostT); offs.splice(0).forEach(f => f()); }
     async function back() { try { await claim(false); if (!gone) connCbs.forEach(f => f(true)); } catch (e) { if (e.code !== 'offline') stop(e); } }
