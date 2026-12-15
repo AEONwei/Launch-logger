@@ -1,8 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><style>body{margin:0}[hidden]{display:none!important}</style></head><body><title>Launch Logger</title>
-<meta name="claude:search" content="A pixel-art Beyblade X training game and launch power tracker that connects to a Bey Battle Pass over Bluetooth and logs every launch automatically. Opens on a home page of large buttons for Practice, Coach, Analysis, History and Settings. Coach runs a spoken warm-up, technique cues before each launch, and a hit-the-target power control drill. Shows the latest launch power in a huge number, session stats, a spin timer, voice countdown and announcements, and an analysis view with trends, distribution, streak calendar, milestones and launch shape from the speed curve. Shows a clear connection status and a live feed of every message from the Battle Pass, and takes launches pasted in from its standalone copy. Dark arena style, like a shoot power meter or practice log.">
+<meta name="claude:search" content="A dark pixel-art Beyblade X training game with turn-based battles where launch power is damage and launch power tracker that connects to a Bey Battle Pass over Bluetooth and logs every launch automatically. Opens on a home page of large buttons for Practice, Coach, Analysis, History and Settings. Coach runs a spoken warm-up, technique cues before each launch, and a hit-the-target power control drill. Shows the latest launch power in a huge number, session stats, a spin timer, voice countdown and announcements, and an analysis view with trends, distribution, streak calendar, milestones and launch shape from the speed curve. Shows a clear connection status and a live feed of every message from the Battle Pass, and takes launches pasted in from its standalone copy. Dark arena style, like a shoot power meter or practice log.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday, sport practice tool
    IDEA a stadium shoot-power meter: one huge readout, a power gauge, a log
@@ -99,6 +99,42 @@ nav button.on{color:var(--acc)}
 .cues li{padding:6px 0;color:var(--ink);border-bottom:1px solid var(--line)}
 .cues li button{float:right;margin-top:-4px}
 .tag:empty{display:none}
+.hb-battle{background:#2a0f0d;border-color:#8E211E;color:#E8E4DC}.hb-battle svg{stroke:#FF2A1A}.hb-battle b{font-family:"IM Fell English SC",serif;font-weight:400;color:#E8E4DC}.hb-battle small{color:#c9b8a6}
+#tab-battle{--dbg:#0a0807;--bone:#d8cfc0;--blood:#8E211E;font-family:"IM Fell English",Georgia,serif}
+#tab-battle h1,#tab-battle h2,#tab-battle b{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;letter-spacing:.02em}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.seg{display:flex;border:2px solid #3a2a26;border-radius:4px;overflow:hidden}.seg button{border:0;border-radius:0;box-shadow:none;background:#140e0c;color:#a8998a;min-height:36px;padding:6px 12px;font:600 13px Inter,sans-serif}.seg button.on{background:var(--blood);color:var(--bone)}
+.seg.wide{margin:0 0 10px}.seg.wide button{flex:1}
+.bstage{position:relative;aspect-ratio:400/250;width:100%;background:#000;border:2px solid #3a2a26;border-radius:4px;overflow:hidden}
+.bstage canvas,#b3d,#b3d canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+#bCanvas{image-rendering:auto}
+#b3d canvas{filter:saturate(.5) sepia(.3) brightness(.8) contrast(1.1)}
+.grain{position:absolute;inset:-50%;pointer-events:none;opacity:.16;mix-blend-mode:overlay;background-size:128px 128px;animation:grain 1s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}33%{transform:translate(-7%,4%)}66%{transform:translate(5%,-6%)}100%{transform:translate(0,0)}}
+#bFlash{position:absolute;inset:0;background:#8E211E;opacity:0;pointer-events:none}
+.bstage::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 60px 20px rgba(0,0,0,.85)}
+.bfx{position:absolute;inset:0;pointer-events:none}
+.dmg{position:absolute;transform:translate(-50%,0);font:400 34px/1 "IM Fell English SC",Georgia,serif;color:var(--bone);text-shadow:0 2px 0 #000,0 0 12px #000;animation:dmg 1.5s ease-out forwards;text-align:center;white-space:nowrap}
+.dmg small{display:block;font-size:14px;letter-spacing:.2em;color:#FF2A1A}.dmg.crit{font-size:46px;color:#F2C98A}.dmg.hurt{color:#FF2A1A;font-size:28px}
+@keyframes dmg{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}15%{opacity:1;transform:translate(-50%,-6px) scale(1.15)}30%{transform:translate(-50%,-10px) scale(1)}100%{opacity:0;transform:translate(-50%,-50px)}}
+@media(prefers-reduced-motion:reduce){.grain{animation:none}}
+.bhud{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center;margin:10px 0;background:#0f0a09;border:2px solid #3a2a26;border-radius:4px;padding:8px}
+.bhud img{width:64px;height:64px;border:2px solid #3a2a26;border-radius:2px;background:#000;object-fit:cover;filter:saturate(.6) sepia(.25)}
+.bhud b{display:block;font-size:20px;color:var(--bone)}.bhud small{color:#a8998a;font:12px Inter,sans-serif}
+.hearts{color:#FF2A1A;font-size:20px;letter-spacing:2px;line-height:1.1}
+.hp{height:12px;background:#1a0d0b;border:1px solid #3a2a26;margin:4px 0}.hp i{display:block;height:100%;background:linear-gradient(#b32a22,#6a1512);transition:width .6s}
+.bmsg{background:#0f0a09;border:2px solid #3a2a26;border-radius:4px;padding:12px;margin-bottom:12px}
+.bmsg p{margin:0 0 10px;color:var(--bone);font-size:17px;line-height:1.45;font-style:italic}.relicline{font:13px Inter,sans-serif!important;color:#c9a27a!important;font-style:normal!important}
+.bmsg input{width:140px}
+#tab-battle button.pri{background:var(--blood);border-color:var(--blood);color:var(--bone)}
+.relics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+.relic{text-align:left;background:#1a0f0d;border:2px solid #6a3a2a;padding:10px;display:flex;flex-direction:column;gap:4px;color:var(--bone)}.relic b{font-size:19px;color:#F2C98A}.relic small{font:13px Inter,sans-serif;color:#c9b8a6}
+.bh2{margin:16px 0 8px;color:var(--bone)}
+.mons{display:grid;gap:8px}
+.mon{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;text-align:left;background:#0f0a09;border:2px solid #3a2a26;padding:8px;color:var(--bone)}
+.mon.on{border-color:var(--blood)}.mon img{width:56px;height:64px;object-fit:contain;filter:saturate(.5) sepia(.3)}
+.mon b{font-size:20px;color:var(--bone)}.mon small{display:block;font:13px Inter,sans-serif;color:#b8a898;margin-top:2px}.mon small.st{color:#8a7a6a;font-size:12px}
+.mon:disabled{opacity:.6}
 .hero{position:relative;margin:6px 0 0}
 .hud{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 .hud b{display:block;font:700 22px/1 "Pixelify Sans",sans-serif;text-shadow:0 2px 0 #000}.hud span{font-size:12px;color:var(--gold);text-shadow:0 1px 0 #000}
@@ -168,6 +204,7 @@ nav button.on{color:var(--acc)}
     <div class="snap" id="homeSnap"></div>
     <div class="home">
       <button class="hb hb-main" data-go="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span><b>Practice</b><small>Connect your Battle Pass and launch</small></span></button>
+      <button class="hb hb-main hb-battle" data-go="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg><span><b>Battle</b><small>Your launch power is your damage. Stand against what you won’t accept.</small></span></button>
       <button class="hb" data-go="locker"><svg viewBox="0 0 24 24"><path d="M8 3l4 3 4-3 4 4-3 3v11H7V10L4 7z"/></svg><span><b>Locker</b><small>Spend coins on looks, moves, stages</small></span></button>
       <button class="hb" data-go="medals"><svg viewBox="0 0 24 24"><circle cx="12" cy="15" r="5"/><path d="M9 10 6 3h4l2 4 2-4h4l-3 7"/></svg><span><b>Medals</b><small>Badges you’ve earned</small></span></button>
       <button class="hb" data-go="coach"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>Coach</b><small>Warm-up and launch cues</small></span></button>
@@ -291,6 +328,21 @@ nav button.on{color:var(--acc)}
       <ol id="prOut" style="font:12px ui-monospace,monospace;margin:10px 0 0;padding-left:20px;overflow-wrap:anywhere"></ol>
     </div>
     <div class="panel"><button class="pri" id="btnLabCopy">Copy lab results for Claude</button><p class="mute" id="labCopyMsg" style="font-size:14px;margin:8px 0 0"></p><textarea id="labOut" hidden readonly style="margin-top:8px"></textarea></div>
+  </section>
+
+  <section id="tab-battle" hidden>
+    <div class="bhead"><h1>Battle</h1><div class="seg" id="bView"><button data-v="2d">2D</button><button data-v="25d">2.5D</button><button data-v="3d">3D</button></div></div>
+    <div class="seg wide" id="bMode"><button data-m="hunt" class="on">Hunt</button><button data-m="run">The Long Night · run</button></div>
+    <div class="bstage" id="bStage"><canvas id="bCanvas" width="400" height="250"></canvas><div id="b3d" hidden></div><div class="grain"></div><div id="bFlash"></div><div class="bfx" id="bFx"></div></div>
+    <div class="bhud">
+      <img id="bPor" src="battle/por_neutral.webp" alt="">
+      <div class="bme"><b id="bHeroName">Grei</b><div class="hearts" id="bHearts"></div><small id="bTurns"></small></div>
+      <div class="bfoe"><b id="bMonName"></b><div class="hp"><i id="bHp"></i></div><small id="bHpTxt"></small></div>
+    </div>
+    <div class="bmsg"><p id="bMsg"></p><p class="relicline" id="bRelics"></p><div id="bPick" hidden></div>
+      <div class="row"><button class="pri" id="bStart">Fight</button><form id="bManual" class="row"><input id="bIn" type="number" inputmode="numeric" placeholder="Type a launch"><button class="small">Strike</button></form></div></div>
+    <h2 class="bh2">What you stand against</h2>
+    <div class="mons" id="bMons"></div>
   </section>
 
   <section id="tab-locker" hidden>
@@ -444,7 +496,7 @@ nav button.on{color:var(--acc)}
 <nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
-  <button data-t="coach"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Coach</button>
+  <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
   <button data-t="analysis"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16l4-5 3 3 5-7"/></svg>Analysis</button>
   <button data-t="history"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>History</button>
 </nav>
@@ -656,7 +708,7 @@ function renderHome() {
   $('homeSnap').innerHTML = [['Launches today', td.length], ['Best today', fmt(td.length ? Math.max(...td) : null)], ['All-time best', fmt(allBest() || null)]].map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');
 }
 function go(t) { tab = t; document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x.dataset.t === t)); document.querySelectorAll('section').forEach(s => s.hidden = s.id !== 'tab-' + t); window.scrollTo(0, 0); renderAll(); }
-function renderAll() { refreshGame(true); if (tab === 'locker') renderLocker(); if (tab === 'medals') renderMedals(); if (tab === 'home') renderHome(); if (tab === 'report') renderReport(); if (tab === 'lab') renderLab(); if (tab === 'coach') renderCoach(); if (tab === 'practice') renderPractice(); if (tab === 'analysis') renderAnalysis(); if (tab === 'history') renderHistory(); if (tab === 'settings') renderSettings(); }
+function renderAll() { refreshGame(true); if (tab === 'battle' && window.LLBattle) LLBattle.render(); if (tab === 'locker') renderLocker(); if (tab === 'medals') renderMedals(); if (tab === 'home') renderHome(); if (tab === 'report') renderReport(); if (tab === 'lab') renderLab(); if (tab === 'coach') renderCoach(); if (tab === 'practice') renderPractice(); if (tab === 'analysis') renderAnalysis(); if (tab === 'history') renderHistory(); if (tab === 'settings') renderSettings(); }
 
 /* ---------- voice + sound ---------- */
 let actx = null;
@@ -889,7 +941,10 @@ const MEDALS = [
   ['streak7', 'Full Week', 'Practise 7 days in a row', st => [st.streak, 7]],
   ['curves10', 'Data Nerd', '10 launches with a clean speed curve', st => [st.curves, 10]],
   ['c100', 'Century', '100 launches logged', st => [st.total, 100]],
-  ['c1000', 'Thousand Rips', '1,000 launches logged', st => [st.total, 1000]]
+  ['c1000', 'Thousand Rips', '1,000 launches logged', st => [st.total, 1000]],
+  ['firstfall', 'First to Fall', 'Defeat your first foe in Battle', () => [(cfg.wins || []).length ? 1 : 0, 1]],
+  ['wounds', 'Face Old Wounds', 'Defeat Old Wounds', () => [(cfg.wins || []).some(w => w.m === 'echo') ? 1 : 0, 1]],
+  ['night5', 'Through the Night', 'Clear 5 stages in one run', () => [cfg.bestRun || 0, 5]]
 ];
 function econ() {
   const list = [...shots].sort((a, b) => a.t - b.t), per = new Map(), days = new Map();
@@ -919,6 +974,7 @@ function econ() {
   const vals = [...days.values()];
   const st = { total: list.filter(s => !s.warm).length, best, run: maxRun, trun: maxT, comeback, curves, streak, warmDays: vals.filter(d => d.warm >= 8).length, calmDays: vals.filter(d => d.n > 0 && d.n <= cfg.cap).length, steady: vals.some(d => d.real.length >= 20 && sd(d.real) < 700) };
   const medals = MEDALS.map(([id, name, desc, f]) => { const [v, goal] = f(st); return { id, name, desc, got: v >= goal, prog: Math.min(1, v / goal), v: Math.min(v, goal), goal }; });
+  earned += (cfg.wins || []).reduce((a, w) => a + (w.coins || 0), 0);
   earned += 50 * medals.filter(m => m.got).length;
   const spent = (cfg.owned || []).reduce((a, id) => a + ((ITEMS.find(i => i.id === id) || {}).price || 0), 0);
   const level = Math.floor(Math.sqrt(earned / 40)) + 1, base = 40 * (level - 1) ** 2, next = 40 * level ** 2;
@@ -1179,6 +1235,7 @@ function pickTarget() {
 function afterLaunch(s) {
   const pbBefore = shots.filter(x => x.id !== s.id && !x.warm).reduce((m, x) => Math.max(m, x.sp), 0);
   refreshGame(); const coins = (E && E.per.get(s.id)) || 0;
+  if (window.LLBattle) LLBattle.onLaunch(s, !!(pbBefore && s.sp > pbBefore && !s.warm));
   react(s.warm ? 'goal' : pbBefore && s.sp > pbBefore ? 'pb' : s.target && Math.abs(s.sp - s.target) <= (s.tol || cfg.ttol) ? 'hit' : s.sp >= cfg.goal ? 'goal' : s.sp < cfg.low ? 'drop' : 'none', coins);
   const parts = [];
   if (cfg.voice) parts.push(String(s.sp));
@@ -1298,6 +1355,7 @@ cfg = { ...cfg, ...lsGet('ll_cfg', {}) };
 shots = lsGet('ll_shots', []); sortShots();
 if (!navigator.bluetooth) $('bleNote').innerHTML = '<div class="note">Bluetooth isn’t available here. On iPhone, open this page in the free Bluefy browser to connect your Battle Pass. Everything else works here.</div>';
 pickTarget(); tiles(); renderAll();
+window.LL = { get cfg() { return cfg; }, saveCfg, say, beep, toast, refreshGame, addShot, afterLaunch, get shots() { return shots; } };
 window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } };
 (async () => {
   if (!window.claude?.use) return;
@@ -1313,4 +1371,5 @@ window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } }
 })();
 }
 </script>
+<script src="battle.js"></script>
 </body></html>
