@@ -77,6 +77,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-15, Claude, v68: Loading a Bey no longer restarts the timing cursor. Slow motion starts at ×0.15 and speeds back up, to ×0.60 in timed moments and to full speed in ordinary fights.
 - 2026-12-15, Claude, v67: Run a tournament (`event.html`). Needs the new `database.rules.json` published in Firebase; `rules.html` has a copy button.
 - 2026-12-15, Claude, v66: Kill Zone split in two. The bar is timing: release on SHOOT, judged by the launcher switch minus the measured delay. Power is its own meter and multiplies the gold hit, full at the player's own goal. The old moving RPM band is gone.
 - 2026-12-15, Claude, v65: Release timing test in the Test lab (`lagtest.js`). 

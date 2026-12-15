@@ -68,7 +68,11 @@
   })();
   // the Battle Pass feels a Bey click in: the bar powers up until the launch, so you know it's live
   function charge(on) {
-    if (on === charged) return; charged = on; if (on) { const el = box('solo'); cyc.solo = { t0: now() + 500 }; lastBeat = -1; if (el && el._t) { clearTimeout(el._t); el._t = 0; } if (el) { el._hold = null; el.classList.remove('hit'); } }
+    if (on === charged) return; charged = on; if (on) { // the cursor carries on from where it is: loading must never send it back to the start
+      const el = box('solo'), t = now(); if (!cyc.solo) cyc.solo = { t0: t };
+      if (el && el._t) { clearTimeout(el._t); el._t = 0; cyc.solo = { t0: t }; lastBeat = -1; } // only the last result was showing, so a new run begins
+      else if (el && el._hold != null && t - offAt > 1500) cyc.solo = { t0: t - el._hold }; // no launch came of that release: resume from the frozen spot
+      if (el) { el._hold = null; el.classList.remove('hit'); } }
     document.querySelectorAll('.kz').forEach(el => {
       if (on && !el.querySelector('.kzf')) { const f = document.createElement('div'); f.className = 'kzf'; f.innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="left:${(i + .5) / 16 * 100 - 1}%;animation-delay:-${(i * 37 % 80) / 100}s;height:${22 + i * 53 % 22}px"></i>`).join(''); el.append(f); }
       el.classList.toggle('charged', on); if (!on) { el.classList.remove('fired'); void el.offsetWidth; el.classList.add('fired'); }

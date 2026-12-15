@@ -51,15 +51,19 @@
   const A = { hero: 'idle', mon: 'idle', hx: 0, mx: 0, shake: 0, flash: 0, fade: 1, sparks: [], q: [], air: 0, airV: 0, ha: 1 };
   const FX = () => window.LLVfx || null;
   // ZONE / bullet time: timed moments run on a game clock. Empty launcher = time runs quick;
-  // a Bey loaded (the Battle Pass's switch) = slow motion until you rip.
-  const Z_FAST = 1.25, Z_SLOW = .45; let gT = 0, gLast = 0; A.ts = 1; A.loaded = false;
+  // a Bey loaded (the Battle Pass's switch) = slow motion that starts deep and speeds back up, until you rip.
+  // In a timed moment it settles at Z_END; in an ordinary fight it's for show and settles at full speed.
+  const Z_FAST = 1.25, Z_DEEP = .15, Z_HOLD = 500, Z_END = .6, Z_RAMP = 6000, Z_SHOW = 3500; let gT = 0, vT = 0, gLast = 0, slowAt = -1e9, wasTimed = false; A.ts = 1; A.loaded = false;
+  const slowTs = (age, timed) => { const k = Math.max(0, Math.min(1, (age - Z_HOLD) / (timed ? Z_RAMP : Z_SHOW))); return Z_DEEP + ((timed ? Z_END : 1) - Z_DEEP) * k * k * (3 - 2 * k); };
   const gt = () => gT;
   const timedNow = () => !!((fight && !fight.over && (fight.brace || fight.ssj || (fight.chain && fight.chain.t))) || (rh && rh.t));
-  function tick(now) { const target = timedNow() ? (A.loaded ? Z_SLOW : Z_FAST) : 1; A.ts += (target - A.ts) * .12; if (gLast) gT += Math.min(100, now - gLast) * A.ts; gLast = now;
-    const z = A.loaded && fight && !fight.over; $('bStage').classList.toggle('inzone', !!z); const zl = $('bZoneTag'); if (zl) zl.textContent = timedNow() ? `ZONE · ×${A.ts.toFixed(2)} time` : 'ZONE · ready';
+  function tick(now) { const timed = timedNow(); if (timed && !wasTimed && A.loaded) slowAt = now; wasTimed = timed;
+    const target = A.loaded && (timed || (fight && !fight.over)) ? slowTs(now - slowAt, timed) : timed ? Z_FAST : 1; A.ts += (target - A.ts) * (target < A.ts || !A.loaded ? .25 : .12);
+    if (gLast) { const d = Math.min(100, now - gLast) * A.ts; gT += d; vT += d; } gLast = now;
+    const z = A.loaded && fight && !fight.over; $('bStage').classList.toggle('inzone', !!z); const zl = $('bZoneTag'); if (zl) zl.textContent = timed || A.ts < .97 ? `ZONE · ×${A.ts.toFixed(2)} time` : 'ZONE · ready';
     if (window.LLMusic && LLMusic.zone) LLMusic.zone(!!z); }
   function onLoad(on) {
-    A.loaded = !!on; if (!fight || fight.over) return;
+    if (on && !A.loaded) slowAt = performance.now(); A.loaded = !!on; if (!fight || fight.over) return;
     if (on) { LL.beep(880, .08); setTimeout(() => LL.beep(520, .1), 70); setTimeout(() => LL.beep(300, .18), 140);
       if (FX()) FX().impact('hero', .6, 'aurora'); cam('hero', .5, 0);
       if (!fight.zoned) { fight.zoned = true; cut(POR('determined'), 'IN THE ZONE', 'l', '#5bf0ff'); } }
@@ -876,7 +880,7 @@
     if (view === '3d') { cv.hidden = true; $('b3d').hidden = false; if (!T) init3d(); else draw3d(now, m); return; }
     cv.hidden = false; $('b3d').hidden = true;
     const W = cv.width, H = cv.height; cx.imageSmoothingEnabled = true;
-    const [px, py] = view === '2d' ? draw2d(now, m, W, H) : draw25(now, m, W, H);
+    const [px, py] = view === '2d' ? draw2d(vT, m, W, H) : draw25(vT, m, W, H);
     // the dread grade: drain colour, warm it toward old blood, flicker
     cx.save(); cx.globalCompositeOperation = 'overlay'; { const gr = cx.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(122,92,255,.45)'); gr.addColorStop(.55, 'rgba(255,79,216,.18)'); gr.addColorStop(1, 'rgba(61,245,255,.3)'); cx.fillStyle = gr; } cx.fillRect(0, 0, W, H); cx.restore();
     

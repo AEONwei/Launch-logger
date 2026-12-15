@@ -197,7 +197,7 @@
       } else {
         try {
           await loadScript('firebase-lite.js?v=58', () => !!window.FBLite);
-          await loadScript('fbroom.js?v=67', () => !!window.LLFbRoom);
+          await loadScript('fbroom.js?v=68', () => !!window.LLFbRoom);
         } catch (e) { throw { code: 'offline' }; }
         for (let i = 0; ; i++) {
           try { room = await window.LLFbRoom.join(c, { host: asHost, resume: !!resume, first: myState() }); break; }
