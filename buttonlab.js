@@ -73,7 +73,7 @@
     $('bxNote').textContent = 'Done.';
   }
   // when mapped, keep a light status poll going so presses are noticed even outside the sandbox
-  setInterval(() => { if (!W && window.LL && LL.connected() && ((LL.cfg.btnAction || 'none') !== 'none' || (LL.cfg.loadAction || 'none') !== 'none')) LL.write(0x51).catch(() => {}); }, 1500);
+  setInterval(() => { if (!W && window.LL && !(LL.busy && LL.busy()) && LL.connected() && ((LL.cfg.btnAction || 'none') !== 'none' || (LL.cfg.loadAction || 'none') !== 'none')) LL.write(0x51).catch(() => {}); }, 1500);
 
   document.addEventListener('click', e => { const id = e.target.id; if (id === 'bxStart') start(); if (id === 'bxStop') stop(); if (id === 'bxMark') mark(); if (id === 'bxTry') run($('bxAct').value); });
   document.addEventListener('change', e => { if (e.target.id === 'bxAct' && window.LL) { LL.cfg.btnAction = e.target.value; LL.saveCfg(); } if (e.target.id === 'bxLoadAct' && window.LL) { LL.cfg.loadAction = e.target.value; LL.saveCfg(); } });
