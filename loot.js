@@ -1,6 +1,8 @@
 /* Kill Zone and boss loot.
-   Kill Zone: a narrow band of RPM that moves for every launch. Land your true launch inside it and a normal foe falls at once.
-   A boss loses a fifth of its full health instead, and four in a row is a Kill Chain that finishes it.
+   Kill Zone: TIMING. A cursor runs 3, 2, 1, go, shoot. Release as it crosses the gold and a normal foe falls at once.
+   A boss loses a share of its full health instead, and four in a row is a Kill Chain that finishes it.
+   POWER is separate: the launch's true RPM, measured against the player's own goal, multiplies the gold hit.
+   The release is the moment the launcher switch opens, minus the delay found by the release timing test.
    Loot: a beaten foe bursts apart and drops aurora, keepsakes and, sometimes, armory gear you don't own yet. */
 (() => {
   const $ = id => document.getElementById(id), LL = () => window.LL;
@@ -8,51 +10,77 @@
   const COL = { common: '#c9ccdd', rare: '#4aa8ff', epic: '#b06cff', unique: '#ffcf3f', legendary: '#5ef2b0', aurora: '#7df0cf' };
 
   /* ---------- Kill Zone ---------- */
-  const HALF = 75, LO = 4000, HI = 15000, CHAIN = 4, CHUNK = .2, zones = {}, runs = {}, boss = {};
-  let charged = false;
-  const tip = k => charged ? 'BEY LOADED. GET SET!' : !boss[k] ? 'Land your launch in the gold for a one-hit kill' : runs[k] ? `${runs[k]} in a row. ${CHAIN - runs[k]} more for a Kill Chain` : `Gold takes ${CHUNK * 100}% of its health. ${CHAIN} in a row finishes it`;
-  const pos = v => Math.max(0, Math.min(100, (v - LO) / (HI - LO) * 100));
-  function roll(k) {
-    // sits around what this player really launches, so it is always within reach
-    const r = LL().shots.filter(s => !s.warm && s.player !== 2).slice(-30).map(s => s.sp).sort((a, b) => a - b), mid = r.length > 4 ? r[r.length >> 1] : 8500;
-    const was = zones[k]; let c; for (let i = 0; i < 8; i++) { c = Math.round(Math.max(LO + 500, Math.min(HI - 500, mid + rnd(-1300, 1300))) / 50) * 50; if (!was || Math.abs(c - was) > 250) break; }
-    return zones[k] = c;
-  }
+  const CHAIN = 4, CHUNK = .2, TOP = 1.5, runs = {}, boss = {}, cyc = {}, now = () => performance.now();
+  const SOLO = ['3', '2', '1', 'GO', 'SHOOT'], TEAM = ['3', '2', '1', 'SHOOT'], box = k => $(k === 'team' ? 'olKill' : 'bKill'), keyOf = el => el.id === 'olKill' ? 'team' : 'solo';
+  let charged = false, offAt = 0, rel = null;
+  const beatOf = k => k === 'team' ? 800 : 650, words = k => k === 'team' ? TEAM : SOLO;
+  const goldAt = k => (.5 + words(k).length - 1) * beatOf(k), length = k => goldAt(k) + beatOf(k);
+  // delay between the real release and the app hearing of it; a measured one earns a tighter gold
+  const lag = () => { const l = LL().cfg.lag; return l && l.n >= 5 && l.ms > -20 && l.ms < 400 ? { ms: l.ms, w: Math.max(75, Math.min(160, 55 + 1.6 * (l.sd || 0))), known: true } : { ms: 60, w: 160, known: false }; };
+  const power = sp => Math.max(.8, Math.min(1.5, .8 + .7 * (sp / (LL().cfg.goal || 10000) - .6) / .4));
+  const phase = (k, t) => { const c = cyc[k]; if (!c) return null; const d = t - c.t0; return c.once ? (d < 0 || d > length(k) + 400 ? null : d) : d < 0 ? null : d % length(k); };
+  const tip = k => k === 'team' && !cyc.team ? 'Tap Ready or load your Bey. Release on SHOOT' : charged ? 'BEY LOADED. RELEASE ON SHOOT!' : !boss[k] ? 'Release on SHOOT for a one-hit kill' : runs[k] ? `${runs[k]} in a row. ${CHAIN - runs[k]} more for a Kill Chain` : `Gold takes up to ${CHUNK * 100}% of its health. ${CHAIN} in a row finishes it`;
   function paint(el, k) {
-    if (!el || !LL()) return; const c = zones[k] || roll(k);
-    if (!el.querySelector('.kzh')) el.insertAdjacentHTML('afterbegin', '<div class="kzh"><b>KILL ZONE</b><span class="kzr"></span></div><div class="kzb"><i class="kzz"></i><i class="kzc sweep"></i></div><div class="kzt"><span></span><em></em><span></span></div>');
-    el.querySelector('.kzh b').innerHTML = 'KILL ZONE' + (boss[k] ? '<u>' + Array.from({ length: CHAIN }, (_, i) => `<i class="${i < (runs[k] || 0) ? 'on' : ''}"></i>`).join('') + '</u>' : '');
-    if (!el._t) el.querySelector('em').textContent = tip(k);
-    el.querySelector('.kzr').textContent = `${fmt(c - HALF)} – ${fmt(c + HALF)} RPM`;
-    const z = el.querySelector('.kzz'); z.style.left = pos(c - HALF) + '%'; z.style.width = pos(c + HALF) - pos(c - HALF) + '%';
-    const t = el.querySelectorAll('.kzt span'); t[0].textContent = fmt(LO); t[1].textContent = fmt(HI);
+    if (!el || !LL()) return; const w = lag().w, L = length(k);
+    if (!el.querySelector('.kzh')) el.insertAdjacentHTML('afterbegin', `<div class="kzh"><b></b><span class="kzr"></span></div><div class="kzb"><i class="kzz"></i><i class="kzc"></i></div><div class="kzw">${words(k).map((x, i) => `<span style="left:${(i + .5) * beatOf(k) / L * 100}%">${x}</span>`).join('')}</div><em class="kze"></em><div class="kzp"><b>POWER</b><div><i></i></div><span></span></div>`);
+    el.querySelector('.kzh b').innerHTML = 'TIMING' + (boss[k] ? '<u>' + Array.from({ length: CHAIN }, (_, i) => `<i class="${i < (runs[k] || 0) ? 'on' : ''}"></i>`).join('') + '</u>' : '');
+    if (!el._t) { el.querySelector('em').textContent = tip(k); el.querySelector('.kzr').textContent = lag().known ? '' : 'Wide gold'; meter(el, 0); }
+    const z = el.querySelector('.kzz'); z.style.left = (goldAt(k) - w) / L * 100 + '%'; z.style.width = 2 * w / L * 100 + '%';
   }
-  // the launch is judged at once; the cursor then runs to it, and the band moves on for the next one
+  function meter(el, sp) { const g = LL().cfg.goal || 10000, p = el.querySelector('.kzp'); p.querySelector('i').style.width = Math.min(100, sp / g * 100) + '%'; p.classList.toggle('max', sp >= g); p.querySelector('span').textContent = sp ? `${fmt(sp)} · ×${power(sp).toFixed(2)}` : `×1.50 at ${fmt(g)}`; }
+
+  // raw switch signal, straight from the Battle Pass page, before any decoding
+  let sw = null;
+  function onPage(p) {
+    if (p[0] !== 0xa0) return; const s = !!(p[3] & 4), t = now();
+    if (sw === true && !s) { offAt = t; ['solo', 'team'].forEach(k => { const el = box(k), x = phase(k, t - lag().ms); if (!el || !el.offsetParent || !el.querySelector('.kzc') || x == null || el._t) return; el._hold = x; el.querySelector('em').textContent = 'Released…'; clearTimeout(el._h); el._h = setTimeout(() => { el._hold = null; if (!el._t) el.querySelector('em').textContent = tip(k); }, 5000); }); }
+    sw = s;
+  }
+  // called once for each launch, before the fight sees it: when was it let go?
+  function launch(s) {
+    const live = s.src === 'live' && !s.typed, t = now(); rel = null;
+    if (live) { if (offAt && t - offAt < 6000) rel = offAt - lag().ms; offAt = 0; } else rel = t; // a typed launch is timed by the tap
+  }
   function strike(el, k, sp) {
-    const c = zones[k] || roll(k), off = Math.abs(sp - c), hit = off <= HALF; roll(k);
+    const x = rel == null ? null : phase(k, rel), w = lag().w, err = x == null ? null : Math.round(x - goldAt(k)), hit = err != null && Math.abs(err) <= w, pw = power(sp); rel = null;
     runs[k] = hit ? (runs[k] || 0) + 1 : 0; const n = runs[k], chain = hit && boss[k] && n >= CHAIN; if (chain) runs[k] = 0;
     if (el && el.querySelector('.kzc')) {
-      const cur = el.querySelector('.kzc'), say = el.querySelector('em'); cur.classList.remove('sweep'); cur.style.left = pos(sp) + '%'; el.classList.toggle('hit', hit);
-      el.querySelectorAll('u i').forEach((x, i) => x.classList.toggle('on', i < n));
-      say.textContent = hit ? `${fmt(sp)}. ${chain ? 'KILL CHAIN' : boss[k] ? n + ' in a row' : 'ONE-HIT KILL'}` : `${fmt(sp)} · ${fmt(off - HALF)} ${sp < c ? 'under' : 'over'}`;
-      clearTimeout(el._t); el._t = setTimeout(() => { el._t = 0; el.classList.remove('hit'); cur.classList.add('sweep'); cur.style.left = ''; paint(el, k); }, 2600);
+      clearTimeout(el._h); el._hold = x; el.classList.toggle('hit', hit); el.querySelectorAll('u i').forEach((q, i) => q.classList.toggle('on', i < n)); meter(el, sp);
+      el.querySelector('.kzr').textContent = err == null ? '' : Math.abs(err) < 15 ? 'Perfect' : `${Math.abs(err)} ms ${err < 0 ? 'early' : 'late'}`;
+      el.querySelector('em').textContent = hit ? (chain ? 'KILL CHAIN!' : boss[k] ? `GOLD! ${n} in a row · power ×${pw.toFixed(2)}` : 'GOLD! ONE-HIT KILL') : err == null ? k === 'team' ? 'No countdown, so no timing. Tap Ready first' : 'Couldn’t read the release this time' : err < 0 ? 'Too early. Wait for the gold' : 'Too late. Let go a little sooner';
+      clearTimeout(el._t); el._t = setTimeout(() => { el._t = 0; el._hold = null; el.classList.remove('hit'); if (k === 'solo') cyc.solo = { t0: now() + 300 }; else cyc.team = null; paint(el, k); }, 2800);
     }
     if (hit) [1200, 1600, 2000, 2400].slice(0, boss[k] ? n : 4).forEach((f, i) => setTimeout(() => LL().beep(f, .14), i * 70));
-    return { hit, n, kill: hit && (!boss[k] || chain), chain, chunk: hit && boss[k] && !chain ? CHUNK : 0 };
+    return { hit, n, err, power: pw, kill: hit && (!boss[k] || chain), chain, chunk: hit && boss[k] && !chain ? CHUNK * pw / TOP : 0 };
   }
+  // the shared countdown in a room sets the team bar, so gold is the GO SHOOT both phones show
+  function sync(goIn) { cyc.team = { t0: now() + goIn - goldAt('team'), once: true }; const el = box('team'); if (el) { clearTimeout(el._t); el._t = 0; el._hold = null; el.classList.remove('hit'); paint(el, 'team'); } }
+  let lastBeat = -1;
+  (function run() {
+    requestAnimationFrame(run); const t = now();
+    ['solo', 'team'].forEach(k => {
+      const el = box(k); if (!el || !el.offsetParent) return; const c = el.querySelector('.kzc'); if (!c) return; const x = el._hold != null ? el._hold : el._t ? null : phase(k, t);
+      c.style.opacity = x == null ? 0 : 1; if (x != null) c.style.left = Math.min(100, x / length(k) * 100) + '%'; if (el._hold != null || el._t) return;
+      const b = x == null ? -1 : Math.round(x / beatOf(k) - .5), on = x != null && Math.abs(x - (b + .5) * beatOf(k)) < 130 ? b : -1; el.querySelectorAll('.kzw span').forEach((q, i) => q.classList.toggle('on', i === on));
+      // ticks only once a Bey is loaded, and only solo: a room already counts out loud
+      if (k === 'solo' && x != null) { const j = Math.floor(x / beatOf(k) + .5) - 1; if (j !== lastBeat) { lastBeat = j; if (charged && j >= 0 && j < SOLO.length && x - (j + .5) * beatOf(k) < 90) LL().beep(j === 4 ? 1320 : j === 3 ? 880 : 620, j === 4 ? .22 : .07); } }
+    });
+  })();
   // the Battle Pass feels a Bey click in: the bar powers up until the launch, so you know it's live
   function charge(on) {
-    if (on === charged) return; charged = on;
+    if (on === charged) return; charged = on; if (on) { const el = box('solo'); cyc.solo = { t0: now() + 500 }; lastBeat = -1; if (el && el._t) { clearTimeout(el._t); el._t = 0; } if (el) { el._hold = null; el.classList.remove('hit'); } }
     document.querySelectorAll('.kz').forEach(el => {
       if (on && !el.querySelector('.kzf')) { const f = document.createElement('div'); f.className = 'kzf'; f.innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="left:${(i + .5) / 16 * 100 - 1}%;animation-delay:-${(i * 37 % 80) / 100}s;height:${22 + i * 53 % 22}px"></i>`).join(''); el.append(f); }
       el.classList.toggle('charged', on); if (!on) { el.classList.remove('fired'); void el.offsetWidth; el.classList.add('fired'); }
-      const k = el.id === 'olKill' ? 'team' : 'solo', t = el.querySelector('em'); if (t && (on || !el._t)) t.textContent = tip(k);
+      const t = el.querySelector('em'); if (t) { if (on) paint(el, keyOf(el)); else if (!el._t && el._hold == null) t.textContent = tip(keyOf(el)); }
     });
     ['bStage', 'olBoss'].forEach(id => $(id) && $(id).classList.toggle('charged', on));
-    const seen = [...document.querySelectorAll('.kz')].some(e => e.offsetParent); if (on && seen) [220, 330, 440, 660, 880, 1320].forEach((f, i) => setTimeout(() => charged && LL().beep(f, .09), i * 65));
+    const seen = [...document.querySelectorAll('.kz')].some(e => e.offsetParent); if (on && seen) [220, 330, 440, 660, 880].forEach((f, i) => setTimeout(() => charged && LL().beep(f, .07), i * 55));
   }
   // a new fight starts the chain again
-  function setup(el, k, isBoss) { boss[k] = !!isBoss; runs[k] = 0; if (el) { clearTimeout(el._t); el._t = 0; el.classList.remove('hit'); if (el.querySelector('.kzc')) { const c = el.querySelector('.kzc'); c.classList.add('sweep'); c.style.left = ''; } paint(el, k); } }
+  function setup(el, k, isBoss) { boss[k] = !!isBoss; runs[k] = 0; cyc[k] = k === 'solo' ? { t0: now() + 300 } : cyc.team || null; if (el) { clearTimeout(el._t); el._t = 0; el._hold = null; el.classList.remove('hit'); paint(el, k); } }
+  // while a solo fight shows the bar, the bar is the countdown
+  const owns = () => { const el = box('solo'); return !!(el && el.offsetParent && window.LLBattle && LLBattle.state() === 'fight'); };
 
   /* ---------- a foe wears its damage: darker, then cracked and glowing ---------- */
   const wearAt = p => p > .75 ? 0 : p > .5 ? 1 : p > .2 ? 2 : 3, wornC = new Map();
@@ -157,5 +185,5 @@
     if (!el || !window.LLBattle) return; const B = bag(), all = Object.values(KEEP).flat(), got = all.filter(k => B.k[k[0]]).length;
     el.innerHTML = `<summary>Loot bag · ${got} of ${all.length} keepsakes found</summary>` + LLBattle.foes.map(f => `<p>${f.name}</p><div class="lts">${KEEP[f.id].map(k => B.k[k[0]] ? tile(k[3], COL[k[2]], k[1], cap(k[2]) + ' · ×' + B.k[k[0]]) : tile(k[3], '#3a3d52', '???', cap(k[2]), 'no')).join('')}</div>`).join('');
   }
-  window.LLLoot = { busy: () => !!live, charge, setup, worn, wearAt, paint, strike, zone: k => zones[k] || roll(k), open, burst, collection, clear(el) { if (live) live.stop(); if (el) el.hidden = true; }, has: id => !!bag().g[id] };
+  window.LLLoot = { busy: () => !!live, charge, setup, worn, wearAt, paint, strike, onPage, launch, sync, owns, untilGold: k => { const x = phase(k, now()), L = length(k), d = goldAt(k) - (x == null ? 0 : x); return x == null ? null : d < 0 ? d + L : d; }, open, burst, collection, clear(el) { if (live) live.stop(); if (el) el.hidden = true; }, has: id => !!bag().g[id] };
 })();

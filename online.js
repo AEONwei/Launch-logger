@@ -71,7 +71,7 @@
   let cds = [];
   function startCount() {
     st.strikeR = st.R; st.R = Math.max(st.R + 1, st.opp.rd); st.ready = false; st.goAt = Date.now() + 2400; st.pend = { me: null, opp: null }; st.rhit = null; pushPresence(); persist(); render();
-    cds.forEach(clearTimeout); const el = $('olCount');
+    cds.forEach(clearTimeout); const el = $('olCount'); if (st.md) LLLoot.sync(2400);
     cds = ['3', '2', '1', 'GO SHOOT!'].map((w, i) => setTimeout(() => { el.hidden = false; el.textContent = w; el.className = i === 3 ? 'go' : ''; void el.offsetWidth; el.classList.add('in'); LL().beep(i === 3 ? 1100 : 660, i === 3 ? .4 : .15); LL().say(i === 3 ? 'Go, shoot!' : w); }, i * 800));
     cds.push(setTimeout(() => { el.hidden = true; }, 3600));
   }
@@ -89,7 +89,7 @@
   const ruleText = q => q.id === 'frenzy' ? 'Every hit lands for ×1.3.' : q.id === 'core' ? `Land inside ${fmt(core())}–${fmt(core() + 1000)} for ×1.8. Outside does half.` : q.id === 'last' ? 'Beat your own last launch for ×1.2, or it does a third.' : q.d;
   function teamHit(s) {
     if (hpNow() <= 0 || used() >= limit()) { LL().toast('This fight is over. Tap New match to go again'); return; }
-    const sp = s.sp, L = B().ledger(sp), q = rule(), was = phase(); let d = sp;
+    if (s.typed) LLLoot.launch(s); const sp = s.sp, L = B().ledger(sp), q = rule(), was = phase(); let d = sp;
     if (sp >= Math.max(LL().cfg.goal || 10000, 10000)) { d *= 1.25; L.mark(d, 'CRITICAL'); }
     d = B().gearSteps(d, LLArmory.boosts(s), L.mark);
     if (q) {
@@ -197,7 +197,7 @@
       } else {
         try {
           await loadScript('firebase-lite.js?v=58', () => !!window.FBLite);
-          await loadScript('fbroom.js?v=62', () => !!window.LLFbRoom);
+          await loadScript('fbroom.js?v=66', () => !!window.LLFbRoom);
         } catch (e) { throw { code: 'offline' }; }
         for (let i = 0; ; i++) {
           try { room = await window.LLFbRoom.join(c, { host: asHost, resume: !!resume, first: myState() }); break; }
