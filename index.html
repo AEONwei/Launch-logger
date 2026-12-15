@@ -282,6 +282,7 @@ i.kS{background:rgba(91,240,255,.18);color:#9ff5ff;border-color:#5bf0ff}i.kM{bac
 .moves::before{content:"S soft under 7,000 · M medium 7,000–9,499 · H hard 9,500+";font:12px Inter,sans-serif;color:#9a9cb8}
 .ptsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;margin:10px 0}.ptk{padding:8px 10px;border-radius:10px;background:rgba(28,31,52,.85);border:1px solid rgba(154,124,255,.25)}.ptk small{display:block;font-size:12px;color:var(--mute)}.ptk b{font:700 22px Rajdhani,Inter,sans-serif}.ptk.bad{border-color:#ff4f7a}.ptk.bad b{color:#ff8fa8}
 table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt th{text-align:left;color:var(--mute);font-weight:600;padding:4px 6px;border-bottom:1px solid rgba(154,124,255,.25)}table.pt td{padding:5px 6px;border-bottom:1px solid rgba(154,124,255,.1);white-space:nowrap}table.pt tr.bad td{color:#ffb0c0}
+.bxlog{list-style:none;margin:8px 0 0;padding:0;font:12px ui-monospace,Menlo,monospace;max-height:220px;overflow:auto}.bxlog li{padding:3px 0;border-bottom:1px solid rgba(154,124,255,.1);color:#b9b6d6;word-break:break-all}.bxlog li.hot{color:#ffe066}.bxlog li.mark{color:#5bf0ff}
 </style>
 
 <div class="wrap">
@@ -413,6 +414,16 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
       <p class="mute" id="ptNote" style="font-size:14px;margin:8px 0 0"></p>
       <div id="ptOut" hidden><div class="ptsum" id="ptSum"></div><p class="note" id="ptVerdict" hidden></p>
         <div style="overflow-x:auto"><table class="pt"><thead><tr id="ptHead"></tr></thead><tbody id="ptRows"></tbody></table></div></div>
+    </div>
+    <div class="panel">
+      <h2>Button sandbox</h2>
+      <p class="mute" style="font-size:14px;margin:0 0 8px">Finds out whether the button under the light sends anything to the app, and if it does, lets you map it to an action. Safe: it only asks for status, the same thing the app does when it connects.</p>
+      <div class="row"><button class="pri" id="bxStart">Start watching</button><button id="bxMark" hidden>I pressed it</button><button id="bxStop" hidden>Stop</button></div>
+      <p class="mute" id="bxNote" style="font-size:14px;margin:8px 0 0"></p>
+      <div id="bxOut" hidden><p class="note" id="bxResult" hidden></p><ul class="bxlog" id="bxLog"></ul></div>
+      <div id="bxMap" hidden style="margin-top:10px"><label style="font-size:14px">When the button is pressed:
+        <select id="bxAct"><option value="none">Do nothing</option><option value="fight">Start fight / next foe</option><option value="limit">Limit Break (or Bankai)</option><option value="bankai">Bankai Burst</option><option value="countdown">Launch countdown</option><option value="music">Music on/off</option><option value="sync">Pull last 50</option><option value="speed">Start/stop pull speed test</option></select></label>
+        <button class="small" id="bxTry">Try it</button></div>
     </div>
     <div class="panel">
       <h2>Device info</h2>
@@ -846,6 +857,7 @@ let buf = [], flushT = null, expectHist = false, liveN = 0;
 const live = [];
 const KIND = b => b === 0xa0 ? 'status' : b === 0xa1 ? 'reset' : b >= 0xb0 && b <= 0xb7 ? 'launch list' : b >= 0x70 && b <= 0x73 ? 'speed curve' : 'unknown';
 function onPage(p) {
+  try { window.LLBTN && LLBTN.onPage(p); } catch (e) {}
   liveN++; live.push(new Date().toLocaleTimeString() + (lab.test ? ' [' + lab.test + ']' : '') + ' ' + KIND(p[0]) + ' ' + hex(p)); lab.log.push({ t: Date.now(), test: lab.test, probe: lab.probeByte, hex: hex(p) }); if (lab.log.length > 3000) lab.log.shift(); if (live.length > 40) live.shift();
   $('liveCount').textContent = liveN + ' message' + (liveN === 1 ? '' : 's');
   $('liveLast').textContent = 'Last: ' + KIND(p[0]) + ' at ' + new Date().toLocaleTimeString() + (p.length !== 17 ? ` (${p.length} bytes, expected 17)` : '');
@@ -1462,7 +1474,7 @@ cfg = { ...cfg, ...lsGet('ll_cfg', {}) };
 shots = lsGet('ll_shots', []); sortShots();
 if (!navigator.bluetooth) $('bleNote').innerHTML = '<div class="note">Bluetooth isn’t available here. On iPhone, open this page in the free Bluefy browser to connect your Battle Pass. Everything else works here.</div>';
 pickTarget(); tiles(); renderAll();
-window.LL = { get cfg() { return cfg; }, saveCfg, say, beep, toast, refreshGame, addShot, afterLaunch, get shots() { return shots; } };
+window.LL = { write, connected: () => !!(conn.wr && conn.wr !== true), countdown, get cfg() { return cfg; }, saveCfg, say, beep, toast, refreshGame, addShot, afterLaunch, get shots() { return shots; } };
 window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } };
 (async () => {
   if (!window.claude?.use) return;
@@ -1482,4 +1494,5 @@ window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } }
 <script src="vfx.js"></script>
 <script src="music.js"></script>
 <script src="pullspeed.js"></script>
+<script src="buttonlab.js"></script>
 </body></html>
