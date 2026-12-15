@@ -2,7 +2,7 @@
 <meta name="claude:search" content="A dark pixel-art Beyblade X training game with turn-based battles where launch power is damage and launch power tracker that connects to a Bey Battle Pass over Bluetooth and logs every launch automatically. Opens on a home page of large buttons for Practice, Coach, Analysis, History and Settings. Coach runs a spoken warm-up, technique cues before each launch, and a hit-the-target power control drill. Shows the latest launch power in a huge number, session stats, a spin timer, voice countdown and announcements, and an analysis view with trends, distribution, streak calendar, milestones and launch shape from the speed curve. Shows a clear connection status and a live feed of every message from the Battle Pass, and takes launches pasted in from its standalone copy. Dark arena style, like a shoot power meter or practice log.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=IM+Fell+English:ital@0;1&family=EB+Garamond:wght@400;500&family=IM+Fell+English+SC&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday, sport practice tool
    IDEA a stadium shoot-power meter: one huge readout, a power gauge, a log
@@ -108,27 +108,39 @@ nav button.on{color:var(--acc)}
 .bstage{position:relative;aspect-ratio:400/250;width:100%;background:#000;border:2px solid #3a2a26;border-radius:4px;overflow:hidden}
 .bstage canvas,#b3d,#b3d canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
 #bCanvas{image-rendering:auto}
-#b3d canvas{filter:saturate(.5) sepia(.3) brightness(.8) contrast(1.1)}
+#b3d canvas{filter:saturate(.6) sepia(.25) brightness(.95) contrast(1.08)}
 .grain{position:absolute;inset:-50%;pointer-events:none;opacity:.16;mix-blend-mode:overlay;background-size:128px 128px;animation:grain 1s steps(6) infinite}
 @keyframes grain{0%{transform:translate(0,0)}33%{transform:translate(-7%,4%)}66%{transform:translate(5%,-6%)}100%{transform:translate(0,0)}}
 #bFlash{position:absolute;inset:0;background:#8E211E;opacity:0;pointer-events:none}
 .bstage::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 60px 20px rgba(0,0,0,.85)}
 .bfx{position:absolute;inset:0;pointer-events:none}
+.bstage::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;z-index:2;border-top:0 solid #000;border-bottom:0 solid #000;transition:border-width .35s}
+.bstage.cine::before{border-top-width:9%;border-bottom-width:9%}
 .dmg{position:absolute;transform:translate(-50%,0);font:400 34px/1 "IM Fell English SC",Georgia,serif;color:var(--bone);text-shadow:0 2px 0 #000,0 0 12px #000;animation:dmg 1.5s ease-out forwards;text-align:center;white-space:nowrap}
 .dmg small{display:block;font-size:14px;letter-spacing:.2em;color:#FF2A1A}.dmg.crit{font-size:46px;color:#F2C98A}.dmg.hurt{color:#FF2A1A;font-size:28px}
 @keyframes dmg{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}15%{opacity:1;transform:translate(-50%,-6px) scale(1.15)}30%{transform:translate(-50%,-10px) scale(1)}100%{opacity:0;transform:translate(-50%,-50px)}}
 @media(prefers-reduced-motion:reduce){.grain{animation:none}}
-.bhud{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center;margin:10px 0;background:#0f0a09;border:2px solid #3a2a26;border-radius:4px;padding:8px}
+.bhud{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1.5fr);gap:10px;align-items:center;margin:10px 0;background:#0f0a09;border:2px solid #3a2a26;border-radius:4px;padding:8px}
 .bhud img{width:64px;height:64px;border:2px solid #3a2a26;border-radius:2px;background:#000;object-fit:cover;filter:saturate(.6) sepia(.25)}
 .bhud b{display:block;font-size:20px;color:var(--bone)}.bhud small{color:#a8998a;font:12px Inter,sans-serif}
+.bfoe{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center}.bhud .bfoe img{width:52px;height:52px;transform:scaleX(-1)}
+.brace{position:absolute;left:6%;right:6%;bottom:12%;z-index:3;background:rgba(10,8,7,.82);border:2px solid #FF2A1A;padding:8px 10px;text-align:center;animation:pulse .6s ease-in-out infinite alternate}
+.brace b{display:block;font:400 26px/1 "IM Fell English SC",serif;color:#FF2A1A;letter-spacing:.12em}.brace span{display:block;font:13px Inter,sans-serif;color:var(--bone);margin:4px 0}.brace em{font:600 14px Inter,sans-serif;color:#F2C98A;font-style:normal}
+.bb{position:relative;height:14px;background:#2a1210;margin:6px 0;border:1px solid #5a2a22}.bb .zone{position:absolute;top:0;bottom:0;left:73%;width:23%;background:rgba(242,201,138,.35);border-left:2px solid #F2C98A;border-right:2px solid #F2C98A}.bb i{position:absolute;top:-3px;bottom:-3px;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 8px #fff}
+.brace.now{border-color:#F2C98A}.brace.now b{color:#F2C98A}.brace.now em{font-size:22px;color:#fff}
+@keyframes pulse{from{box-shadow:0 0 0 rgba(255,42,26,0)}to{box-shadow:0 0 22px rgba(255,42,26,.7)}}
 .hearts{color:#FF2A1A;font-size:20px;letter-spacing:2px;line-height:1.1}
 .hp{height:12px;background:#1a0d0b;border:1px solid #3a2a26;margin:4px 0}.hp i{display:block;height:100%;background:linear-gradient(#b32a22,#6a1512);transition:width .6s}
 .bmsg{background:#0f0a09;border:2px solid #3a2a26;border-radius:4px;padding:12px;margin-bottom:12px}
-.bmsg p{margin:0 0 10px;color:var(--bone);font-size:17px;line-height:1.45;font-style:italic}.relicline{font:13px Inter,sans-serif!important;color:#c9a27a!important;font-style:normal!important}
+.bmsg p{margin:0 0 10px;color:#efe6d8;font:400 18px/1.5 "EB Garamond",Georgia,serif;letter-spacing:.01em}.relicline{font:13px Inter,sans-serif!important;color:#c9a27a!important;font-style:normal!important}
 .bmsg input{width:140px}
 #tab-battle button.pri{background:var(--blood);border-color:var(--blood);color:var(--bone)}
 .relics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
-.relic{text-align:left;background:#1a0f0d;border:2px solid #6a3a2a;padding:10px;display:flex;flex-direction:column;gap:4px;color:var(--bone)}.relic b{font-size:19px;color:#F2C98A}.relic small{font:13px Inter,sans-serif;color:#c9b8a6}
+.relics{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.relic{text-align:center;background:#140d0b;border:2px solid #6a3a2a;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--bone)}.relic:active{border-color:#F2C98A}.relic b{font-size:17px;color:#F2C98A;line-height:1.1}.relic small{font:12px Inter,sans-serif;color:#c9b8a6;line-height:1.3}
+.rico{display:inline-grid;place-items:center;border-radius:6px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--rc) 35%,#1a2030),#0B0E16 75%);border:2px solid color-mix(in srgb,var(--rc) 70%,#000);box-shadow:inset 0 0 0 2px #0B0E16,0 0 10px color-mix(in srgb,var(--rc) 40%,transparent)}.rico svg{width:78%;height:78%;image-rendering:pixelated;filter:drop-shadow(0 1px 0 #000)}
+.relic .rico{animation:bob 1.8s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}
+.rchip{display:inline-block;margin-right:4px}.relicline{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .bh2{margin:16px 0 8px;color:var(--bone)}
 .bconn{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;font:13px Inter,sans-serif;color:#a8998a}.bconn.on span{color:var(--good)}
 .mons{display:grid;gap:8px}
@@ -140,7 +152,10 @@ nav button.on{color:var(--acc)}
 .hud{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 .hud b{display:block;font:700 22px/1 "Pixelify Sans",sans-serif;text-shadow:0 2px 0 #000}.hud span{font-size:12px;color:var(--gold);text-shadow:0 1px 0 #000}
 .coins{font:700 20px/1 "Pixelify Sans",sans-serif;color:var(--gold);background:#0B0E16cc;border:2px solid #815630;padding:4px 10px 4px 28px;border-radius:4px;position:relative;white-space:nowrap}
-.coins::before{content:"";position:absolute;left:8px;top:50%;width:12px;height:12px;margin-top:-6px;background:var(--acc);box-shadow:inset -3px -3px 0 #E07828,inset 2px 2px 0 #F2C98A;border-radius:50%}
+.coins{color:#bff5d8!important;border-color:#2b6b5a!important}
+.coins::before{content:"";position:absolute;left:6px;top:50%;width:16px;height:14px;margin-top:-7px;background:linear-gradient(180deg,#b78cff,#5ef2b0 55%,#1a6b5a);background-size:100% 200%;clip-path:polygon(0 70%,15% 30%,30% 60%,48% 10%,62% 55%,80% 20%,100% 65%,100% 100%,0 100%);animation:aurora 3s ease-in-out infinite}
+@keyframes aurora{0%,100%{background-position:0 0;filter:hue-rotate(0)}50%{background-position:0 100%;filter:hue-rotate(40deg)}}
+@keyframes twinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.15) rotate(8deg)}}
 .xp{height:16px;background:var(--panel2);border:2px solid var(--line);margin-top:6px;position:relative;border-radius:2px}
 .xp i{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(90deg,var(--gold) 0 6px,#D69B64 6px 8px)}
 .xp span{position:absolute;inset:0;text-align:center;font:600 11px/12px Inter,sans-serif;color:var(--ink);text-shadow:0 1px 0 #000}
@@ -206,7 +221,7 @@ nav button.on{color:var(--acc)}
     <div class="home">
       <button class="hb hb-main" data-go="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span><b>Practice</b><small>Connect your Battle Pass and launch</small></span></button>
       <button class="hb hb-main hb-battle" data-go="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg><span><b>Battle</b><small>Your launch power is your damage. Stand against what you won’t accept.</small></span></button>
-      <button class="hb" data-go="locker"><svg viewBox="0 0 24 24"><path d="M8 3l4 3 4-3 4 4-3 3v11H7V10L4 7z"/></svg><span><b>Locker</b><small>Spend coins on looks, moves, stages</small></span></button>
+      <button class="hb" data-go="locker"><svg viewBox="0 0 24 24"><path d="M8 3l4 3 4-3 4 4-3 3v11H7V10L4 7z"/></svg><span><b>Locker</b><small>Your aurora unlocks looks, moves and stages</small></span></button>
       <button class="hb" data-go="medals"><svg viewBox="0 0 24 24"><circle cx="12" cy="15" r="5"/><path d="M9 10 6 3h4l2 4 2-4h4l-3 7"/></svg><span><b>Medals</b><small>Badges you’ve earned</small></span></button>
       <button class="hb" data-go="coach"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>Coach</b><small>Warm-up and launch cues</small></span></button>
       <button class="hb" data-go="lab"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg><span><b>Test lab</b><small>Decode more from the Battle Pass</small></span></button>
@@ -335,11 +350,12 @@ nav button.on{color:var(--acc)}
     <div class="bhead"><h1>Battle</h1><div class="seg" id="bView"><button data-v="2d">2D</button><button data-v="25d">2.5D</button><button data-v="3d">3D</button></div></div>
     <div class="bconn"><span id="bConnTxt">Battle Pass not connected</span><button class="small" id="bConn">Connect</button></div>
     <div class="seg wide" id="bMode"><button data-m="hunt" class="on">Hunt</button><button data-m="run">The Long Night · run</button></div>
-    <div class="bstage" id="bStage"><canvas id="bCanvas" width="400" height="250"></canvas><div id="b3d" hidden></div><div class="grain"></div><div id="bFlash"></div><div class="bfx" id="bFx"></div></div>
+    <div class="bstage" id="bStage"><canvas id="bCanvas" width="400" height="250"></canvas><div id="b3d" hidden></div><div class="grain"></div><div id="bFlash"></div><div class="bfx" id="bFx"></div>
+      <div class="brace" id="bBrace" hidden><b>LIMIT BREAK</b><span id="bBraceTxt"></span><div class="bb"><span class="zone"></span><i id="bBraceBar"></i></div><em id="bBraceSec"></em></div></div>
     <div class="bhud">
       <img id="bPor" src="battle/por_neutral.webp" alt="">
       <div class="bme"><b id="bHeroName">Grei</b><div class="hearts" id="bHearts"></div><small id="bTurns"></small></div>
-      <div class="bfoe"><b id="bMonName"></b><div class="hp"><i id="bHp"></i></div><small id="bHpTxt"></small></div>
+      <div class="bfoe"><img id="bFoePor" src="battle/oni_face_idle.webp" alt=""><div><b id="bMonName"></b><div class="hp"><i id="bHp"></i></div><small id="bHpTxt"></small></div></div>
     </div>
     <div class="bmsg"><p id="bMsg"></p><p class="relicline" id="bRelics"></p><div id="bPick" hidden></div>
       <div class="row"><button class="pri" id="bStart">Fight</button><form id="bManual" class="row"><input id="bIn" type="number" inputmode="numeric" placeholder="Enter RPM"><button class="small">Strike</button></form></div></div>
@@ -351,7 +367,7 @@ nav button.on{color:var(--acc)}
     <h1>Locker</h1>
     <canvas class="px" id="lockScene" width="360" height="200"></canvas>
     <div class="row" style="justify-content:space-between;margin:10px 0 12px"><span class="coins" id="lockCoins">0</span><form id="nameForm" class="row"><input id="nameIn" maxlength="16" placeholder="Blader name" style="width:150px"><button class="small">Save</button></form></div>
-    <p class="mute" style="font-size:14px;margin:0 0 12px">Tap an item to try it on. Coins come from your launches, so every session counts.</p>
+    <p class="mute" style="font-size:14px;margin:0 0 12px">Aurora is the light your launches leave in the night sky. It never runs out and is never spent: every glow you earn stays with you forever, and unlocks more as it builds. Tap an item to try it on.</p>
     <div id="shop"></div>
   </section>
 
@@ -359,12 +375,12 @@ nav button.on{color:var(--acc)}
     <h1>Medals</h1>
     <p class="mute" id="medalSum" style="margin:-6px 0 12px"></p>
     <div class="medals" id="medalGrid"></div>
-    <div class="panel" style="margin-top:12px"><h2>How coins work</h2><ul class="tips">
-      <li>Each launch earns 1 coin per 1,000 of launch power: a 9,400 launch is 9 coins.</li>
+    <div class="panel" style="margin-top:12px"><h2>How aurora works</h2><ul class="tips">
+      <li>Each launch gathers 1 aurora per 1,000 of launch power: a 9,400 launch is 9 aurora.</li>
       <li>+3 when you reach your goal line, +5 for hitting a called target, +25 for a new personal best.</li>
       <li>+10 for each day you practise, plus a streak bonus for days in a row.</li>
-      <li>Warm-up launches earn 1 coin each. Each medal pays 50.</li>
-      <li>Only your first launches up to your daily limit earn coins. Rested shoulders win tournaments.</li>
+      <li>Warm-up launches gather 1 aurora each. Each medal adds 50.</li>
+      <li>Only your first launches up to your daily limit gather aurora. Rested shoulders win tournaments.</li>
     </ul></div>
   </section>
 
@@ -901,7 +917,7 @@ async function syncHistory() {
   try { await write(0x51); await new Promise(r => setTimeout(r, 700)); expectHist = true; await write(0x74); $('bigSub').textContent = 'Pulling launches…'; } catch (e) { expectHist = false; log('Sync: ' + e.message); }
 }
 
-/* ---------- game: Grei avatar, coins, medals, locker ---------- */
+/* ---------- game: Grei avatar, stars, medals, locker ---------- */
 const SPR = {}; ['toprock', 'grei', 'flare', 'rooftop', 'skyline', 'corner', 'alley', 'boulevard'].forEach(k => { const im = new Image(); im.onload = () => { SPR[k] = im; recolorCache.clear(); }; im.src = 'sprites/' + k + '.png'; });
 const STRIPE = ['#FF9D3B', '#E07828', '#815630'];
 const ITEMS = [
@@ -979,7 +995,7 @@ function econ() {
   const medals = MEDALS.map(([id, name, desc, f]) => { const [v, goal] = f(st); return { id, name, desc, got: v >= goal, prog: Math.min(1, v / goal), v: Math.min(v, goal), goal }; });
   earned += (cfg.wins || []).reduce((a, w) => a + (w.coins || 0), 0);
   earned += 50 * medals.filter(m => m.got).length;
-  const spent = (cfg.owned || []).reduce((a, id) => a + ((ITEMS.find(i => i.id === id) || {}).price || 0), 0);
+  const spent = 0; // stars are never spent: they only ever add up
   const level = Math.floor(Math.sqrt(earned / 40)) + 1, base = 40 * (level - 1) ** 2, next = 40 * level ** 2;
   const title = TITLES.filter(t => level >= t[0]).pop()[1];
   const today = days.get(dayKey(Date.now())) || { n: 0 };
@@ -1064,27 +1080,27 @@ function refreshGame(announce) {
   $('hudName').textContent = cfg.name || 'Grei'; $('hudTitle').textContent = 'Lv ' + E.level + ' · ' + E.title;
   ['hudCoins', 'pracCoins', 'lockCoins'].forEach(id => $(id).textContent = fmt(E.coins));
   $('hudXp').style.width = Math.round(E.xpPct * 100) + '%'; $('hudLvl').textContent = fmt(E.toNext) + ' XP to level ' + (E.level + 1);
-  $('pracToday').textContent = E.todayN > cfg.cap ? 'Past your limit: no coins' : `+${fmt(E.todayCoins)} today`;
+  $('pracToday').textContent = E.todayN > cfg.cap ? 'Past your limit: no aurora' : `+${fmt(E.todayCoins)} today`;
 }
 function renderLocker() {
   refreshGame(); $('nameIn').value = cfg.name || ''; const e = eq(), owned = new Set(['j_ember', 's_rooftop', 'a_none', 'm_toprock', ...(cfg.owned || [])]);
   $('shop').innerHTML = TYPES.map(([t, label]) => `<div class="shopsec"><h2>${label}</h2><div class="items">${ITEMS.filter(i => i.type === t).map(i => {
-    const have = owned.has(i.id), on = e[t] === i.id, locked = i.lvl && E.level < i.lvl;
-    const btn = on ? 'Equipped' : have ? 'Equip' : locked ? `Level ${i.lvl}` : `Buy · ${fmt(i.price)}`;
-    return `<div class="item${on ? ' eq' : ''}${tryOn === i.id ? ' try' : ''}" data-try="${i.id}"><b>${esc(i.name)}</b>${i.sw ? `<div class="sw">${i.sw.map(c => `<i style="background:${c}"></i>`).join('')}</div>` : i.col ? `<div class="sw"><i style="background:${i.col}"></i></div>` : ''}<small>${have ? 'Owned' : locked ? 'Unlocks at level ' + i.lvl : fmt(i.price) + ' coins'}</small><button class="small${!have && !locked && E.coins >= i.price ? ' pri' : ''}" data-buy="${i.id}"${on || (!have && (locked || E.coins < i.price)) ? ' disabled' : ''}>${btn}</button></div>`;
+    const locked = i.lvl && E.level < i.lvl, have = owned.has(i.id) || (!locked && E.earned >= i.price), on = e[t] === i.id;
+    const btn = on ? 'Equipped' : have ? 'Equip' : locked ? `Level ${i.lvl}` : `${fmt(i.price)} aurora`;
+    return `<div class="item${on ? ' eq' : ''}${tryOn === i.id ? ' try' : ''}" data-try="${i.id}"><b>${esc(i.name)}</b>${i.sw ? `<div class="sw">${i.sw.map(c => `<i style="background:${c}"></i>`).join('')}</div>` : i.col ? `<div class="sw"><i style="background:${i.col}"></i></div>` : ''}<small>${have ? 'Unlocked' : locked ? 'Unlocks at level ' + i.lvl : 'Unlocks at ' + fmt(i.price) + ' aurora'}</small><button class="small${have && !on ? ' pri' : ''}" data-buy="${i.id}"${on || !have ? ' disabled' : ''}>${btn}</button></div>`;
   }).join('')}</div></div>`).join('');
 }
 $('shop').addEventListener('click', ev => {
   const b = ev.target.closest('[data-buy]');
-  if (b) { const it = ITEMS.find(i => i.id === b.dataset.buy), owned = (cfg.owned || []).includes(it.id) || it.price === 0;
-    if (!owned) { if (E.coins < it.price || (it.lvl && E.level < it.lvl)) return; cfg.owned = [...(cfg.owned || []), it.id]; toast('Bought ' + it.name); beep(1200, .15); }
+  if (b) { const it = ITEMS.find(i => i.id === b.dataset.buy), ok = (cfg.owned || []).includes(it.id) || (!(it.lvl && E.level < it.lvl) && E.earned >= it.price);
+    if (!ok) return; beep(1200, .15);
     cfg.equip = { ...eq(), [it.type]: it.id }; tryOn = null; saveCfg(); renderLocker(); return; }
   const c = ev.target.closest('[data-try]'); if (c) { tryOn = tryOn === c.dataset.try ? null : c.dataset.try; renderLocker(); }
 });
 $('nameForm').addEventListener('submit', ev => { ev.preventDefault(); cfg.name = $('nameIn').value.trim().slice(0, 16); saveCfg(); refreshGame(); toast('Saved'); });
 function renderMedals() {
   refreshGame(); const n = E.medals.filter(m => m.got).length;
-  $('medalSum').textContent = `${n} of ${E.medals.length} earned · ${fmt(E.earned)} coins earned in total`;
+  $('medalSum').textContent = `${n} of ${E.medals.length} earned · ${fmt(E.earned)} aurora gathered in total`;
   $('medalGrid').innerHTML = E.medals.map(m => `<div class="medal${m.got ? ' got' : ''}"><div class="m"></div><b>${esc(m.name)}</b><small>${esc(m.desc)}</small>${!m.got && m.goal > 1 ? `<div class="mbar"><i style="width:${Math.round(m.prog * 100)}%"></i></div><small>${fmt(m.v)} / ${fmt(m.goal)}</small>` : ''}</div>`).join('');
 }
 

@@ -15,22 +15,37 @@
   ];
   // Roguelike run: relics picked between stages change the rules.
   const RELICS = [
-    { id: 'heart', name: 'Iron Will', d: '+1 heart for the rest of the run.' },
-    { id: 'blade', name: 'Ember Edge', d: 'Every hit does 15% more.' },
-    { id: 'mom', name: 'Momentum', d: 'Each launch adds 600 to the next one’s damage. Resets when you’re hit.' },
-    { id: 'steady', name: 'Steady Hand', d: 'Within 400 of your last launch: ×1.3 damage.' },
-    { id: 'ward', name: 'Ward', d: 'Block the first strike back in each stage.' },
-    { id: 'focus', name: 'Focus', d: 'Critical hits start 1,000 lower.' },
-    { id: 'patience', name: 'Patience', d: '+1 launch per stage.' },
-    { id: 'venge', name: 'Vengeance', d: 'After you’re hit, your next launch does double.' },
-    { id: 'echo', name: 'Afterimage', d: '25% of every hit lands a second time.' },
-    { id: 'pierce', name: 'Pierce', d: 'Ignore armour and half-damage walls.' }
+    { id: 'heart', name: 'Iron Will', d: '+1 heart', c: '#FF2A1A' },
+    { id: 'blade', name: 'Ember Edge', d: '+15% damage', c: '#FF9D3B' },
+    { id: 'mom', name: 'Momentum', d: '+600 per launch, stacks', c: '#F2C98A' },
+    { id: 'steady', name: 'Steady Hand', d: '×1.3 if close to last', c: '#8fd694' },
+    { id: 'ward', name: 'Ward', d: 'Block 1 hit each stage', c: '#6fa8ff' },
+    { id: 'focus', name: 'Focus', d: 'Crits 1,000 easier', c: '#c9a2ff' },
+    { id: 'patience', name: 'Patience', d: '+1 launch per stage', c: '#E8E4DC' },
+    { id: 'venge', name: 'Vengeance', d: '×2 after you’re hit', c: '#8E211E' },
+    { id: 'echo', name: 'Afterimage', d: '+25% echo damage', c: '#ff6b5a' },
+    { id: 'pierce', name: 'Pierce', d: 'Ignores armour', c: '#B9BABB' }
   ];
+  // Relic icons: chunky, outlined game-item art in an item slot (MapleStory-style), drawn as crisp SVG.
+  const K = '#0B0E16', ICON = {
+    heart: `<path d="M8 14 2.5 8.6C.8 6.8 1.2 3.6 3.6 2.8 5.4 2.2 7 3.2 8 4.6 9 3.2 10.6 2.2 12.4 2.8 14.8 3.6 15.2 6.8 13.5 8.6Z" fill="#FF2A1A" stroke="${K}" stroke-width="1.2"/><path d="M4 4.6 5.4 4.2 4.6 6.4Z" fill="#ffd0c8"/><path d="M3.6 9.6h8.8" stroke="#B9BABB" stroke-width="1.6"/>`,
+    blade: `<path d="M13.6 1.6 14.4 2.4 6.8 10.4 5.6 9.2Z" fill="#E8E4DC" stroke="${K}" stroke-width="1"/><path d="M12.6 3.2 7.4 8.6" stroke="#FF9D3B" stroke-width="1.4"/><path d="M3.6 8.6 7.4 12.4M6 11 2.2 14.6" stroke="${K}" stroke-width="2.6"/><path d="M3.6 8.6 7.4 12.4" stroke="#F2C98A" stroke-width="1.4"/><path d="M6 11 2.2 14.6" stroke="#815630" stroke-width="1.4"/><path d="M11 1.2c1 1.4 3.4 1.4 3.8 3.8-1-.4-2-.2-2.6-1.2" fill="#FF9D3B"/>`,
+    mom: `<path d="M1.5 3h3l4 5-4 5h-3l4-5ZM7.5 3h3l4 5-4 5h-3l4-5Z" fill="#F2C98A" stroke="${K}" stroke-width="1.1" stroke-linejoin="round"/><path d="M2.6 4 5.6 8" stroke="#fff6d8" stroke-width=".8"/>`,
+    steady: `<circle cx="8" cy="8" r="6.2" fill="#2E3A52" stroke="${K}" stroke-width="1.2"/><circle cx="8" cy="8" r="4" fill="none" stroke="#8fd694" stroke-width="1.3"/><circle cx="8" cy="8" r="1.6" fill="#8fd694" stroke="${K}" stroke-width=".6"/><path d="M8 .8v3M8 12.2v3M.8 8h3M12.2 8h3" stroke="${K}" stroke-width="1.4"/>`,
+    ward: `<path d="M8 1.2 14 3.4v4.4c0 3.6-2.6 6-6 7.2-3.4-1.2-6-3.6-6-7.2V3.4Z" fill="#41516D" stroke="${K}" stroke-width="1.2"/><path d="M8 2.8 12.4 4.4v3.4c0 2.6-1.8 4.4-4.4 5.4Z" fill="#6fa8ff"/><path d="M8 4.4v7" stroke="#E8E4DC" stroke-width="1.2"/><path d="M5 7h6" stroke="#E8E4DC" stroke-width="1.2"/>`,
+    focus: `<path d="M.8 8C3 4 5.4 2.8 8 2.8S13 4 15.2 8C13 12 10.6 13.2 8 13.2S3 12 .8 8Z" fill="#E8E4DC" stroke="${K}" stroke-width="1.2"/><circle cx="8" cy="8" r="3.2" fill="#c9a2ff" stroke="${K}" stroke-width="1"/><circle cx="8" cy="8" r="1.3" fill="${K}"/><rect x="8.6" y="6" width="1.2" height="1.2" fill="#fff"/>`,
+    patience: `<path d="M3 1.4h10v1.8L9.2 8l3.8 4.8v1.8H3v-1.8L6.8 8 3 3.2Z" fill="#815630" stroke="${K}" stroke-width="1.1"/><path d="M4.6 3.2h6.8L8 7.4ZM5 13.2h6L8 10.2Z" fill="#F2C98A"/><path d="M8 7.4v2.8" stroke="#F2C98A" stroke-width=".9"/>`,
+    venge: `<path d="M2 2 14 14M14 2 2 14" stroke="${K}" stroke-width="3.4" stroke-linecap="round"/><path d="M2 2 14 14M14 2 2 14" stroke="#B9BABB" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="8" r="2.6" fill="#8E211E" stroke="${K}" stroke-width="1"/><path d="M8 6.4v2.4" stroke="#FF2A1A" stroke-width="1"/>`,
+    echo: `<circle cx="6" cy="6.2" r="3" fill="#ff6b5a" opacity=".45"/><path d="M3.4 14c0-3 1.2-4.6 2.6-4.6S8.6 11 8.6 14" fill="#ff6b5a" opacity=".45"/><circle cx="10" cy="6.2" r="3" fill="#E8E4DC" stroke="${K}" stroke-width="1"/><path d="M6.8 14.6c0-3.4 1.4-5 3.2-5s3.2 1.6 3.2 5Z" fill="#E8E4DC" stroke="${K}" stroke-width="1"/><rect x="9" y="5.4" width="1" height="1.2" fill="${K}"/><rect x="10.8" y="5.4" width="1" height="1.2" fill="${K}"/>`,
+    pierce: `<path d="M1.6 14.4 10.6 5.4" stroke="${K}" stroke-width="2.6"/><path d="M1.6 14.4 10.6 5.4" stroke="#815630" stroke-width="1.2"/><path d="M9 4 14.8 1.2 12 7Z" fill="#B9BABB" stroke="${K}" stroke-width="1"/><path d="M3.2 10.4 5.6 12.8" stroke="#FF2A1A" stroke-width="1.6"/>`
+  };
+  const icon = (id, size) => `<span class="rico" style="--rc:${(RELICS.find(r => r.id === id) || {}).c || '#F2C98A'};width:${size}px;height:${size}px"><svg viewBox="0 0 16 16">${ICON[id] || ''}</svg></span>`;
   const POSE = { idle: 'idle', attack: 'attack', hurt: 'hurt', walk: 'walk' };
   const IMG = {};
   const load = (k, src) => new Promise(r => { const im = new Image(); im.onload = () => { IMG[k] = im; r(); }; im.onerror = r; im.src = src; });
   const files = ['hero_idle', 'hero_cast', 'hero_hurt', 'hero_walk', 'por_neutral', 'por_determined', 'por_hurt', 'por_smile'];
   MON.forEach(m => ['idle', 'attack', 'hurt', 'walk'].forEach(p => files.push(m.set + (m.id === 'echo' && p === 'attack' ? 'cast' : p))));
+  MON.forEach(m => ['idle', 'attack', 'hurt'].forEach(p => files.push(m.set.replace('_', '') + '_face_' + p)));
   Promise.all(files.map(f => load(f, 'battle/' + f + '.webp')).concat(['rooftop', 'skyline', 'corner', 'alley', 'boulevard'].map(f => load('st_' + f, 'sprites/' + f + '.png')))).then(() => { ready = true; });
   let ready = false, sel = 0, fight = null, view = (LL.cfg.bview) || '25d', mode = 'hunt', run = null;
   const A = { hero: 'idle', mon: 'idle', hx: 0, mx: 0, shake: 0, flash: 0, fade: 1, sparks: [], q: [] };
@@ -73,8 +88,7 @@
     if (run) { run.last = sp; if (has('mom')) run.mom += 600; }
     let counter = fight.hp > 0 && sp < m.guard;
     if (counter && has('ward') && !fight.warded) { fight.warded = true; counter = false; tag = tag || 'WARDED'; }
-    if (counter) { fight.hearts--; if (run) { run.hearts = fight.hearts; run.mom = 0; run.venge = true; } }
-    const win = fight.hp <= 0, lose = !win && (fight.hearts <= 0 || fight.turn >= m.turns);
+    const win = fight.hp <= 0, lose = !win && !counter && fight.turn >= m.turns;
     fight.log.push({ sp, dmg, tag });
     // animation timeline
     const now = performance.now();
@@ -84,15 +98,40 @@
       [now + 450, () => { A.mon = dmg ? 'hurt' : 'idle'; A.shake = dmg ? 1 : 0; A.mx = dmg ? -0.5 : 0.8; pop(dmg ? fmt(dmg) : 'MISS', tag, 'mon'); burst(dmg ? (tag ? 26 : 14) : 0); LL.beep(dmg ? (tag ? 1300 : 900) : 300, .15); hud(); }],
       [now + 1000, () => { A.mon = 'idle'; A.mx = 0; A.hx = 0; A.hero = 'idle'; }]
     ];
-    if (counter) A.q.push(
-      [now + 1200, () => { A.mon = 'attack'; A.mx = 1; }],
-      [now + 1500, () => { A.hero = 'hurt'; A.flash = 1; A.shake = .6; portrait('hurt'); pop('−1 ♥', '', 'hero'); LL.beep(160, .25); hud(); }],
-      [now + 2100, () => { A.mon = 'idle'; A.mx = 0; A.hero = 'idle'; }]);
-    const tEnd = now + (counter ? 2300 : 1300);
-    A.q.push([tEnd, () => end(win, lose, m)]);
+    if (counter) A.q.push([now + 1150, () => braceStart(m)]);
+    else A.q.push([now + 1300, () => end(win, lose, m)]);
     LL.say((tag ? tag.toLowerCase() + '. ' : '') + (dmg ? fmt(dmg) + ' damage' : 'miss'));
-    if (!win && !lose) msg(`${tag ? tag + '. ' : ''}${dmg ? fmt(dmg) + ' damage.' : 'It slipped past you.'} ${counter ? m.name + ' strikes back.' : ''} ${m.turns - fight.turn} launch${m.turns - fight.turn === 1 ? '' : 'es'} left.`);
+    if (!win && !lose && !counter) msg(`${tag ? tag + '. ' : ''}${dmg ? fmt(dmg) + ' damage.' : 'It slipped past you.'} ${m.turns - fight.turn} launch${m.turns - fight.turn === 1 ? '' : 'es'} left.`);
+    else if (counter) msg(`${tag ? tag + '. ' : ''}${dmg ? fmt(dmg) + ' damage.' : 'It slipped past you.'} ${m.name} rears back to strike…`);
     return true;
+  }
+  // LIMIT BREAK: when a foe strikes back you get a window to launch and blunt the blow.
+  // Timed counter: the foe winds up, the strike lands at a set moment, and only a launch
+  // released inside the window around that moment, at 10,000 or more, turns it back.
+  const WIND_MS = 10000, WIN_MS = 1500, COUNTER_AT = 10000;
+  function braceStart(m) {
+    if (!fight || fight.over) return;
+    const now = performance.now(), strike = now + WIND_MS;
+    fight.brace = { start: now, strike, until: strike + WIN_MS, m, said: {} };
+    A.mon = 'attack'; A.mx = .5; portrait('determined');
+    $('bBrace').hidden = false; $('bBraceTxt').textContent = `Load up. Rip it on “NOW” with ${fmt(COUNTER_AT)}+ to counter.`;
+    msg(`LIMIT BREAK. ${m.name} winds up. Time your launch to the strike, and make it ${fmt(COUNTER_AT)} or more.`);
+    LL.say('Limit break. Load up'); LL.beep(700, .1); setTimeout(() => LL.beep(900, .12), 140);
+  }
+  function braceResolve(sp) {
+    const b = fight && fight.brace; if (!b) return; fight.brace = null; $('bBrace').hidden = true;
+    const m = b.m, now = performance.now(), early = sp != null && now < b.strike - WIN_MS; let res;
+    if (sp == null) res = 'hit'; else if (early) res = 'early'; else if (sp >= COUNTER_AT) res = 'parry'; else res = 'weak';
+    if (res === 'early' || res === 'weak') res = res === 'early' ? 'hit-early' : 'hit-weak';
+    A.q = [[now, () => { A.mon = 'attack'; A.mx = 1; if (res !== 'hit') { A.hero = 'attack'; } }],
+      [now + 300, () => {
+        if (res.startsWith('hit')) { fight.hearts--; if (run) { run.hearts = fight.hearts; run.mom = 0; run.venge = true; } A.hero = 'hurt'; A.flash = 1; A.shake = .6; portrait('hurt'); pop('−1 ♥', sp == null ? 'TOO LATE' : res === 'hit-early' ? 'TOO EARLY' : 'TOO WEAK', 'hero'); LL.beep(160, .25); }
+        else { const back = Math.round(sp * .5); fight.hp = Math.max(0, fight.hp - back); A.mon = 'hurt'; A.shake = 1; burst(34); pop(fmt(back), 'COUNTER', 'mon'); LL.beep(1400, .2); LL.say('Counter'); }
+        hud(); }],
+      [now + 1000, () => { A.mon = 'idle'; A.mx = 0; A.hero = 'idle'; }],
+      [now + 1200, () => { const win = fight.hp <= 0, lose = !win && (fight.hearts <= 0 || fight.turn >= m.turns);
+        if (!win && !lose) { msg(`${res === 'parry' ? `Countered with ${fmt(sp)}. It staggers back.` : sp == null ? 'Too late. It lands.' : res === 'hit-early' ? `Too early, ${fmt(sp)} hit nothing. It lands.` : `On time, but ${fmt(sp)} wasn’t enough. It breaks through.`} ${m.turns - fight.turn} launch${m.turns - fight.turn === 1 ? '' : 'es'} left.`); portrait(fight.hearts < 2 ? 'hurt' : 'neutral'); }
+        end(win, lose, m); }]];
   }
   function end(win, lose, m) {
     if (!win && !lose) { portrait(fight.hearts < 2 ? 'hurt' : 'neutral'); return; }
@@ -101,10 +140,10 @@
       const coins = Math.round(m.reward * (run ? .6 + .1 * run.stage : 1)) + (fight.hearts === 3 && !run ? 20 : 0);
       LL.cfg.wins = [...wins(), { m: m.id, t: Date.now(), coins, launches: fight.turn, run: !!run }]; LL.saveCfg(); LL.refreshGame(true);
       A.fade = 1; A.hero = 'win'; portrait('smile'); burst(40);
-      LL.toast(m.name + ' falls. +' + coins + ' coins');
+      LL.toast(m.name + ' falls. +' + coins + ' aurora');
       if (run) {
         run.coins += coins; run.stage++;
-        msg(`${m.name} falls. Not forever, but tonight you stood against it. +${coins} coins. Choose what you carry into stage ${run.stage}.`);
+        msg(`${m.name} falls. Not forever, but tonight you stood against it. +${coins} aurora. Choose what you carry into stage ${run.stage}.`);
         LL.say(m.name + ' falls. Choose a relic'); offerRelics();
       } else {
         msg(`${m.name} falls in ${fight.turn} launch${fight.turn === 1 ? '' : 'es'}. Not forever, but tonight you stood against it. +${coins} coins${fight.hearts === 3 ? ', flawless' : ''}.${MON[fight.mi + 1] ? ' Next: ' + MON[fight.mi + 1].name + '.' : ''}`);
@@ -115,7 +154,7 @@
       A.hero = 'hurt'; portrait('hurt');
       if (run) {
         const best = Math.max(LL.cfg.bestRun || 0, run.stage - 1); LL.cfg.bestRun = best; LL.saveCfg();
-        msg(`The run ends at stage ${run.stage}. You cleared ${run.stage - 1} stage${run.stage === 2 ? '' : 's'} and earned ${run.coins} coins. Best run: ${best}. Rest, then rise again.`);
+        msg(`The run ends at stage ${run.stage}. You cleared ${run.stage - 1} stage${run.stage === 2 ? '' : 's'} and gathered ${run.coins} aurora. Best run: ${best}. Rest, then rise again.`);
         LL.say('The run ends at stage ' + run.stage); run = null;
       } else { msg(`${m.name} holds, with ${fmt(fight.hp)} left. It doesn’t win. It just isn’t finished. Breathe, reset, go again.`); LL.say('Not yet. Go again'); }
     }
@@ -125,7 +164,7 @@
   function offerRelics() {
     const pool = RELICS.filter(r => !run.relics.includes(r.id)).sort(() => Math.random() - .5).slice(0, 3);
     const box = $('bPick'); box.hidden = false; $('bStart').hidden = true;
-    box.innerHTML = '<h2>Choose a relic</h2><div class="relics">' + pool.map(r => `<button class="relic" data-r="${r.id}"><b>${r.name}</b><small>${r.d}</small></button>`).join('') + '</div>';
+    box.innerHTML = '<h2>Choose a relic</h2><div class="relics">' + pool.map(r => `<button class="relic" data-r="${r.id}">${icon(r.id, 56)}<b>${r.name}</b><small>${r.d}</small></button>`).join('') + '</div>';
   }
   $('bPick').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b || !run) return; run.relics.push(b.dataset.r); if (b.dataset.r === 'heart') run.hearts++; $('bPick').hidden = true; $('bStart').hidden = false; LL.beep(1100, .15); start(); });
   const portrait = p => { const im = $('bPor'); if (im) im.src = 'battle/por_' + p + '.webp'; };
@@ -135,12 +174,12 @@
     $('bHearts').textContent = '♥'.repeat(Math.max(0, hearts)) + '♡'.repeat(Math.max(0, cap - hearts));
     const turns = fight ? fight.turns : m.turns;
     $('bTurns').textContent = (run ? `Stage ${run.stage} · ` : '') + (fight && !fight.over ? `${turns - fight.turn} of ${turns} launches left` : `${turns} launches`);
-    $('bRelics').textContent = run && run.relics.length ? 'Carrying: ' + run.relics.map(id => RELICS.find(r => r.id === id).name).join(', ') : (mode === 'run' ? `Best run: ${LL.cfg.bestRun || 0} stages` : '');
+    $('bRelics').innerHTML = run && run.relics.length ? run.relics.map(id => `<span class="rchip" title="${RELICS.find(r => r.id === id).name}">${icon(id, 30)}</span>`).join('') : (mode === 'run' ? `Best run: ${LL.cfg.bestRun || 0} stages` : '');
     $('bHeroName').textContent = LL.cfg.name || 'Grei';
   }
   function renderList() {
     $('bMons').innerHTML = MON.map((m, i) => { const ok = unlocked(i), beat = wins().filter(w => w.m === m.id).length;
-      return `<button class="mon${i === sel ? ' on' : ''}" data-mi="${i}"${ok && mode === 'hunt' ? '' : ' disabled'}><img src="battle/${m.set}idle.webp" alt=""${ok ? '' : ' style="filter:brightness(0)"'}><span><b>${ok ? m.name : '???'}</b><small>${ok ? m.why : 'Defeat ' + MON[i - 1].name + ' to face it'}</small><small class="st">${ok ? `${fmt(m.hp)} · ${m.turns} launches · ${m.reward} coins${beat ? ` · fallen ${beat}×` : ''}` : ''}</small></span></button>`; }).join('');
+      return `<button class="mon${i === sel ? ' on' : ''}" data-mi="${i}"${ok && mode === 'hunt' ? '' : ' disabled'}><img src="battle/${m.set}idle.webp" alt=""${ok ? '' : ' style="filter:brightness(0)"'}><span><b>${ok ? m.name : '???'}</b><small>${ok ? m.why : 'Defeat ' + MON[i - 1].name + ' to face it'}</small><small class="st">${ok ? `${fmt(m.hp)} · ${m.turns} launches · ${m.reward} aurora${beat ? ` · fallen ${beat}×` : ''}` : ''}</small></span></button>`; }).join('');
   }
   /* ---------- effects in the DOM, shared by every view ---------- */
   let anchors = { mon: [.72, .35], hero: [.3, .4] };
@@ -204,31 +243,53 @@
     s.onload = () => { t3loading = false; build3d(); }; s.onerror = () => { t3loading = false; msg('3D view couldn’t load. Try 2.5D.'); }; document.head.appendChild(s);
   }
   function tex(im) { const t = new THREE.Texture(im); t.needsUpdate = true; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearFilter; return t; }
+  const THEME = { oni: 0xFF9D3B, oniB: 0x6fa8ff, oniS: 0xb9a0ff, oniG: 0x8fdc5a, echo: 0xFF2A1A };
+  function glowTex(inner, outer) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 4, 64, 64, 64); r.addColorStop(0, inner); r.addColorStop(1, outer); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); }
   function build3d() {
-    const host = $('b3d'), r = new THREE.WebGLRenderer({ antialias: true, alpha: false }); r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.setClearColor(0x0B0E16);
+    const host = $('b3d'), r = new THREE.WebGLRenderer({ antialias: true, alpha: false }); r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.setClearColor(0x05070c);
     host.appendChild(r.domElement);
-    const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x0B0E16, 9, 26);
-    const cam = new THREE.PerspectiveCamera(42, 1.6, .1, 100);
-    scene.add(new THREE.HemisphereLight(0x59677D, 0x101522, .9));
-    const lamp = new THREE.PointLight(0xFF9D3B, 1.6, 14); lamp.position.set(0, 4, 1); scene.add(lamp);
-    // tiled rooftop floor drawn from the palette
+    const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x05070c, 10, 30);
+    const cam = new THREE.PerspectiveCamera(42, 1.6, .1, 120);
+    const hemi = new THREE.HemisphereLight(0x59677D, 0x101522, .8); scene.add(hemi);
+    const lamp = new THREE.PointLight(0xFF9D3B, 1.6, 16); lamp.position.set(0, 4.5, 1); scene.add(lamp);
+    const rim = new THREE.DirectionalLight(0x8090b0, .35); rim.position.set(-4, 6, -8); scene.add(rim);
+    // rooftop floor, slightly wet so the lamp catches it
     const fc = document.createElement('canvas'); fc.width = fc.height = 64; const f = fc.getContext('2d');
-    f.fillStyle = '#222B3E'; f.fillRect(0, 0, 64, 64); f.fillStyle = '#2E3A52'; f.fillRect(1, 1, 30, 30); f.fillRect(33, 33, 30, 30); f.fillStyle = '#1A2030'; f.fillRect(33, 1, 30, 30); f.fillRect(1, 33, 30, 30);
-    const ft = new THREE.CanvasTexture(fc); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(14, 14); ft.magFilter = THREE.NearestFilter;
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ map: ft, roughness: .9 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
-    // arena ring
-    const ring = new THREE.Mesh(new THREE.RingGeometry(3.2, 3.4, 48), new THREE.MeshBasicMaterial({ color: 0xFF9D3B, transparent: true, opacity: .5 })); ring.rotation.x = -Math.PI / 2; ring.position.y = .01; scene.add(ring);
-    // skyline cylinder
-    if (IMG.st_skyline) { const st = tex(IMG.st_skyline); st.wrapS = THREE.RepeatWrapping; st.repeat.set(4, 1);
-      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(20, 20, 7, 40, 1, true), new THREE.MeshBasicMaterial({ map: st, transparent: true, side: THREE.BackSide, fog: false })); cyl.position.y = 3; scene.add(cyl); }
+    f.fillStyle = '#1A2030'; f.fillRect(0, 0, 64, 64); f.fillStyle = '#222B3E'; f.fillRect(1, 1, 30, 30); f.fillRect(33, 33, 30, 30); f.fillStyle = '#161b28'; f.fillRect(33, 1, 30, 30); f.fillRect(1, 33, 30, 30);
+    const ft = new THREE.CanvasTexture(fc); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(16, 16); ft.magFilter = THREE.NearestFilter;
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(44, 44), new THREE.MeshStandardMaterial({ map: ft, roughness: .45, metalness: .35 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+    // the cypher ring: an outer line and a slow pulsing inner glow
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xFF9D3B, transparent: true, opacity: .6 });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(3.2, 3.38, 64), ringMat); ring.rotation.x = -Math.PI / 2; ring.position.y = .012; scene.add(ring);
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(3.2, 48), new THREE.MeshBasicMaterial({ map: glowTex('rgba(255,157,59,.35)', 'rgba(255,157,59,0)'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); pool.rotation.x = -Math.PI / 2; pool.position.y = .015; scene.add(pool);
+    // far skyline ring and the foe's street on curved panels behind it
+    let sky = null;
+    if (IMG.st_skyline) { const st = tex(IMG.st_skyline); st.wrapS = THREE.RepeatWrapping; st.repeat.set(5, 1);
+      sky = new THREE.Mesh(new THREE.CylinderGeometry(26, 26, 8, 48, 1, true), new THREE.MeshBasicMaterial({ map: st, transparent: true, side: THREE.BackSide, fog: false, color: 0x9aa4b8 })); sky.position.y = 3.2; scene.add(sky); }
+    const streets = [];
+    ['corner', 'alley', 'boulevard'].forEach((k, i) => { const im = IMG['st_' + k]; if (!im) return; const t = tex(im), w = 12, h = w * im.height / im.width;
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, color: 0x7a8090 })); const a = -0.9 + i * 0.9, R = 15;
+      pl.position.set(Math.sin(a) * R, h / 2 - .2, -Math.cos(a) * R); pl.lookAt(0, h / 2, 0); scene.add(pl); streets.push(pl); });
+    // moon with halo
+    const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('rgba(232,228,220,1)', 'rgba(232,228,220,0)'), fog: false, transparent: true, depthWrite: false })); moon.scale.set(5, 5, 1); moon.position.set(-10, 13, -22); scene.add(moon);
+    // searchlights sweeping the sky
+    const beams = [-1, 1].map(sd => { const g = new THREE.ConeGeometry(1.6, 26, 20, 1, true); g.translate(0, -13, 0); const b = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xE8E4DC, transparent: true, opacity: .05, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+      const piv = new THREE.Object3D(); piv.position.set(sd * 14, -1, -18); piv.add(b); scene.add(piv); return piv; });
     // rooftop props
-    const pm = new THREE.MeshStandardMaterial({ color: 0x41516D, roughness: .8 });
-    [[-6, -4, 1.4, 1, 1.2], [6.5, -3, 1, 1.6, 1], [-4, 5, 2, .8, 1], [5, 5, 1.2, 1.2, 1.2]].forEach(([x, z, w, h, d]) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), pm); b.position.set(x, h / 2, z); scene.add(b); });
+    const pm = new THREE.MeshStandardMaterial({ color: 0x2E3A52, roughness: .7, metalness: .2 });
+    [[-6, -4, 1.4, 1, 1.2], [6.5, -3, 1, 1.6, 1], [-4.5, 5, 2, .8, 1], [5, 5, 1.2, 1.2, 1.2], [-8, 1, .3, 3.4, .3], [8.5, 2, .3, 2.8, .3]].forEach(([x, z, w, h, d]) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), pm); b.position.set(x, h / 2, z); scene.add(b); });
+    [[-8, 3.5, 1], [8.5, 2.9, 2]].forEach(([x, y, z]) => { const l = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('rgba(255,42,26,1)', 'rgba(255,42,26,0)'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); l.scale.set(.7, .7, 1); l.position.set(x, y, z); scene.add(l); });
+    // embers / ash rising through the night
+    const N = 260, eg = new THREE.BufferGeometry(), ep = new Float32Array(N * 3), ev = [];
+    for (let i = 0; i < N; i++) { ep[i * 3] = (Math.random() - .5) * 26; ep[i * 3 + 1] = Math.random() * 10; ep[i * 3 + 2] = (Math.random() - .5) * 26; ev.push(.3 + Math.random() * .7); }
+    eg.setAttribute('position', new THREE.Float32BufferAttribute(ep, 3));
+    const embers = new THREE.Points(eg, new THREE.PointsMaterial({ color: 0xFF9D3B, size: .09, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending })); scene.add(embers);
     const mkCard = () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .4, side: THREE.DoubleSide })); scene.add(m); return m; };
-    const blob = () => { const s = new THREE.Mesh(new THREE.CircleGeometry(.6, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .45 })); s.rotation.x = -Math.PI / 2; s.position.y = .02; scene.add(s); return s; };
+    const blob = () => { const s = new THREE.Mesh(new THREE.CircleGeometry(.6, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .5 })); s.rotation.x = -Math.PI / 2; s.position.y = .02; scene.add(s); return s; };
     const sparkGeo = new THREE.BufferGeometry(); sparkGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(60 * 3), 3));
-    const sparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({ color: 0xF2C98A, size: .12 })); scene.add(sparks);
-    T = { r, scene, cam, hero: mkCard(), mon: mkCard(), hs: blob(), ms: blob(), sparks, texCache: new Map(), lamp };
+    const sparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({ color: 0xF2C98A, size: .14, blending: THREE.AdditiveBlending, transparent: true })); scene.add(sparks);
+    T = { r, scene, cam, hemi, hero: mkCard(), mon: mkCard(), hs: blob(), ms: blob(), sparks, texCache: new Map(), lamp, ringMat, pool, sky, beams, embers, ev, streets,
+      cp: new THREE.Vector3(6, 2.2, 6), ct: new THREE.Vector3(0, 1.1, 0), fov: 42, roll: 0, shot: '', cutAt: 0, idleShot: 0, idleAt: 0, bolt: 0, nextBolt: performance.now() + 5000 };
     resize3d();
   }
   function setCard(card, im, h, flip) {
@@ -237,18 +298,54 @@
     const w = h * im.width / im.height; card.scale.set(flip ? -w : w, h, 1);
   }
   function resize3d() { if (!T) return; const host = $('bStage'), w = host.clientWidth, h = host.clientHeight; T.r.setSize(w, h); T.cam.aspect = w / h; T.cam.updateProjectionMatrix(); }
+  // The director: picks a shot from what's happening. Action shots cut hard; idle shots drift.
+  function direct(now, hx, mx) {
+    const t = now / 1000, V = (x, y, z) => new THREE.Vector3(x, y, z);
+    let shot, pos, tgt, fov, roll = 0;
+    if (A.hero === 'walk' || A.hero === 'attack') { shot = 'charge'; pos = V(hx - 2.2, .9, 2.4); tgt = V(mx, 1.5, 0); fov = 36; roll = .04; }
+    else if (A.mon === 'hurt' && A.shake > .25) { shot = 'impact'; pos = V(mx - 1.6, 1.4 + Math.sin(t * 40) * .03, 2.3); tgt = V(mx, 1.6, 0); fov = 28; roll = -.07; }
+    else if (A.mon === 'attack') { shot = 'reverse'; pos = V(mx + 2, 1.8, -2.6); tgt = V(hx, 1.2, 0); fov = 40; roll = .03; }
+    else if (A.hero === 'hurt' && !(fight && fight.over)) { shot = 'hit'; pos = V(hx + .6, .8, 2.3); tgt = V(hx, 1.3, 0); fov = 32; roll = -.05; }
+    else if (fight && fight.over && fight.result === 'win') { shot = 'victory'; const a = t * .45; pos = V(hx + Math.sin(a) * 3, .6, Math.cos(a) * 3); tgt = V(hx, 1.6, 0); fov = 38; }
+    else if (fight && fight.over) { shot = 'defeat'; pos = V(hx - .5, 4.5, 3); tgt = V(hx, .6, 0); fov = 34; }
+    else {
+      if (now - T.idleAt > 7000) { T.idleShot = (T.idleShot + 1) % 4; T.idleAt = now; }
+      shot = 'idle' + T.idleShot;
+      if (T.idleShot === 0) { const a = -0.55 + Math.sin(t * .2) * .4; pos = V(Math.sin(a) * 7.6, 2.3, Math.cos(a) * 7.6); tgt = V(0, 1.2, 0); fov = 42; }
+      else if (T.idleShot === 1) { pos = V(7 + Math.sin(t * .3), 6.5, 7); tgt = V(0, .9, 0); fov = 30; }
+      else if (T.idleShot === 2) { pos = V(-1 + Math.sin(t * .25) * 2.5, .45, 5.6); tgt = V(0, 1.5, 0); fov = 50; roll = .02; }
+      else { pos = V(hx - 1.4, 1.5, -2.2); tgt = V(mx, 1.6, .5); fov = 44; }
+    }
+    const action = !shot.startsWith('idle');
+    if (shot !== T.shot) { if (action && shot !== 'victory') { T.cp.copy(pos); T.ct.copy(tgt); T.fov = fov + 6; T.roll = roll; } T.shot = shot; T.cutAt = now; }
+    const k = action ? .14 : .025;
+    T.cp.lerp(pos, k); T.ct.lerp(tgt, k); T.fov += (fov - T.fov) * (action ? .2 : .03); T.roll += (roll - T.roll) * .1;
+    T.cam.position.copy(T.cp); T.cam.fov = T.fov; T.cam.updateProjectionMatrix(); T.cam.lookAt(T.ct); T.cam.rotateZ(T.roll);
+    $('bStage').classList.toggle('cine', action);
+  }
   function draw3d(now, m) {
     if (!T) return; const t = now / 1000;
-    const ang = -0.55 + Math.sin(t * .25) * .35 + (A.shake > .3 ? .08 : 0), dist = A.shake > .3 ? 6.6 : 7.4;
-    T.cam.position.set(Math.sin(ang) * dist, 2.2, Math.cos(ang) * dist); T.cam.lookAt(0, 1.1, 0);
-    const hx = -1.6 + A.hx * 1.6, mx = 1.6 - A.mx * 1.4;
+    const hx = -1.6 + A.hx * 1.7, mx = 1.6 - A.mx * 1.4;
+    direct(now, hx, mx);
+    const col = THEME[m.id] || 0xFF9D3B;
     setCard(T.hero, heroImg(A.hero), 2.3, true); setCard(T.mon, monImg(m, A.mon), m.boss ? 2.6 : 2.8, false);
     T.hero.position.set(hx, T.hero.scale.y / 2, .2); T.mon.position.set(mx, T.mon.scale.y / 2, -.2);
-    T.mon.material.opacity = A.fade; T.hs.position.x = hx; T.ms.position.x = mx;
+    T.mon.material.opacity = A.fade; T.mon.material.alphaTest = A.fade < 1 ? 0 : .4; T.hs.position.x = hx; T.ms.position.x = mx;
     [T.hero, T.mon].forEach(c => { c.rotation.y = Math.atan2(T.cam.position.x - c.position.x, T.cam.position.z - c.position.z); });
-    T.lamp.intensity = 1.4 + Math.sin(t * 3) * .15 + (A.flash > .3 ? 1.5 : 0);
+    // lighting, ring and embers take the foe's colour
+    T.lamp.color.setHex(col); T.ringMat.color.setHex(col); T.embers.material.color.setHex(col);
+    T.lamp.intensity = 1.5 + Math.sin(t * 3) * .15 + (A.flash > .3 ? 1.6 : 0) + (A.shake > .3 ? .8 : 0);
+    T.ringMat.opacity = .45 + Math.sin(t * 2) * .15; T.pool.material.opacity = .7 + Math.sin(t * 1.3) * .3;
+    // lightning: rare, sudden
+    if (now > T.nextBolt) { T.bolt = 1; T.nextBolt = now + 6000 + Math.random() * 9000; }
+    T.bolt *= .86; T.hemi.intensity = .8 + T.bolt * 2.2 * (Math.random() < .6 ? 1 : .3);
+    if (T.sky) { T.sky.rotation.y = t * .01; T.sky.material.color.setScalar(.6 + T.bolt * .9); }
+    T.beams.forEach((b, i) => { b.rotation.z = Math.sin(t * .35 + i * 2) * .45 + (i ? -.2 : .2); b.rotation.x = Math.cos(t * .27 + i) * .25; });
+    const ep = T.embers.geometry.attributes.position, ea = ep.array;
+    for (let i = 0; i < T.ev.length; i++) { ea[i * 3 + 1] += T.ev[i] * .012; ea[i * 3] += Math.sin(t + i) * .004; if (ea[i * 3 + 1] > 10) { ea[i * 3 + 1] = 0; ea[i * 3] = (Math.random() - .5) * 26; ea[i * 3 + 2] = (Math.random() - .5) * 26; } }
+    ep.needsUpdate = true;
     const pos = T.sparks.geometry.attributes.position, ar = pos.array;
-    for (let i = 0; i < 60; i++) { const p = A.sparks[i]; if (p) { const k = (now - p.t0) / 1000; ar[i * 3] = mx + Math.cos(p.a) * p.v * k * 2; ar[i * 3 + 1] = 1.4 + Math.sin(p.a) * p.v * k * 2 - k * k * 2; ar[i * 3 + 2] = Math.sin(p.a * 3) * .4; } else { ar[i * 3 + 1] = -9; } }
+    for (let i = 0; i < 60; i++) { const p = A.sparks[i]; if (p) { const k = (now - p.t0) / 1000; ar[i * 3] = mx + Math.cos(p.a) * p.v * k * 2.4; ar[i * 3 + 1] = 1.5 + Math.sin(p.a) * p.v * k * 2.4 - k * k * 2; ar[i * 3 + 2] = Math.sin(p.a * 3) * .6; } else { ar[i * 3 + 1] = -9; } }
     pos.needsUpdate = true;
     T.r.render(T.scene, T.cam);
     const pr = v => { v.project(T.cam); return [(v.x + 1) / 2, (1 - v.y) / 2]; };
@@ -260,6 +357,14 @@
     requestAnimationFrame(frame);
     const sec = $('tab-battle'); if (!sec || sec.hidden || !ready) return;
     while (A.q.length && A.q[0][0] <= now) A.q.shift()[1]();
+    if (fight && fight.brace) { const b = fight.brace, toStrike = b.strike - now, tot = b.until - b.start;
+      $('bBraceBar').style.left = Math.min(100, (now - b.start) / tot * 100) + '%';
+      const inWin = Math.abs(toStrike) <= WIN_MS; $('bBrace').classList.toggle('now', inWin);
+      $('bBraceSec').textContent = inWin ? 'NOW!' : toStrike > 0 ? Math.ceil(toStrike / 1000) + '…' : '';
+      [3, 2, 1].forEach(k => { if (toStrike <= k * 1000 && !b.said[k]) { b.said[k] = 1; LL.beep(660, .12); LL.say(String(k)); } });
+      if (toStrike <= 0 && !b.said.now) { b.said.now = 1; LL.beep(1250, .3); LL.say('Now'); }
+      if (now > b.until) braceResolve(null); }
+    { const mm = MON[fight ? fight.mi : sel], face = 'battle/' + mm.set.replace('_', '') + '_face_' + (A.mon === 'hurt' ? 'hurt' : A.mon === 'attack' ? 'attack' : 'idle') + '.webp', fp = $('bFoePor'); if (fp && fp.getAttribute('src') !== face) fp.setAttribute('src', face); }
     A.shake *= .9; A.flash *= .9; if (fight && fight.over && fight.result === 'win') A.fade = Math.max(0, A.fade - .02);
     const m = MON[fight ? fight.mi : sel], stage = $('bStage');
     const sx = (Math.random() - .5) * 10 * A.shake, sy = (Math.random() - .5) * 6 * A.shake;
@@ -290,10 +395,10 @@
   $('bMode').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m; run = null; fight = null; A.fade = 1; A.hero = 'idle'; $('bPick').hidden = true; $('bStart').hidden = false; $('bStart').textContent = mode === 'run' ? 'Begin run' : 'Fight';
     document.querySelectorAll('#bMode button').forEach(x => x.classList.toggle('on', x === b)); if (mode === 'run') sel = 0; renderList(); hud();
     msg(mode === 'run' ? 'A run: face each foe in turn. Between stages, choose a relic that bends the rules. Foes grow stronger each stage. One run ends when your hearts do.' : `Choose a foe. ${MON[sel].why}`); });
-  $('bManual').addEventListener('submit', e => { e.preventDefault(); const v = +$('bIn').value; if (!(v > 0 && v < 30000)) return; if (!fight || fight.over) start(); LL.afterLaunch(LL.addShot(v, { src: 'manual' })); $('bIn').value = ''; });
+  $('bManual').addEventListener('submit', e => { e.preventDefault(); const v = +$('bIn').value; if (!(v > 0 && v < 30000)) return; if (!$('bPick').hidden) { msg('Choose a relic first, then launch.'); return; } if (!fight || (fight.over && !fight.brace)) start(); LL.afterLaunch(LL.addShot(v, { src: 'manual' })); $('bIn').value = ''; });
   window.LLBattle = {
     render() { renderList(); hud(); setView(view); if (!fight) msg(`Pick a monster and tap Fight. Every real launch is an attack: your launch power is the damage. ${MON[sel].note}`); },
-    onLaunch(s, isPB) { const sec = $('tab-battle'); if (!sec || sec.hidden || s.warm) return; if (!fight || fight.over) start(); hit(s.sp, isPB); },
+    onLaunch(s, isPB) { const sec = $('tab-battle'); if (!sec || sec.hidden || s.warm) return; if (!$('bPick').hidden) { msg('Choose a relic first, then launch.'); return; } if (fight && fight.brace) { braceResolve(s.sp); return; } if (!fight || fight.over) start(); hit(s.sp, isPB); },
     quick() { const i = MON.map((_, k) => k).filter(unlocked).pop(); sel = i; start(); }
   };
 })();
