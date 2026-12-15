@@ -9,7 +9,8 @@
 
   /* ---------- Kill Zone ---------- */
   const HALF = 75, LO = 4000, HI = 15000, CHAIN = 4, CHUNK = .2, zones = {}, runs = {}, boss = {};
-  const tip = k => !boss[k] ? 'Land your launch in the gold for a one-hit kill' : runs[k] ? `${runs[k]} in a row. ${CHAIN - runs[k]} more for a Kill Chain` : `Gold takes ${CHUNK * 100}% of its health. ${CHAIN} in a row finishes it`;
+  let charged = false;
+  const tip = k => charged ? 'BEY LOADED. GET SET!' : !boss[k] ? 'Land your launch in the gold for a one-hit kill' : runs[k] ? `${runs[k]} in a row. ${CHAIN - runs[k]} more for a Kill Chain` : `Gold takes ${CHUNK * 100}% of its health. ${CHAIN} in a row finishes it`;
   const pos = v => Math.max(0, Math.min(100, (v - LO) / (HI - LO) * 100));
   function roll(k) {
     // sits around what this player really launches, so it is always within reach
@@ -19,7 +20,7 @@
   }
   function paint(el, k) {
     if (!el || !LL()) return; const c = zones[k] || roll(k);
-    if (!el.firstChild) el.innerHTML = '<div class="kzh"><b>KILL ZONE</b><span class="kzr"></span></div><div class="kzb"><i class="kzz"></i><i class="kzc sweep"></i></div><div class="kzt"><span></span><em></em><span></span></div>';
+    if (!el.querySelector('.kzh')) el.insertAdjacentHTML('afterbegin', '<div class="kzh"><b>KILL ZONE</b><span class="kzr"></span></div><div class="kzb"><i class="kzz"></i><i class="kzc sweep"></i></div><div class="kzt"><span></span><em></em><span></span></div>');
     el.querySelector('.kzh b').innerHTML = 'KILL ZONE' + (boss[k] ? '<u>' + Array.from({ length: CHAIN }, (_, i) => `<i class="${i < (runs[k] || 0) ? 'on' : ''}"></i>`).join('') + '</u>' : '');
     if (!el._t) el.querySelector('em').textContent = tip(k);
     el.querySelector('.kzr').textContent = `${fmt(c - HALF)} – ${fmt(c + HALF)} RPM`;
@@ -30,7 +31,7 @@
   function strike(el, k, sp) {
     const c = zones[k] || roll(k), off = Math.abs(sp - c), hit = off <= HALF; roll(k);
     runs[k] = hit ? (runs[k] || 0) + 1 : 0; const n = runs[k], chain = hit && boss[k] && n >= CHAIN; if (chain) runs[k] = 0;
-    if (el && el.firstChild) {
+    if (el && el.querySelector('.kzc')) {
       const cur = el.querySelector('.kzc'), say = el.querySelector('em'); cur.classList.remove('sweep'); cur.style.left = pos(sp) + '%'; el.classList.toggle('hit', hit);
       el.querySelectorAll('u i').forEach((x, i) => x.classList.toggle('on', i < n));
       say.textContent = hit ? `${fmt(sp)}. ${chain ? 'KILL CHAIN' : boss[k] ? n + ' in a row' : 'ONE-HIT KILL'}` : `${fmt(sp)} · ${fmt(off - HALF)} ${sp < c ? 'under' : 'over'}`;
@@ -39,8 +40,19 @@
     if (hit) [1200, 1600, 2000, 2400].slice(0, boss[k] ? n : 4).forEach((f, i) => setTimeout(() => LL().beep(f, .14), i * 70));
     return { hit, n, kill: hit && (!boss[k] || chain), chain, chunk: hit && boss[k] && !chain ? CHUNK : 0 };
   }
+  // the Battle Pass feels a Bey click in: the bar powers up until the launch, so you know it's live
+  function charge(on) {
+    if (on === charged) return; charged = on;
+    document.querySelectorAll('.kz').forEach(el => {
+      if (on && !el.querySelector('.kzf')) { const f = document.createElement('div'); f.className = 'kzf'; f.innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="left:${(i + .5) / 16 * 100 - 1}%;animation-delay:-${(i * 37 % 80) / 100}s;height:${22 + i * 53 % 22}px"></i>`).join(''); el.append(f); }
+      el.classList.toggle('charged', on); if (!on) { el.classList.remove('fired'); void el.offsetWidth; el.classList.add('fired'); }
+      const k = el.id === 'olKill' ? 'team' : 'solo', t = el.querySelector('em'); if (t && (on || !el._t)) t.textContent = tip(k);
+    });
+    ['bStage', 'olBoss'].forEach(id => $(id) && $(id).classList.toggle('charged', on));
+    const seen = [...document.querySelectorAll('.kz')].some(e => e.offsetParent); if (on && seen) [220, 330, 440, 660, 880, 1320].forEach((f, i) => setTimeout(() => charged && LL().beep(f, .09), i * 65));
+  }
   // a new fight starts the chain again
-  function setup(el, k, isBoss) { boss[k] = !!isBoss; runs[k] = 0; if (el) { clearTimeout(el._t); el._t = 0; el.classList.remove('hit'); if (el.firstChild) { const c = el.querySelector('.kzc'); c.classList.add('sweep'); c.style.left = ''; } paint(el, k); } }
+  function setup(el, k, isBoss) { boss[k] = !!isBoss; runs[k] = 0; if (el) { clearTimeout(el._t); el._t = 0; el.classList.remove('hit'); if (el.querySelector('.kzc')) { const c = el.querySelector('.kzc'); c.classList.add('sweep'); c.style.left = ''; } paint(el, k); } }
 
   /* ---------- a foe wears its damage: darker, then cracked and glowing ---------- */
   const wearAt = p => p > .75 ? 0 : p > .5 ? 1 : p > .2 ? 2 : 3, wornC = new Map();
@@ -145,5 +157,5 @@
     if (!el || !window.LLBattle) return; const B = bag(), all = Object.values(KEEP).flat(), got = all.filter(k => B.k[k[0]]).length;
     el.innerHTML = `<summary>Loot bag · ${got} of ${all.length} keepsakes found</summary>` + LLBattle.foes.map(f => `<p>${f.name}</p><div class="lts">${KEEP[f.id].map(k => B.k[k[0]] ? tile(k[3], COL[k[2]], k[1], cap(k[2]) + ' · ×' + B.k[k[0]]) : tile(k[3], '#3a3d52', '???', cap(k[2]), 'no')).join('')}</div>`).join('');
   }
-  window.LLLoot = { busy: () => !!live, setup, worn, wearAt, paint, strike, zone: k => zones[k] || roll(k), open, burst, collection, clear(el) { if (live) live.stop(); if (el) el.hidden = true; }, has: id => !!bag().g[id] };
+  window.LLLoot = { busy: () => !!live, charge, setup, worn, wearAt, paint, strike, zone: k => zones[k] || roll(k), open, burst, collection, clear(el) { if (live) live.stop(); if (el) el.hidden = true; }, has: id => !!bag().g[id] };
 })();

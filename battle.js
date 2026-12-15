@@ -583,9 +583,11 @@
     $('bRelics').innerHTML = run && run.relics.length ? run.relics.map(id => `<span class="rchip" title="${RELICS.find(r => r.id === id).name}">${icon(id, 30)}</span>`).join('') : (mode === 'run' ? `Best run: ${LL.cfg.bestRun || 0} stages` : '');
     $('bHeroName').textContent = LL.cfg.name || 'Grei'; aimUI(); comboUI();
     const lim = fight ? fight.limit : (run ? run.limit : 0); $('bLim').style.width = lim + '%'; $('bLim').parentNode.classList.toggle('full', lim >= 100);
+    { const sg = $('bStage'), p = hp / max, c = p > .5 ? 1 : p > .2 ? 2 : 3, plain = !['gauntlet', 'oneshot', 'rhythm'].includes(mode); sg.style.setProperty('--lim', mode === 'rush' ? 0 : lim); sg.classList.toggle('limfull', lim >= 100 && mode !== 'rush'); sg.classList.toggle('isboss', mode === 'boss'); sg.dataset.cond = plain ? c : 1;
+      $('bCond').textContent = !plain ? '' : hp <= 0 ? 'Defeated' : fight && fight.boss ? `Phase ${fight.phase}${fight.rule ? ' · ' + fight.rule.name : ''}` : p > .75 ? '' : p > .5 ? 'Wounded' : p > .2 ? 'Cracking' : 'About to fall'; }
     $('bLimit').hidden = !(fight && !fight.over && lim >= 100 && !fight.brace && !fight.chain && !fight.ssj);
     $('bAscend').hidden = !(fight && !fight.over && !fight.ascended && fight.turn >= 1 && !fight.brace && !fight.chain && !fight.ssj);
-    if (fight && fight.boss && !fight.over) $('bTurns').textContent = `Phase ${fight.phase}${fight.rule ? ' · ' + fight.rule.name : ''} · ${fight.turns - fight.turn} launches left`;
+    if (fight && fight.boss && !fight.over) $('bTurns').textContent = `${fight.turns - fight.turn} launches left`;
     if (bz.lv && fight && !fight.over) $('bTurns').textContent = `🔥 BERSERK ${bz.lv} ×${bzMult(bz.lv).toFixed(2).replace(/0$/, '')} · ` + $('bTurns').textContent;
     const pure = mode === 'gauntlet' || mode === 'rush' || mode === 'oneshot' || mode === 'rhythm';
     if (mode === 'rhythm') { ['bLimit', 'bAscend'].forEach(id => $(id).hidden = true); $('bTurns').textContent = rh ? `Round ${rh.round + 1} · ${rh.score} pts` : `Best: ${LL.cfg.bestRhythm || 0} pts`; $('bHpTxt').textContent = rh ? `${3 - rh.misses} miss${3 - rh.misses === 1 ? '' : 'es'} left` : ''; $('bHp').style.width = rh ? ((3 - rh.misses) / 3 * 100) + '%' : '100%'; $('bLim').parentNode.style.visibility = 'hidden'; } $('bAim').hidden = $('bAimHelp').hidden = pure; if (window.LLLoot) { $('bKill').hidden = pure; const kb = mode === 'boss' ? 'boss' : 'foe', kf = kb + (fight ? fight.kid = fight.kid || Math.random() : ''); if (!pure && $('bKill').dataset.f !== kf) { $('bKill').dataset.f = kf; LLLoot.setup($('bKill'), 'solo', kb === 'boss'); } } if ($('bCombo')) $('bCombo').hidden = pure;
@@ -602,7 +604,7 @@
     const fx = $('bFx'), d = document.createElement('div'); d.className = 'dmg' + (tag ? ' crit' : '') + (who === 'hero' ? ' hurt' : '');
     d.innerHTML = (tag ? `<small>${tag}</small>` : '') + text; let [x, y] = anchors[who];
     // keep numbers on screen and clear of the HUD box at the top
-    const stg = $('bStage'), hb = stg && stg.querySelector('.bhud'); if (stg && hb) { const sr = stg.getBoundingClientRect(), r = hb.getBoundingClientRect(); if (sr.height) y = Math.max(y, (r.bottom - sr.top + 6) / sr.height); }
+    const stg = $('bStage'), hb = stg && stg.querySelector('.bfoe'); if (stg && hb) { const sr = stg.getBoundingClientRect(), r = hb.getBoundingClientRect(); if (sr.height) y = Math.max(y, (r.bottom - sr.top + 6) / sr.height); }
     if (!isFinite(x) || !isFinite(y)) [x, y] = who === 'hero' ? [.3, .4] : [.7, .4]; x = Math.min(.85, Math.max(.15, x + (Math.random() - .5) * .08)); y = Math.min(.75, y);
     d.style.left = (x * 100) + '%'; d.style.top = (y * 100) + '%'; fx.appendChild(d); setTimeout(() => d.remove(), 1600);
   }

@@ -70,6 +70,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-15, Claude, v64: Foe health bar across the top of the stage, small player display in the corner, clear background, and a Kill Zone power-up when a Bey is loaded. For art: `_face_` images now show at 40px in the top left, and the player portrait is a 36px circle.
 - 2026-12-15, Claude, v63: Tournament log, test sessions and Matchups by bey and RPM. Added the art library step to `ART.md`.
 - 2026-12-15, Claude, v62: Kill Zone now takes 20% of a boss's health, and four in a row is a Kill Chain that finishes it. Added hit-stop, boss damage looks, rarity glow and this file.
 - 2026-12-15, Claude, v61: Kill Zone, boss explosion and loot.
