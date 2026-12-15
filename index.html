@@ -314,6 +314,9 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 .rushc span{display:block;font:700 12px Rajdhani,Inter,sans-serif;letter-spacing:.18em;color:#ffd0f4}.rushc i{display:block;height:4px;margin-top:4px;margin-left:auto;background:linear-gradient(90deg,#3df5ff,#ff4fd8);border-radius:3px;transition:width .2s linear}
 .rushc.fever b{background:linear-gradient(180deg,#fff,#ffd23f);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 14px rgba(255,184,0,.9));animation:fvr .4s ease-in-out infinite alternate}.rushc.fever span{color:#ffe08a}@keyframes fvr{to{transform:scale(1.08)}}
 .seg.wide button{padding:6px 6px!important}
+.ideas{display:grid;gap:8px}.idea{border-radius:var(--r);padding:12px 14px;background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--edge) border-box;border:1px solid transparent}
+.idea summary{list-style:none;cursor:pointer;display:grid;gap:3px}.idea summary::-webkit-details-marker{display:none}.idea summary b{font:700 18px Cinzel,serif;color:#fff}.idea summary span{font-size:14px;color:#d6d3ef}.idea summary em{font:700 11px Rajdhani,Inter,sans-serif;font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--a1)}
+.idea p{font-size:14px;color:#c9c5e6;margin:8px 0}.idea.starred{background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(135deg,#FFD27A,#ff6fd8) border-box}.idea[open] summary b::after{content:' ▾';color:var(--a1)}
 </style>
 
 <div class="wrap">
@@ -328,7 +331,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
     <div class="home">
       <button class="hb hb-main" data-go="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span><b>Practice</b><small>Connect your Battle Pass and launch</small></span></button>
       <button class="hb hb-main hb-battle" data-go="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg><span><b>Battle</b><small>Your launch power is your damage. Stand against what you won’t accept.</small></span></button>
-      <button class="hb" data-go="locker"><svg viewBox="0 0 24 24"><path d="M8 3l4 3 4-3 4 4-3 3v11H7V10L4 7z"/></svg><span><b>Locker</b><small>Your aurora unlocks looks, moves and stages</small></span></button>
+      <button class="hb" data-go="ideas"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg><span><b>Game ideas</b><small>Browse what could come next, star your favourites</small></span></button><button class="hb" data-go="locker"><svg viewBox="0 0 24 24"><path d="M8 3l4 3 4-3 4 4-3 3v11H7V10L4 7z"/></svg><span><b>Locker</b><small>Your aurora unlocks looks, moves and stages</small></span></button>
       <button class="hb" data-go="medals"><svg viewBox="0 0 24 24"><circle cx="12" cy="15" r="5"/><path d="M9 10 6 3h4l2 4 2-4h4l-3 7"/></svg><span><b>Medals</b><small>Badges you’ve earned</small></span></button>
       <button class="hb" data-go="coach"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>Coach</b><small>Warm-up and launch cues</small></span></button>
       <button class="hb" data-go="lab"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg><span><b>Test lab</b><small>Decode more from the Battle Pass</small></span></button>
@@ -429,7 +432,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v12.15-l</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v12.15-m</p>
     <p class="mute" id="labConn" style="margin:-6px 0 12px"></p>
     <div class="panel">
       <h2>Guided tests</h2>
@@ -472,6 +475,12 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
     <div class="panel"><button class="pri" id="btnLabCopy">Copy lab results for Claude</button><p class="mute" id="labCopyMsg" style="font-size:14px;margin:8px 0 0"></p><textarea id="labOut" hidden readonly style="margin-top:8px"></textarea></div>
   </section>
 
+  <section id="tab-ideas" hidden>
+    <h1>Game ideas</h1>
+    <p class="mute" style="margin:-6px 0 12px">Ideas for what to build next. Tap one to read more, and star the ones you want. Tell Claude which to build.</p>
+    <div class="ideas"><details class="idea" data-id="rhythm"><summary><b>Rhythm mode</b><span>A foe beats out a pattern like soft, soft, hard. You rip it back on the beat.</span><em>Timing · control</em></summary><p>Trains timing and power control together. Each beat has a window like the Limit Break, and the pattern gets longer as you go.</p><button class="small ideaVote" data-id="rhythm">☆ I want this</button></details><details class="idea" data-id="phases"><summary><b>Boss phases</b><span>At half HP a boss transforms: new look, new rules, new music, a dramatic cut-in.</span><em>Bosses · drama</em></summary><p>Phase 2 might only take hits above 10,000, or flip to Gauntlet-style ranges. Makes every boss a story.</p><button class="small ideaVote" data-id="phases">☆ I want this</button></details><details class="idea" data-id="mirror"><summary><b>Mirror match</b><span>A shadow Grei copies your last few launches.</span><em>Variety · control</em></summary><p>To beat it you have to break your own patterns: vary your power on purpose instead of ripping the same way every time.</p><button class="small ideaVote" data-id="mirror">☆ I want this</button></details><details class="idea" data-id="weak"><summary><b>Weak points</b><span>A glowing weak spot moves between head, arms and legs each turn.</span><em>Aim · precision</em></summary><p>Aim at it for bonus damage. Ties into the Aim buttons and their power ranges.</p><button class="small ideaVote" data-id="weak">☆ I want this</button></details><details class="idea" data-id="stagger"><summary><b>Stagger gauge</b><span>Steady hits fill a break meter, like Final Fantasy XIII.</span><em>Consistency</em></summary><p>Once the foe is broken, every hit does double for a few turns. Rewards consistency over one lucky rip.</p><button class="small ideaVote" data-id="stagger">☆ I want this</button></details><details class="idea" data-id="moves"><summary><b>More combo moves</b><span>Longer four-rip combos like S M M H that unlock as you level.</span><em>Combos · discovery</em></summary><p>Secret combos you find by experimenting, each with its own skill and cut-in.</p><button class="small ideaVote" data-id="moves">☆ I want this</button></details><details class="idea" data-id="daily"><summary><b>Daily challenge</b><span>One fixed foe and goal each day, like land 3 rips between 8,200 and 8,700.</span><em>Routine · streaks</em></summary><p>A streak reward for every day in a row. Quick, the same for everyone, good for a routine.</p><button class="small ideaVote" data-id="daily">☆ I want this</button></details><details class="idea" data-id="summons"><summary><b>Summons</b><span>Collect spirit allies, like an aurora fox or a storm crow.</span><em>Collection</em></summary><p>Call one in with a special combo for a big assist attack. Unlock them with aurora.</p><button class="small ideaVote" data-id="summons">☆ I want this</button></details><details class="idea" data-id="story"><summary><b>Story mode</b><span>Short scenes between foes about why Grei fights.</span><em>Story · meaning</em></summary><p>Told through portraits and narration, in the serious tone of the monsters: cruelty, silence, chains, hatred, old wounds.</p><button class="small ideaVote" data-id="story">☆ I want this</button></details><details class="idea" data-id="gear"><summary><b>Gear that changes play</b><span>Locker items that change the rules.</span><em>Locker · builds</em></summary><p>A scarf that widens Gauntlet ranges, a bracer that makes hard rips count from 9,000, a charm that extends chains in Rush.</p><button class="small ideaVote" data-id="gear">☆ I want this</button></details><details class="idea" data-id="replay"><summary><b>Photo mode and replays</b><span>Save a clip or still of your best hits and Bankai moments.</span><em>Sharing</em></summary><p>Share them, or keep a highlight reel of your records.</p><button class="small ideaVote" data-id="replay">☆ I want this</button></details><details class="idea" data-id="versus"><summary><b>Two-player hot-seat</b><span>You and a friend take turns ripping.</span><em>Friends · tournament</em></summary><p>Against the same foe, or head to head: closest to a target, highest chain, best Gauntlet.</p><button class="small ideaVote" data-id="versus">☆ I want this</button></details></div>
+    <p class="mute" id="ideaPicks" style="margin-top:12px;font-size:14px"></p>
+  </section>
   <section id="tab-battle" hidden>
     <div class="bhead"><h1>Battle</h1><div class="seg" id="bView"><button data-v="2d">2D</button><button data-v="25d">2.5D</button><button data-v="3d">3D</button></div></div>
     <div class="bconn"><span id="bConnTxt">Battle Pass not connected</span><span class="row" style="gap:6px"><button class="small" id="bMusic">♪ Music on</button><button class="small" id="bConn">Connect</button></span></div>
@@ -637,7 +646,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v12.15-l</div><nav id="nav">
+<div class="verTag">v12.15-m</div><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
@@ -1581,6 +1590,10 @@ cfg = { ...cfg, ...lsGet('ll_cfg', {}) };
 shots = lsGet('ll_shots', []); sortShots();
 if (!navigator.bluetooth) $('bleNote').innerHTML = '<div class="note">Bluetooth isn’t available here. On iPhone, open this page in the free Bluefy browser to connect your Battle Pass. Everything else works here.</div>';
 pickTarget(); tiles(); renderAll();
+function renderIdeas() { const v = cfg.ideaVotes || {}; document.querySelectorAll('.ideaVote').forEach(b => { const on = !!v[b.dataset.id]; b.textContent = on ? '★ Starred' : '☆ I want this'; b.classList.toggle('pri', on); b.closest('.idea').classList.toggle('starred', on); });
+  const picks = [...document.querySelectorAll('.idea.starred summary b')].map(x => x.textContent); $('ideaPicks').textContent = picks.length ? 'Your picks: ' + picks.join(', ') + '.' : ''; }
+document.addEventListener('click', e => { const b = e.target.closest('.ideaVote'); if (!b) return; e.preventDefault(); cfg.ideaVotes = cfg.ideaVotes || {}; cfg.ideaVotes[b.dataset.id] = !cfg.ideaVotes[b.dataset.id]; saveCfg(); renderIdeas(); beep(1100, .06); });
+setTimeout(renderIdeas, 0);
 window.LL = { busy: () => !!lab.probing, get attached() { return !!conn.attached; }, write, connected: () => !!(conn.wr && conn.wr !== true), countdown, get cfg() { return cfg; }, saveCfg, say, beep, toast, refreshGame, addShot, afterLaunch, get shots() { return shots; } };
 window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } };
 (async () => {
