@@ -50,11 +50,27 @@ There is no build step. The same files also run as a claude.ai page, which only 
 
 - Replace all placeholder art, starting with the foes. See `ART.md`.
 
+## Restore points
+
+To roll back, restore the files from one of these commits in a new commit. Don't rewrite history.
+
+| Version | Commit |
+|---|---|
+| v63 | `5816746` |
+| v62 | `41d790b` |
+| v61 | `305a463` |
+| v60 | `f168569` |
+| v59 | `55d68b7` |
+| v58 | `c66c0c1` |
+| v57 | `d93266b` |
+
+Claude adds a line here for each release.
+
 ## Log
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
-- 2026-12-15, Claude, v63: Tournament log, test sessions and Matchups by bey and RPM. Added the art library step to `ART.md`. Each version since v57 now has a git tag.
+- 2026-12-15, Claude, v63: Tournament log, test sessions and Matchups by bey and RPM. Added the art library step to `ART.md`.
 - 2026-12-15, Claude, v62: Kill Zone now takes 20% of a boss's health, and four in a row is a Kill Chain that finishes it. Added hit-stop, boss damage looks, rarity glow and this file.
 - 2026-12-15, Claude, v61: Kill Zone, boss explosion and loot.
 - 2026-12-15, Claude, v60: Team Boss, Ready and countdown, typed launches, colour schemes.
