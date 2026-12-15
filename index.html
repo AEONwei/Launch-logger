@@ -57,9 +57,9 @@ input[type=checkbox]{min-height:0;width:22px;height:22px;accent-color:var(--acc)
 textarea{font:15px Inter,sans-serif;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:10px;width:100%;min-height:90px}
 .log{display:flex;flex-direction:column;gap:6px}
 .shot{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;background:var(--panel2);border-radius:4px;padding:8px 12px}
-.shot .n{color:var(--mute);font-size:13px;min-width:44px}
-.shot .v{font:700 24px/1 "Pixelify Sans",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
-.shot .m{color:var(--mute);font-size:12px;white-space:nowrap}
+.shot .n{color:#b9b6d6;font:500 14px Inter,sans-serif;font-variant-numeric:tabular-nums;min-width:44px}
+.shot .v{font:700 23px/1 Inter,system-ui,sans-serif;letter-spacing:.01em;text-align:right;font-variant-numeric:tabular-nums lining-nums;color:#fff}
+.shot .m{color:#b9b6d6;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .shot.pb{outline:1px solid var(--gold)}.shot.pb .v{color:var(--gold)}
 .shot.lo .v{color:var(--bad)}
 .timer{font:800 64px/1 "Pixelify Sans",sans-serif;text-align:center;font-variant-numeric:tabular-nums}
@@ -409,7 +409,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v12.15-f</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v12.15-g</p>
     <p class="mute" id="labConn" style="margin:-6px 0 12px"></p>
     <div class="panel">
       <h2>Guided tests</h2>
@@ -617,7 +617,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v12.15-f</div><nav id="nav">
+<div class="verTag">v12.15-g</div><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
