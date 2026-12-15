@@ -127,6 +127,12 @@ nav button.on{color:var(--acc)}
 #olTeamFx{position:absolute;left:0;right:0;top:34%;text-align:center;font:700 26px/1.1 Rajdhani,Inter,sans-serif;color:#ffe066;text-shadow:0 2px 0 #000,0 0 18px #000,0 0 30px rgba(255,200,60,.8)}#olTeamFx.in{animation:dlin .25s ease-out}
 #olCount{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:none;background:rgba(4,4,10,.55);font:700 38vw/1 Rajdhani,Inter,sans-serif;color:#fff;text-align:center;text-shadow:0 0 40px var(--a1)}#olCount[hidden]{display:none}#olCount.go{font-size:19vw;color:#ffe066}#olCount.in{animation:dlin .2s ease-out}
 .rdy{margin-top:6px;font:700 14px Rajdhani,Inter,sans-serif;letter-spacing:.06em;color:#9ff5dc}
+.kz{margin:10px 0;padding:10px 12px;border-radius:var(--r);border:1px solid rgba(255,215,90,.45);background:rgba(20,14,4,.75)}.kz.hit{border-color:#ffe066;box-shadow:0 0 28px rgba(255,215,90,.6)}.kzh{display:flex;justify-content:space-between;align-items:baseline;font:700 14px Rajdhani,Inter,sans-serif;letter-spacing:.08em;color:#ffe066}.kzr{font-size:19px;letter-spacing:0;color:#fff;font-variant-numeric:tabular-nums}
+.kzb{position:relative;height:22px;margin:8px 0 6px;border-radius:11px;background:linear-gradient(90deg,#15304a,#3b2a63 50%,#5a1f33);overflow:hidden}.kzz{position:absolute;top:0;bottom:0;min-width:8px;background:#ffe066;box-shadow:0 0 14px 4px rgba(255,215,90,.8);transition:left .7s cubic-bezier(.3,1.4,.5,1)}.kzc{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 8px #fff;transition:left .45s cubic-bezier(.2,1.2,.4,1)}.kzc.sweep{animation:kzs 2.6s ease-in-out infinite alternate}@keyframes kzs{from{left:3%}to{left:97%}}
+.kzt{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute)}.kzt em{font-style:normal;color:#f3e6cf;text-align:center}.kz.hit em{color:#ffe066;font-weight:700}
+.lootcv{position:absolute;inset:0;width:100%;height:100%;z-index:6}
+.lts{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.lt{display:grid;justify-items:center;text-align:center;gap:2px;padding:10px 6px;border-radius:10px;border:1px solid color-mix(in srgb,var(--lc) 60%,transparent);background:color-mix(in srgb,var(--lc) 12%,transparent)}.lt svg{width:38px;height:38px;display:block}.lt b{font-size:13px;line-height:1.2;color:#fff}.lt small{font-size:12px;color:var(--mute)}.lt.new{box-shadow:0 0 16px color-mix(in srgb,var(--lc) 45%,transparent)}.lt.no{opacity:.6}
+#armLoot summary{cursor:pointer;font-weight:600;min-height:28px}#armLoot p{margin:12px 0 6px;font-size:14px;color:var(--mute)}
 @keyframes dlin{0%{opacity:0;transform:translateY(8px) scale(1.5)}100%{opacity:1;transform:none}}
 .dstack{position:absolute;right:4%;bottom:26%;display:flex;flex-direction:column;align-items:flex-end;transition:opacity .4s,transform .4s;pointer-events:none;white-space:nowrap}.dstack.out{opacity:0;transform:translateY(-18px)}
 .dl{display:flex;align-items:baseline;gap:6px;line-height:.98;animation:dlin .12s ease-out;text-shadow:0 2px 0 #000,0 0 6px #000,0 0 12px #000}.dl b{font:700 23px/.98 Rajdhani,Inter,sans-serif;font-variant-numeric:tabular-nums;color:#ffb23f}.dl small{font:700 11px/1 Rajdhani,Inter,sans-serif;letter-spacing:.08em;color:#f3e6cf}
@@ -511,7 +517,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v60 · Dec 15, 2026 · team boss + colour schemes</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v61 · Dec 15, 2026 · kill zone + boss loot</p>
     <p class="mute" id="labConn" style="margin:-6px 0 12px"></p>
     <div class="panel">
       <h2>Guided tests</h2>
@@ -580,6 +586,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
     <div class="panel" id="armSum"></div>
     <div class="seg wide" id="armTabs"></div>
     <div class="items" id="armItems"></div>
+    <details class="panel" id="armLoot" style="margin-top:12px"></details>
     <p class="mute" style="font-size:13px;margin:12px 0 0">Gear unlocks with the aurora you’ve gathered and your level, and is never spent. Weapon, armor and charm effects work in Hunt, Long Night and Boss; armor also helps in Rush.</p>
   </section>
   <section id="tab-online" hidden>
@@ -613,6 +620,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
       <div class="seg wide" id="olMode" style="margin-bottom:10px"><button id="olModeV" class="on">Versus</button><button id="olModeT">Team Boss</button></div>
       <div class="row" id="olFoes" hidden style="margin-bottom:10px;flex-wrap:wrap"></div>
       <div id="olBoss" hidden><div class="obh"><b id="olFoeName"></b><span id="olHpTxt"></span></div><div class="obar"><i id="olHp"></i></div><p id="olPhase"></p><img id="olFoe" alt=""><div id="olFx"></div><div id="olTeamFx" hidden></div></div>
+      <div class="kz" id="olKill" hidden></div><div class="panel" id="olLoot" hidden></div>
       <div class="olvs" id="olVs"></div>
       <div class="panel"><button id="olReady" class="pri" style="width:100%;min-height:52px;font-size:18px">Ready</button><p class="mute" id="olReadyTxt" style="font-size:13px;margin:8px 0 10px"></p>
         <form class="row" id="olTypeForm"><input id="olType" type="number" inputmode="numeric" placeholder="No Battle Pass? Type RPM" style="flex:1"><button class="small">Launch</button></form>
@@ -649,6 +657,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
       <div class="bfoe"><img id="bFoePor" src="battle/oni_face_idle.webp" alt=""><div><b id="bMonName"></b><div class="hp"><s id="bHpTrail"></s><i id="bHp"></i></div><small id="bHpTxt"></small></div></div>
     </div>
       <div class="brace" id="bBrace" hidden><b>LIMIT BREAK</b><span id="bBraceTxt"></span><div class="bb"><span class="zone"></span><i id="bBraceBar"></i></div><em id="bBraceSec"></em></div></div>
+    <div class="kz" id="bKill"></div><div class="panel" id="bLoot" hidden></div>
     <div class="bmsg"><p id="bMsg"></p><p class="relicline" id="bRelics"></p><div class="aim" id="bAim"><span>AIM</span><button data-a="core" class="on">Core</button><button data-a="head">Head <small id="bAimT"></small></button><button data-a="arms">Arms</button><button data-a="legs">Legs</button></div><p class="aimhelp" id="bAimHelp"></p><div class="combo" id="bCombo"><div class="crow"><span>COMBO</span><div class="slots"></div><button class="small" type="button" id="bMovesBtn">Moves</button></div><div class="moves" hidden></div></div><div id="bPick" hidden></div>
       <div class="row"><button class="pri" id="bStart">Fight</button><button class="pri limbtn" id="bLimit" hidden>LIMIT ✦</button><button class="pri ascbtn" id="bAscend" hidden>BANKAI ⚡</button>    <div class="panel" id="bTrue"><h2>True RPM</h2>
       <p class="mute" id="bTrueNone" style="margin:0">Your real launch speed and the game’s damage show here, side by side, after your first rip.</p>
@@ -815,7 +824,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v60</div><nav id="nav">
+<div class="verTag">v61</div><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
@@ -1807,7 +1816,8 @@ window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } }
 })();
 }
 </script>
-<script src="battle.js?v=60"></script>
+<script src="loot.js?v=61"></script>
+<script src="battle.js?v=61"></script>
 <script src="vfx.js"></script>
 <script src="music.js"></script>
 <script src="pullspeed.js"></script>
@@ -1815,7 +1825,7 @@ window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } }
 <script src="p2.js"></script>
 <script src="familiars.js"></script>
 <script src="tracer.js"></script>
-<script src="online.js?v=60"></script>
-<script src="armory.js?v=60"></script>
+<script src="online.js?v=61"></script>
+<script src="armory.js?v=61"></script>
 
 </body></html>

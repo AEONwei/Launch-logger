@@ -312,6 +312,7 @@
     if (fight) { fight.over = true; fight.result = 'lose'; } cut(POR('hurt'), 'OFF BEAT', 'l', '#8E211E');
     msg(`Three misses. ${R.round} round${R.round === 1 ? '' : 's'} cleared, ${R.score} points${R.score >= best && R.score ? ', a new best' : `. Best: ${best}`}. +${coins} aurora.`); LL.say('Rhythm over. ' + R.score + ' points'); $('bStart').textContent = 'Play again'; hud(); }
   function start() {
+    if (window.LLLoot) LLLoot.clear($('bLoot'));
     bzReset();
     if (mode === 'rhythm') { rh = null; return rhStart(); }
     if (mode === 'oneshot') return osStart();
@@ -392,8 +393,10 @@
     }
     if (fight.boss && dmg) { const [d2, t2] = phaseRule(sp, dmg); dmg = Math.max(0, Math.round(d2)); L.mark(dmg, t2 || fight.rule && fight.rule.name.toUpperCase() || ''); if (t2) tag = tag ? tag + ' · ' + t2 : t2; }
     fight.prevSp = sp;
+    const kill = !!window.LLLoot && LLLoot.strike($('bKill'), 'solo', sp);
+    if (kill) { fight.oneHit = true; dmg = Math.max(dmg, sp, fight.hp); L.mark(dmg, 'ONE-HIT KILL'); tag = 'ONE-HIT KILL'; }
     fight.hp = Math.max(0, fight.hp - dmg); fight.turn++;
-    if (fight.boss) { const floor = fight.phase === 1 ? Math.round(fight.max * .5) : fight.phase === 2 ? Math.round(fight.max * .2) : 0; if (fight.hp < floor) fight.hp = floor; }
+    if (fight.boss && !kill) { const floor = fight.phase === 1 ? Math.round(fight.max * .5) : fight.phase === 2 ? Math.round(fight.max * .2) : 0; if (fight.hp < floor) fight.hp = floor; }
     let shiftTo = 0; if (fight.boss && fight.hp > 0) { if (fight.phase === 1 && fight.hp <= fight.max * .5) shiftTo = 2; else if (fight.phase === 2 && fight.hp <= fight.max * .2) shiftTo = 3; }
     if (run) { run.last = sp; if (has('mom')) run.mom += 600; }
     gain(25 * Math.min(1.5, sp / 10000));
@@ -408,7 +411,7 @@
     A.q = [
       [now, () => { portrait('determined'); const big = sp >= 10000 || isPB; if (big && FX()) { A.hero = 'walk'; A.ha = 0; FX().teleport('hero'); LL.beep(1900, .05); setTimeout(() => { A.hx = 1; A.ha = 1; FX().appear('hero'); }, 200); } else { A.hero = 'walk'; A.hx = 1; FX() && FX().dash('hero'); LL.beep(500, .08); } }],
       [now + 300, () => { A.hero = 'attack'; }],
-      [now + 450, () => { A.mon = dmg ? 'hurt' : 'idle'; A.shake = dmg ? 1 : 0; A.mx = dmg ? -0.5 : 0.8; stack(sp, L.parts, dmg, L.parts.length && dmg ? note : tag); if (dmg) cam('mon', sp >= 10000 ? 1 : .45, sp >= 10000 ? (Math.random() < .5 ? -5 : 5) : 0); if (combo) { cut(POR('determined'), combo.name.toUpperCase(), 'l', combo.c); FX() && FX().flash('mon', combo.seq === 'HHH' ? 'gold' : 'aurora'); cam('mon', 1.3, 7); [0, 1, 2, 3].forEach(i => setTimeout(() => LL.beep(1000 + i * 260, .12), i * 80)); LL.say(combo.name); } else if (/HEADSHOT|OVERDRIVE/.test(tag)) cut(POR('determined'), tag + '!', 'l', tag === 'HEADSHOT' ? '#3fd1a8' : '#ff4fd8'); if (dmg && window.LLVfx) { LLVfx.impact('mon', sp / 10000, aim === 'head' ? 'aurora' : 'energy'); if (sp >= 10000 || /OVERDRIVE|HEADSHOT|CRITICAL|VENGEANCE/.test(tag)) LLVfx.flash('mon', /HEADSHOT/.test(tag) ? 'aurora' : 'cursed'); } burst(dmg ? (tag ? 26 : 14) : 0); LL.beep(dmg ? (tag ? 1300 : 900) : 300, .15); hud(); }],
+      [now + 450, () => { A.mon = dmg ? 'hurt' : 'idle'; A.shake = dmg ? 1 : 0; A.mx = dmg ? -0.5 : 0.8; stack(sp, L.parts, dmg, L.parts.length && dmg ? note : tag); if (dmg) cam('mon', sp >= 10000 ? 1 : .45, sp >= 10000 ? (Math.random() < .5 ? -5 : 5) : 0); if (combo) { cut(POR('determined'), combo.name.toUpperCase(), 'l', combo.c); FX() && FX().flash('mon', combo.seq === 'HHH' ? 'gold' : 'aurora'); cam('mon', 1.3, 7); [0, 1, 2, 3].forEach(i => setTimeout(() => LL.beep(1000 + i * 260, .12), i * 80)); LL.say(combo.name); } else if (/HEADSHOT|OVERDRIVE|ONE-HIT/.test(tag)) cut(POR('determined'), tag + '!', 'l', kill ? '#ffe066' : tag === 'HEADSHOT' ? '#3fd1a8' : '#ff4fd8'); if (dmg && window.LLVfx) { LLVfx.impact('mon', sp / 10000, aim === 'head' ? 'aurora' : 'energy'); if (sp >= 10000 || /OVERDRIVE|HEADSHOT|CRITICAL|VENGEANCE/.test(tag)) LLVfx.flash('mon', /HEADSHOT/.test(tag) ? 'aurora' : 'cursed'); } burst(dmg ? (tag ? 26 : 14) : 0); LL.beep(dmg ? (tag ? 1300 : 900) : 300, .15); hud(); }],
       [now + 1000 + late, () => { A.mon = 'idle'; A.mx = 0; A.hx = 0; A.hero = 'idle'; }]
     ];
     if (shiftTo) A.q.push([now + 1150 + late, () => phaseShift(shiftTo)]);
@@ -537,9 +540,11 @@
     if (!win && !lose) { portrait(fight.hearts < 2 ? 'hurt' : 'neutral'); return; }
     fight.over = true; fight.result = win ? 'win' : 'lose'; if (fight.boss) { monFx = ''; FX() && FX().foeAura && FX().foeAura(false); if (window.LLMusic && LLMusic.boss) LLMusic.boss(0); if (win) { LL.cfg.bossWins = (LL.cfg.bossWins || 0) + 1; } } A.air = 0; A.ha = 1; if (fight.ssj) { fight.ssj = null; FX() && FX().ascend(false); } fight.chain = null; $('bBrace').hidden = true; $('bLimit').hidden = true;
     if (win) {
-      const coins = Math.round(m.reward * (run ? .6 + .1 * run.stage : 1) * (fight.boss ? 2 : 1)) + (fight.hearts === 3 && !run ? 20 : 0);
+      const loot = window.LLLoot ? LLLoot.open(m, !!fight.boss, fight.oneHit) : null;
+      const coins = Math.round(m.reward * (run ? .6 + .1 * run.stage : 1) * (fight.boss ? 2 : 1)) + (fight.hearts === 3 && !run ? 20 : 0) + (loot ? loot.coins : 0);
       LL.cfg.wins = [...wins(), { m: m.id, t: Date.now(), coins, launches: fight.turn, run: !!run }]; LL.saveCfg(); LL.refreshGame(true);
       A.fade = 1; A.hero = 'win'; portrait('smile'); burst(40); cut(POR('smile'), 'IT FALLS', 'l', '#ffe066'); cam('hero', .6, 0);
+      if (loot) { const a = anchors.mon; A.fade = 0; LLLoot.burst(loot, $('bStage'), 'battle/' + m.set + 'hurt.webp', [isFinite(a[0]) ? a[0] : .7, Math.min(.6, (isFinite(a[1]) ? a[1] : .35) + .2)], $('bLoot'), .42); }
       LL.toast(m.name + ' falls. +' + coins + ' aurora');
       if (run) {
         run.coins += coins; run.stage++;
@@ -582,7 +587,7 @@
     if (fight && fight.boss && !fight.over) $('bTurns').textContent = `Phase ${fight.phase}${fight.rule ? ' · ' + fight.rule.name : ''} · ${fight.turns - fight.turn} launches left`;
     if (bz.lv && fight && !fight.over) $('bTurns').textContent = `🔥 BERSERK ${bz.lv} ×${bzMult(bz.lv).toFixed(2).replace(/0$/, '')} · ` + $('bTurns').textContent;
     const pure = mode === 'gauntlet' || mode === 'rush' || mode === 'oneshot' || mode === 'rhythm';
-    if (mode === 'rhythm') { ['bLimit', 'bAscend'].forEach(id => $(id).hidden = true); $('bTurns').textContent = rh ? `Round ${rh.round + 1} · ${rh.score} pts` : `Best: ${LL.cfg.bestRhythm || 0} pts`; $('bHpTxt').textContent = rh ? `${3 - rh.misses} miss${3 - rh.misses === 1 ? '' : 'es'} left` : ''; $('bHp').style.width = rh ? ((3 - rh.misses) / 3 * 100) + '%' : '100%'; $('bLim').parentNode.style.visibility = 'hidden'; } $('bAim').hidden = $('bAimHelp').hidden = pure; if ($('bCombo')) $('bCombo').hidden = pure;
+    if (mode === 'rhythm') { ['bLimit', 'bAscend'].forEach(id => $(id).hidden = true); $('bTurns').textContent = rh ? `Round ${rh.round + 1} · ${rh.score} pts` : `Best: ${LL.cfg.bestRhythm || 0} pts`; $('bHpTxt').textContent = rh ? `${3 - rh.misses} miss${3 - rh.misses === 1 ? '' : 'es'} left` : ''; $('bHp').style.width = rh ? ((3 - rh.misses) / 3 * 100) + '%' : '100%'; $('bLim').parentNode.style.visibility = 'hidden'; } $('bAim').hidden = $('bAimHelp').hidden = pure; if (window.LLLoot) { $('bKill').hidden = pure; if (!pure && !$('bKill').classList.contains('hit') && !$('bKill').firstChild) LLLoot.paint($('bKill'), 'solo'); } if ($('bCombo')) $('bCombo').hidden = pure;
     if (mode === 'oneshot') { ['bLimit', 'bAscend'].forEach(id => $(id).hidden = true); $('bTurns').textContent = os && os.vs ? `Versus · ${os.score[1]}–${os.score[2]}` : `Streak ${os ? os.streak : 0} · Best ${LL.cfg.bestShot || 0}`; if (os && fight && fight.os) { const lo = Math.floor((os.spirit - 600) / 500) * 500; $('bHpTxt').textContent = `Spirit ${fmt(lo)}–${fmt(lo + 1500)}`; $('bHp').style.width = '100%'; } $('bLim').parentNode.style.visibility = 'hidden'; } if (mode === 'gauntlet') gHud();
     if (mode === 'rush') { rHud(); ['bLimit', 'bAscend'].forEach(id => $(id).hidden = true); } else { $('bLim').parentNode.style.visibility = ''; const rc = $('bRushC'); if (rc) rc.hidden = true; }
   }
@@ -823,7 +828,7 @@
     tick(now); const G = gT;
     if (rush) { if (rush.fever && rush.fever < now) { rush.fever = 0; FX() && FX().ascend(false); } if ((now | 0) % 6 === 0) rHud(); }
     // full-screen while fighting; keep the canvas's drawing size matched to its new shape
-    $('tab-battle').classList.toggle('infight', !!((fight && !fight.over) || gaunt || rush || os || rh || (fight && (fight.brace || fight.chain || fight.ssj))));
+    $('tab-battle').classList.toggle('infight', !!((fight && !fight.over) || (window.LLLoot && LLLoot.busy()) || gaunt || rush || os || rh || (fight && (fight.brace || fight.chain || fight.ssj))));
     if (cv.clientWidth) { const want = Math.round(400 * cv.clientHeight / cv.clientWidth); if (want > 100 && Math.abs(cv.height - want) > 2) cv.height = want; }
     if (fight && fight.ssj) { const S = fight.ssj, left = S.until - G; $('bBraceBar').style.left = Math.min(100, (G - S.start) / ASC_MS * 100) + '%';
       $('bBrace').querySelector('b').textContent = 'BANKAI BURST · ' + Math.max(0, Math.ceil(left / 1000)) + 's'; $('bBraceSec').textContent = '';
@@ -896,7 +901,7 @@
     // used by the online team boss, so both modes share the same foes, hits and records
     foes: MON, unlocked, ledger, gearSteps, track, phases: { two: PH2, last: PH3 },
     stackOn(el, sp, parts, dmg, note, left) { stack(sp, parts, dmg, note, el, left); },
-    teamWin(i, launches) { const m = MON[i], coins = m.reward * 2; LL.cfg.wins = [...wins(), { m: m.id, t: Date.now(), coins, launches, run: false, team: true }]; LL.cfg.bossWins = (LL.cfg.bossWins || 0) + 1; LL.saveCfg(); LL.refreshGame(true); renderList(); return coins; },
+    teamWin(i, launches, extra = 0) { const m = MON[i], coins = m.reward * 2 + extra; LL.cfg.wins = [...wins(), { m: m.id, t: Date.now(), coins, launches, run: false, team: true }]; LL.cfg.bossWins = (LL.cfg.bossWins || 0) + 1; LL.saveCfg(); LL.refreshGame(true); renderList(); return coins; },
     render() { if (window.LLMusic) LLMusic.label(); trueRender(); renderList(); hud(); setView(view); if (!fight) msg(`Pick a monster and tap Fight. Every real launch is an attack: your launch power is the damage. ${MON[sel].note}`); },
     onLaunch(s, isPB) { const sec = $('tab-battle'); if (!sec || sec.hidden || s.warm) return; if (!$('bPick').hidden) { msg('Choose a relic first, then launch.'); return; }
       if (mode === 'gauntlet') { if (!fight || fight.over || !fight.g) start(); gauntHit(s.sp); return; }

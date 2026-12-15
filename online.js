@@ -59,7 +59,7 @@
   }
 
   /* ---------- matches, Ready and the shared countdown ---------- */
-  function newMatch(at, md) { st.matchAt = at; if (md != null) st.md = md; st.rounds = []; st.pend = { me: null, opp: null }; st.tm = zero(); st.oppTm = null; st.oppSeen = 0; st.prevSp = 0; st.rhit = null; st.bonusR = 0; st.ready = false; const b = $('olFx'); if (b) b.replaceChildren(); persist(); }
+  function newMatch(at, md) { st.matchAt = at; if (md != null) st.md = md; st.rounds = []; st.pend = { me: null, opp: null }; st.tm = zero(); st.oppTm = null; st.oppSeen = 0; st.prevSp = 0; st.rhit = null; st.bonusR = 0; st.ready = false; const b = $('olFx'); if (b) b.replaceChildren(); st.oneHit = false; if (window.LLLoot) LLLoot.clear($('olLoot')); const f = $('olFoe'); if (f) f.style.visibility = ''; persist(); }
   const freshMatch = md => { newMatch(Math.max(Date.now(), st.matchAt + 1), md); pushPresence(); render(); };
   // Each phone carries the round number and whether it is ready. Both ready on the same round starts the count;
   // a phone that sees the other one already move on starts too, so nobody is left behind.
@@ -98,7 +98,9 @@
       else if (q.id === 'frenzy') { d *= 1.3; L.mark(d, 'FRENZY'); }
       else if (q.id === 'last') { const up = !st.prevSp || sp > st.prevSp; d = up ? d * 1.2 : d / 3; L.mark(d, up ? 'CLIMB' : 'FALTERED'); }
     }
-    d = Math.round(d); st.prevSp = sp; const r = inStrike() ? st.strikeR : 0; st.rhit = r ? { r, d } : null;
+    d = Math.round(d); const kill = LLLoot.strike($('olKill'), 'team', sp); st.oneHit = kill;
+    if (kill) { d = Math.max(d, hpNow()); L.mark(d, 'ONE-HIT KILL'); LL().toast('ONE-HIT KILL!'); LL().say('One hit kill'); }
+    st.prevSp = sp; const r = inStrike() ? st.strikeR : 0; st.rhit = r ? { r, d } : null;
     st.tm = { td: st.tm.td + d, th: st.tm.th + 1, hr: r, ld: d };
     if (!s.typed) B().track(sp, d); B().stackOn($('olFx'), sp, L.parts, d, 'YOU'); struck();
     teamBonus(); pushPresence(); persist(); after(was);
@@ -119,7 +121,7 @@
   }
   function finish(win) {
     if (st.done === st.matchAt) return; st.done = st.matchAt; persist();
-    if (win) { const c = B().teamWin(st.md - 1, used()); LL().say(foe().name + ' falls. You did it together'); LL().toast(`${foe().name} falls. +${c} aurora each`); [880, 1100, 1320, 1760].forEach((f, i) => setTimeout(() => LL().beep(f, .15), i * 110)); }
+    if (win) { const R = LLLoot.open(foe(), true, st.oneHit), c = B().teamWin(st.md - 1, used(), R.coins); const m = st.matchAt; setTimeout(() => { if (!st.md || m !== st.matchAt) return; $('olFoe').style.visibility = 'hidden'; LLLoot.burst(R, $('olBoss'), 'battle/' + foe().set + 'hurt.webp', [.5, .62], $('olLoot'), .6); }, 1300); LL().say(foe().name + ' falls. You did it together'); LL().toast(`${foe().name} falls. +${c} aurora for you`); [880, 1100, 1320, 1760].forEach((f, i) => setTimeout(() => LL().beep(f, .15), i * 110)); }
     else LL().say('Not yet. Go again'); render();
   }
 
@@ -182,7 +184,7 @@
       } else {
         try {
           await loadScript('firebase-lite.js?v=58', () => !!window.FBLite);
-          await loadScript('fbroom.js?v=60', () => !!window.LLFbRoom);
+          await loadScript('fbroom.js?v=61', () => !!window.LLFbRoom);
         } catch (e) { throw { code: 'offline' }; }
         for (let i = 0; ; i++) {
           try { room = await window.LLFbRoom.join(c, { host: asHost, resume: !!resume, first: myState() }); break; }
@@ -321,6 +323,7 @@
 
   function paintRoom() {
     $('olModeV').classList.toggle('on', !st.md); $('olModeT').classList.toggle('on', !!st.md);
+    $('olKill').hidden = !st.md || hpNow() <= 0; if (st.md && !$('olKill').firstChild) LLLoot.paint($('olKill'), 'team');
     $('olBoss').hidden = !st.md; $('olFoes').hidden = !st.md; $('olLog').hidden = !!st.md;
     const c = $('olReady'); c.textContent = st.ready ? 'Ready ✓ (tap to cancel)' : 'Ready'; c.classList.toggle('pri', !st.ready); c.disabled = !st.opp;
     $('olReadyTxt').textContent = !st.opp ? 'Waiting for the other player.' : st.ready && !st.opp.ry ? `Waiting for ${st.opp.nm}…` : st.opp.ry && !st.ready ? `${st.opp.nm} is ready. Your turn.` : 'When you’re both ready, both phones count down. Loading your Bey counts as Ready.';

@@ -59,7 +59,7 @@
   const A = () => { const c = LLx().cfg; c.armory = c.armory || { cur: 0, sets: [{ ...DEF }, { ...DEF }, { ...DEF }] }; c.armory.sets = c.armory.sets || []; while (c.armory.sets.length < 3) c.armory.sets.push({ ...DEF }); return c.armory; };
   const set = () => { const a = A(); return { ...DEF, ...a.sets[a.cur] }; };
   const econ = () => LLx().econ || { earned: 0, level: 1 };
-  const owned = g => { const e = econ(); return !(g[5] && e.level < g[5]) && e.earned >= g[4]; };
+  const owned = g => { const e = econ(); return (window.LLLoot && LLLoot.has(g[1])) || (!(g[5] && e.level < g[5]) && e.earned >= g[4]); };
 
   /* ---------- effects on monsters ---------- */
   const st = { burn: 0, lastId: null, mult: 1, tag: '', parts: [], hits: 0, lastSp: 0, streak: 0, best: 0 };
@@ -144,7 +144,7 @@
     const s = set();
     $('armSum').innerHTML = [['weapon', 'Weapon'], ['armor', 'Armor'], ['charm', 'Charm'], ['effect', 'Effect']].map(([k, l]) => { const g = G(s[k]) || G(DEF[k]); return `<div class="gl rar-${g[3]}"><b>${l}</b><span>${g[2]}</span><small class="mute">${g[3] === 'common' ? '' : g[8]}</small></div>`; }).join('');
     const list = ['jacket', 'aura', 'move'].includes(slot) ? looks(slot) : GEAR.filter(g => g[0] === slot);
-    $('armItems').innerHTML = list.map(card).join('');
+    $('armItems').innerHTML = list.map(card).join(''); if (window.LLLoot) LLLoot.collection($('armLoot'));
   }
   function gearLine() {
     const t = $('bGearTxt'); if (!t || !LLx()) return; const s = set();
@@ -158,5 +158,5 @@
     if (ev.target.id === 'armGo') { st.hits = 0; st.burn = 0; st.streak = 0; st.lastSp = 0; st.best = LLx().shots.reduce((m, x) => Math.max(m, x.warm ? 0 : x.sp), 0); LLx().say('Gear up. ' + (G(set().weapon) || G('w_cord'))[2] + ' equipped.'); LLx().go('battle'); return; }
     if (ev.target.id === 'bGearBtn') { LLx().go('armory'); }
   });
-  window.LLArmory = { render, gearLine, set, boosts };
+  window.LLArmory = { missing: () => GEAR.filter(g => ['weapon', 'armor', 'charm'].includes(g[0]) && !owned(g)).map(g => ({ id: g[1], n: g[2], r: g[3] })), render, gearLine, set, boosts };
 })();
