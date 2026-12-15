@@ -548,7 +548,10 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v64 · Dec 15, 2026 · boss bar + Bey-loaded surge</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v65 · Dec 15, 2026 · release timing test</p>
+    <div class="panel" id="lgBox"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Release timing test</h2><span class="mute" id="lgN"></span></div>
+      <p class="mute" style="font-size:14px;margin:6px 0 10px">Finds out how late the app notices your release. It compares the sound of your rip with the moment the launcher button opens. It only measures loudness. No audio is recorded or sent.</p>
+      <div class="row"><button class="pri" id="lgGo">Start</button><button id="lgCopy" hidden>Copy for Claude</button></div><p id="lgSay" style="font-size:15px;margin:10px 0 8px"></p><div id="lgOut"></div><textarea id="lgTxt" hidden readonly></textarea></div>
     <p class="mute" id="labConn" style="margin:-6px 0 12px"></p>
     <div class="panel">
       <h2>Guided tests</h2>
@@ -855,7 +858,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v64</div><nav id="nav">
+<div class="verTag">v65</div><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
@@ -1166,6 +1169,7 @@ let buf = [], flushT = null, expectHist = false, liveN = 0;
 const live = [];
 const KIND = b => b === 0xa0 ? 'status' : b === 0xa1 ? 'reset' : b >= 0xb0 && b <= 0xb7 ? 'launch list' : b >= 0x70 && b <= 0x73 ? 'speed curve' : 'unknown';
 function onPage(p) {
+  try { window.LLLag && LLLag.onPage(p); } catch (e) {}
   try { window.LLBTN && LLBTN.onPage(p); } catch (e) {}
   liveN++; live.push(new Date().toLocaleTimeString() + (lab.test ? ' [' + lab.test + ']' : '') + ' ' + KIND(p[0]) + ' ' + hex(p)); lab.log.push({ t: Date.now(), test: lab.test, probe: lab.probeByte, hex: hex(p) }); labSave(); if (lab.log.length > 3000) lab.log.shift(); if (live.length > 40) live.shift();
   $('liveCount').textContent = liveN + ' message' + (liveN === 1 ? '' : 's');
@@ -1856,6 +1860,7 @@ window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } }
 <script src="vfx.js"></script>
 <script src="music.js"></script>
 <script src="pullspeed.js"></script>
+<script src="lagtest.js?v=65"></script>
 <script src="buttonlab.js"></script>
 <script src="p2.js"></script>
 <script src="familiars.js"></script>
