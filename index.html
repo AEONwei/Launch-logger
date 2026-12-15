@@ -286,6 +286,8 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 .coachbox{margin-top:10px}.cscore{display:flex;align-items:center;gap:10px}.cscore b{font:700 40px/1 Rajdhani,Inter,sans-serif;background:linear-gradient(135deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}.cscore span{font:600 13px Inter,sans-serif;color:var(--ink)}.cscore small{color:var(--mute);font-weight:400}
 .cphase{display:flex;gap:6px;margin:8px 0}.cphase span{font:700 12px Rajdhani,Inter,sans-serif;letter-spacing:.06em;padding:4px 9px;border-radius:8px;border:1px solid rgba(154,124,255,.3)}.cphase .ok{color:#9ff5dc;border-color:var(--a1)}.cphase .lo{color:#ffb0c0;border-color:#ff4f7a}.cphase .hi{color:#ffe08a;border-color:#ffb547}
 .ctip{font-size:14px;margin:6px 0 0;line-height:1.45}.ctip b{display:inline-block;font:700 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#1b0b12;background:linear-gradient(135deg,#FFD27A,#ff6fd8);padding:2px 7px;border-radius:6px;margin-right:6px}
+.test em{display:block;font:600 12px/1.35 Inter,sans-serif;font-style:normal;margin-top:4px}.test em.tok{color:#9ff5dc}.test em.tbad{color:#ffb0c0}.test em.trun{color:#ffe08a}
+.bxsw{display:flex;align-items:center;gap:8px;font-size:14px;margin:0 0 8px}.bxsw i{width:14px;height:14px;border-radius:50%;background:#3a3550;border:1px solid rgba(154,124,255,.5)}.bxsw.on i{background:#3fd1a8;box-shadow:0 0 12px #3fd1a8}.bxsw.on b{color:#9ff5dc}
 </style>
 
 <div class="wrap">
@@ -421,7 +423,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
     <div class="panel">
       <h2>Button sandbox</h2>
       <p class="mute" style="font-size:14px;margin:0 0 8px">Finds out whether the button under the light sends anything to the app, and if it does, lets you map it to an action. Safe: it only asks for status, the same thing the app does when it connects.</p>
-      <div class="row"><button class="pri" id="bxStart">Start watching</button><button id="bxMark" hidden>I pressed it</button><button id="bxStop" hidden>Stop</button></div>
+      <p class="bxsw" id="bxSwitch"></p><label style="font-size:14px;display:block;margin:0 0 10px">When a Bey is loaded (switch pressed): <select id="bxLoadAct"><option value="none">Do nothing extra</option><option value="fight">Start fight / next foe</option><option value="limit">Limit Break (or Bankai)</option><option value="bankai">Bankai Burst</option><option value="countdown">Launch countdown</option><option value="music">Music on/off</option><option value="speed">Start/stop pull speed test</option></select></label><div class="row"><button class="pri" id="bxStart">Start watching</button><button id="bxMark" hidden>I pressed it</button><button id="bxStop" hidden>Stop</button></div>
       <p class="mute" id="bxNote" style="font-size:14px;margin:8px 0 0"></p>
       <div id="bxOut" hidden><p class="note" id="bxResult" hidden></p><ul class="bxlog" id="bxLog"></ul></div>
       <div id="bxMap" hidden style="margin-top:10px"><label style="font-size:14px">When the button is pressed:
@@ -905,7 +907,7 @@ const live = [];
 const KIND = b => b === 0xa0 ? 'status' : b === 0xa1 ? 'reset' : b >= 0xb0 && b <= 0xb7 ? 'launch list' : b >= 0x70 && b <= 0x73 ? 'speed curve' : 'unknown';
 function onPage(p) {
   try { window.LLBTN && LLBTN.onPage(p); } catch (e) {}
-  liveN++; live.push(new Date().toLocaleTimeString() + (lab.test ? ' [' + lab.test + ']' : '') + ' ' + KIND(p[0]) + ' ' + hex(p)); lab.log.push({ t: Date.now(), test: lab.test, probe: lab.probeByte, hex: hex(p) }); if (lab.log.length > 3000) lab.log.shift(); if (live.length > 40) live.shift();
+  liveN++; live.push(new Date().toLocaleTimeString() + (lab.test ? ' [' + lab.test + ']' : '') + ' ' + KIND(p[0]) + ' ' + hex(p)); lab.log.push({ t: Date.now(), test: lab.test, probe: lab.probeByte, hex: hex(p) }); labSave(); if (lab.log.length > 3000) lab.log.shift(); if (live.length > 40) live.shift();
   $('liveCount').textContent = liveN + ' message' + (liveN === 1 ? '' : 's');
   $('liveLast').textContent = 'Last: ' + KIND(p[0]) + ' at ' + new Date().toLocaleTimeString() + (p.length !== 17 ? ` (${p.length} bytes, expected 17)` : '');
   $('liveList').innerHTML = live.slice(-6).reverse().map(x => `<li>${esc(x)}</li>`).join('');
@@ -1303,7 +1305,19 @@ function renderReport() {
 }
 
 /* ---------- test lab ---------- */
-const lab = { test: null, log: [], probing: false, probeByte: null, results: [], info: {} };
+const lab = { test: null, log: [], probing: false, probeByte: null, results: [], info: {}, done: {}, t0: 0 };
+// keep the lab log and test results across reloads, so nothing is lost before it's sent
+try { const sv = JSON.parse(localStorage.getItem('ll_lab') || 'null'); if (sv) { lab.log = sv.log || []; lab.done = sv.done || {}; } } catch (e) {}
+let labSaveT = 0; const labSaveNow = () => { try { localStorage.setItem('ll_lab', JSON.stringify({ log: lab.log.slice(-3000), done: lab.done })); } catch (e) {} };
+function labSave(now) { clearTimeout(labSaveT); if (now) labSaveNow(); else labSaveT = setTimeout(labSaveNow, 400); }
+addEventListener('pagehide', labSaveNow);
+function labSummary(id, t0) {
+  const m = lab.log.filter(x => x.test === id && x.t >= t0), k = x => x.hex.slice(0, 2);
+  const status = m.filter(x => k(x) === 'a0'), lists = m.filter(x => /^b[0-7]$/.test(k(x))), curves = m.filter(x => /^7[0-3]$/.test(k(x)));
+  let loads = 0, prev = null; status.forEach(x => { const f = parseInt(x.hex.slice(6, 8), 16) & 4; if (prev === 0 && f) loads++; prev = f; });
+  const launches = shots.filter(s => s.test === id && s.t >= t0).map(s => s.sp);
+  return { n: m.length, status: status.length, lists: Math.round(lists.length / 8), curves: Math.round(curves.length / 4), loads, launches, at: Date.now() };
+}
 const TESTS = [
   ['slow', 'Slow pull', 'Load a Bey and pull the string slowly and smoothly, about half speed. Do 2.'],
   ['fast', 'Fast pull', 'Normal full pull, relaxed and fast. Do 2.'],
@@ -1314,7 +1328,9 @@ const TESTS = [
 ];
 function renderLab() {
   $('labConn').textContent = conn.wr ? 'Battle Pass connected' : 'Connect on the Practice page first.';
-  $('labTests').innerHTML = TESTS.map(([id, name, how]) => `<div class="test"><span><b>${name}</b><small>${how}</small></span><button class="small${lab.test === id ? ' pri' : ''}" data-test="${id}">${lab.test === id ? 'Done' : 'Start'}</button></div>`).join('');
+  $('labTests').innerHTML = TESTS.map(([id, name, how]) => { const d = lab.done[id], run = lab.test === id, live = run ? lab.log.filter(x => x.test === id && x.t >= lab.t0).length : 0;
+    const res = run ? `<em class="trun">Recording… ${live} message${live === 1 ? '' : 's'} received so far</em>` : d ? `<em class="${d.n ? 'tok' : 'tbad'}">${d.n ? '✓ Recorded' : '✗ Nothing received'}: ${d.n} message${d.n === 1 ? '' : 's'}${d.launches.length ? ` · ${d.launches.length} launch${d.launches.length === 1 ? '' : 'es'} (${d.launches.map(fmt).join(', ')})` : ' · no launches'}${d.curves ? ` · ${d.curves} curve${d.curves === 1 ? '' : 's'}` : ''}${d.loads ? ` · ${d.loads} Bey load${d.loads === 1 ? '' : 's'}` : ''}${d.n ? '' : '. Was the Battle Pass connected?'}</em>` : '';
+    return `<div class="test"><span><b>${d && !run ? (d.n ? '✓ ' : '✗ ') : ''}${name}</b><small>${how}</small>${res}</span><button class="small${run ? ' pri' : ''}" data-test="${id}">${run ? 'Done' : d ? 'Redo' : 'Start'}</button></div>`; }).join('');
   const t = TESTS.find(x => x[0] === lab.test);
   $('labNow').hidden = !t; if (t) $('labNow').textContent = 'Running: ' + t[1] + '. ' + t[2];
   $('prOut').innerHTML = lab.results.map(r => `<li>${esc(r)}</li>`).join('');
@@ -1350,7 +1366,11 @@ async function probe() {
   }
   lab.probing = false; lab.probeByte = null; $('prProg').textContent = 'Finished'; step('Command explorer finished'); renderLab();
 }
-$('labTests').addEventListener('click', e => { const b = e.target.closest('[data-test]'); if (!b) return; lab.test = lab.test === b.dataset.test ? null : b.dataset.test; step(lab.test ? 'Test started: ' + lab.test : 'Test finished'); renderLab(); });
+$('labTests').addEventListener('click', e => { const b = e.target.closest('[data-test]'); if (!b) return; const id = b.dataset.test;
+  if (lab.test === id) { const d = labSummary(id, lab.t0); lab.done[id] = d; lab.test = null; step('Test finished: ' + id + ', ' + d.n + ' messages'); toast(d.n ? `Recorded ${d.n} messages${d.launches.length ? ', ' + d.launches.length + ' launches' : ''}` : 'Nothing was received during that test'); labSave(true); }
+  else { if (lab.test) lab.done[lab.test] = labSummary(lab.test, lab.t0); lab.test = id; lab.t0 = Date.now(); step('Test started: ' + id); if (!(conn.wr && conn.wr !== true)) toast('The Battle Pass isn’t connected, so nothing will be recorded. Connect on Practice first.'); }
+  renderLab(); });
+setInterval(() => { if (lab.test && !$('tab-lab').hidden) renderLab(); }, 1000);
 $('btnInfo').onclick = readInfo;
 $('btnProbe').onclick = () => { if (!lab.probing) probe(); };
 $('btnProbeStop').onclick = () => { lab.probing = false; };
