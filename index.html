@@ -118,6 +118,13 @@ nav button.on{color:var(--acc)}
 .bstage.cine::before{border-top-width:9%;border-bottom-width:9%}
 .dmg{position:absolute;transform:translate(-50%,0);font:400 34px/1 "IM Fell English SC",Georgia,serif;color:var(--bone);text-shadow:0 2px 0 #000,0 0 12px #000;animation:dmg 1.5s ease-out forwards;text-align:center;white-space:nowrap}
 .dmg small{display:block;font-size:14px;letter-spacing:.2em;color:#FF2A1A}.dmg.crit{font-size:46px;color:#F2C98A}.dmg.hurt{color:#FF2A1A;font-size:28px}
+.btnow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btnow b{display:block;font:700 34px/1 Rajdhani,Inter,sans-serif;color:#fff;font-variant-numeric:tabular-nums}.btnow div+div b{color:#ffb23f}.btnow small{font-size:13px;color:var(--mute)}
+.btrows{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.btrows th{font-weight:500;font-size:12px;color:var(--mute);text-align:right;padding:4px 0}.btrows td{text-align:right;padding:5px 0;border-top:1px solid var(--line);color:var(--mute)}.btrows td b{color:#fff}.btrows th:first-child,.btrows td:first-child{text-align:left}
+@keyframes dlin{0%{opacity:0;transform:translateY(8px) scale(1.5)}100%{opacity:1;transform:none}}
+.dstack{position:absolute;right:4%;bottom:26%;display:flex;flex-direction:column;align-items:flex-end;transition:opacity .4s,transform .4s;pointer-events:none;white-space:nowrap}.dstack.out{opacity:0;transform:translateY(-18px)}
+.dl{display:flex;align-items:baseline;gap:6px;line-height:.98;animation:dlin .12s ease-out;text-shadow:0 2px 0 #000,0 0 6px #000,0 0 12px #000}.dl b{font:700 23px/.98 Rajdhani,Inter,sans-serif;font-variant-numeric:tabular-nums;color:#ffb23f}.dl small{font:700 11px/1 Rajdhani,Inter,sans-serif;letter-spacing:.08em;color:#f3e6cf}
+.dl.base b{font-size:27px;color:#fff}.dl.minus b{font-size:18px;color:#a9a6b5}.dl.minus small{color:#a9a6b5}.dl.total{margin:0 0 3px}.dl.total b{font-size:38px;color:#F2C98A}.dl.total small{font-size:13px;color:#ff6b5a}
+.dstack.many .dl b{font-size:18px}.dstack.many .dl.base b{font-size:22px}.dstack.many .dl.minus b{font-size:15px}.dstack.many .dl.total b{font-size:32px}
 @keyframes dmg{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}15%{opacity:1;transform:translate(-50%,-6px) scale(1.15)}30%{transform:translate(-50%,-10px) scale(1)}100%{opacity:0;transform:translate(-50%,-50px)}}
 @media(prefers-reduced-motion:reduce){.grain{animation:none}}
 .bhud{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1.5fr);gap:10px;align-items:center;margin:10px 0;background:#0f0a09;border:2px solid #3a2a26;border-radius:4px;padding:8px}
@@ -480,7 +487,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v58 · Dec 15, 2026 · online battle without accounts</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v59 · Dec 15, 2026 · stacked hits + true RPM</p>
     <p class="mute" id="labConn" style="margin:-6px 0 12px"></p>
     <div class="panel">
       <h2>Guided tests</h2>
@@ -611,7 +618,12 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
     </div>
       <div class="brace" id="bBrace" hidden><b>LIMIT BREAK</b><span id="bBraceTxt"></span><div class="bb"><span class="zone"></span><i id="bBraceBar"></i></div><em id="bBraceSec"></em></div></div>
     <div class="bmsg"><p id="bMsg"></p><p class="relicline" id="bRelics"></p><div class="aim" id="bAim"><span>AIM</span><button data-a="core" class="on">Core</button><button data-a="head">Head <small id="bAimT"></small></button><button data-a="arms">Arms</button><button data-a="legs">Legs</button></div><p class="aimhelp" id="bAimHelp"></p><div class="combo" id="bCombo"><div class="crow"><span>COMBO</span><div class="slots"></div><button class="small" type="button" id="bMovesBtn">Moves</button></div><div class="moves" hidden></div></div><div id="bPick" hidden></div>
-      <div class="row"><button class="pri" id="bStart">Fight</button><button class="pri limbtn" id="bLimit" hidden>LIMIT ✦</button><button class="pri ascbtn" id="bAscend" hidden>BANKAI ⚡</button><form id="bManual" class="row"><input id="bIn" type="number" inputmode="numeric" placeholder="Enter RPM"><button class="small">Strike</button></form></div></div>
+      <div class="row"><button class="pri" id="bStart">Fight</button><button class="pri limbtn" id="bLimit" hidden>LIMIT ✦</button><button class="pri ascbtn" id="bAscend" hidden>BANKAI ⚡</button>    <div class="panel" id="bTrue"><h2>True RPM</h2>
+      <p class="mute" id="bTrueNone" style="margin:0">Your real launch speed and the game’s damage show here, side by side, after your first rip.</p>
+      <div id="bTrueBox" hidden><div class="btnow"><div><b id="bTrueRpm"></b><small>true RPM</small></div><div><b id="bTrueDmg"></b><small>game damage <span id="bTrueX"></span></small></div></div>
+      <p class="mute" id="bTrueSum" style="font-size:13px;margin:8px 0"></p>
+      <table class="btrows"><thead><tr><th>Rip</th><th>True RPM</th><th>Damage</th><th>Boost</th></tr></thead><tbody id="bTrueRows"></tbody></table></div></div>
+<form id="bManual" class="row"><input id="bIn" type="number" inputmode="numeric" placeholder="Enter RPM"><button class="small">Strike</button></form></div></div>
     <h2 class="bh2">What you stand against</h2>
     <div class="mons" id="bMons"></div>
   </section>
@@ -764,7 +776,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v58</div><nav id="nav">
+<div class="verTag">v59</div><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
@@ -1743,7 +1755,7 @@ window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } }
 })();
 }
 </script>
-<script src="battle.js"></script>
+<script src="battle.js?v=59"></script>
 <script src="vfx.js"></script>
 <script src="music.js"></script>
 <script src="pullspeed.js"></script>
@@ -1751,7 +1763,7 @@ window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } }
 <script src="p2.js"></script>
 <script src="familiars.js"></script>
 <script src="tracer.js"></script>
-<script src="online.js?v=58"></script>
-<script src="armory.js"></script>
+<script src="online.js?v=59"></script>
+<script src="armory.js?v=59"></script>
 
 </body></html>

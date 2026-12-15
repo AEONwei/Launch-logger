@@ -34,7 +34,7 @@
     ['weapon', 'w_frost', 'Frostbite Spear', 'rare', 500, 0, 'spear', '#8fd8ff', 'Frost: soft rips under 8,000 deal +35%, so a careful launch still bites.'],
     ['weapon', 'w_storm', 'Stormcaller Staff', 'epic', 900, 3, 'staff', '#c9a2ff', 'Chain lightning: every 3rd hit strikes again for +50%.'],
     ['weapon', 'w_void', 'Voidpiercer', 'unique', 1500, 5, 'void', '#ffcf3f', 'Rend: +10% on every hit, +35% against bosses.'],
-    ['weapon', 'w_aurora', 'Aurora Edge', 'legendary', 2500, 7, 'edge', '#5ef2b0', 'Resonance: +15% always, and a rip within 300 of your last one hits ×1.6.'],
+    ['weapon', 'w_aurora', 'Aurora Edge', 'legendary', 2500, 7, 'edge', '#5ef2b0', 'Resonance: +15% always, and a launch within 300 of your last launch hits ×1.6. Bonuses don’t affect the match.'],
     ['armor', 'a_hood', 'Street Hoodie', 'common', 0, 0, 'hood', '#b9bccf', 'No effect.'],
     ['armor', 'a_guard', 'Guardian Coat', 'rare', 400, 0, 'coat', '#4aa8ff', 'When a foe strikes back, your Limit Break needs 8% less power.'],
     ['armor', 'a_shadow', 'Shadow Cloak', 'epic', 1000, 4, 'cloak', '#b06cff', 'Counters need 15% less power, and Rush chains stay open 1 s longer.'],
@@ -62,29 +62,30 @@
   const owned = g => { const e = econ(); return !(g[5] && e.level < g[5]) && e.earned >= g[4]; };
 
   /* ---------- effects on monsters ---------- */
-  const st = { burn: 0, lastId: null, mult: 1, tag: '', hits: 0, lastSp: 0, streak: 0, best: 0 };
+  const st = { burn: 0, lastId: null, mult: 1, tag: '', parts: [], hits: 0, lastSp: 0, streak: 0, best: 0 };
   function compute(shot) {
     const s = set(), w = s.weapon, c = s.charm, sp = shot.sp, goal = (LLx().cfg.goal || 10000), boss = window.LLBattle && LLBattle.phase && LLBattle.phase() > 0;
-    let m = 1; const tags = [];
+    let m = 1; const parts = [], x = (k, label) => { m *= k; parts.push([label, k]); }; let note = '';
     st.hits++;
-    if (w === 'w_ember' && sp >= 10000) { m *= 1.2; tags.push('BURN'); }
-    if (w === 'w_frost' && sp < 8000) { m *= 1.35; tags.push('FROST'); }
-    if (w === 'w_storm' && st.hits % 3 === 0) { m *= 1.5; tags.push('CHAIN LIGHTNING'); }
-    if (w === 'w_void') { m *= boss ? 1.35 : 1.1; if (boss) tags.push('REND'); }
-    if (w === 'w_aurora') { m *= 1.15; if (st.lastSp && Math.abs(sp - st.lastSp) <= 300) { m *= 1.6; tags.push('RESONANCE'); } }
-    if (c === 'c_burn') { if (st.burn > 0) { m *= 1.15; st.burn--; tags.push('BURNING'); } if (sp >= 10000) { st.burn = 3; tags.push('IGNITED'); } }
-    if (c === 'c_clover' && Math.random() < .15) { m *= 2; tags.push('LUCKY'); }
+    if (w === 'w_ember' && sp >= 10000) x(1.2, 'EMBER BURN');
+    if (w === 'w_frost' && sp < 8000) x(1.35, 'FROST');
+    if (w === 'w_storm' && st.hits % 3 === 0) x(1.5, 'LIGHTNING');
+    if (w === 'w_void') x(boss ? 1.35 : 1.1, 'REND');
+    // both matches below compare the launches themselves, never the damage after bonuses
+    if (w === 'w_aurora') { x(1.15, 'AURORA EDGE'); if (st.lastSp && Math.abs(sp - st.lastSp) <= 300) x(1.6, 'RESONANCE'); }
+    if (c === 'c_burn') { if (st.burn > 0) { x(1.15, 'BURNING'); st.burn--; } if (sp >= 10000) { st.burn = 3; note = 'IGNITED'; } }
+    if (c === 'c_clover' && Math.random() < .15) x(2, 'LUCKY');
     st.streak = sp >= goal ? st.streak + 1 : 0;
-    if (c === 'c_fang' && st.streak > 1) { const b = Math.min(.4, .08 * (st.streak - 1)); m *= 1 + b; tags.push('BLOODLUST +' + Math.round(b * 100) + '%'); }
-    if (c === 'c_crown') { m *= 1.1; if (st.best && sp > st.best) { m *= 2; tags.push('CROWNED'); } }
+    if (c === 'c_fang' && st.streak > 1) x(1 + Math.min(.4, .08 * (st.streak - 1)), 'BLOODLUST');
+    if (c === 'c_crown') { x(1.1, 'CROWN'); if (st.best && sp > st.best) x(2, 'CROWNED'); }
     st.best = Math.max(st.best, sp); st.lastSp = sp;
-    return { m, tag: tags.join(' · ') };
+    return { m, parts, note, tag: parts.map(p => p[0]).concat(note || []).join(' · ') };
   }
   function proc(r) {
     const s = set(), fx = window.LLVfx;
     try { if (s.effect === 'e_spark' && fx && fx.flash) fx.flash('mon', 'gold'); if (s.effect === 'e_aurora' && fx && fx.flash) fx.flash('mon', 'aurora'); } catch (e) {}
     if (!r.tag) return;
-    const box = $('bFx'); if (box) { const d = document.createElement('div'); d.className = 'dmg crit'; d.style.left = '70%'; d.style.top = '18%'; d.style.fontSize = '20px'; d.textContent = r.tag; box.appendChild(d); setTimeout(() => d.remove(), 1600); }
+    const box = $('bFx'); if (box && r.note) { const d = document.createElement('div'); d.className = 'dmg crit'; d.style.left = '70%'; d.style.top = '18%'; d.style.fontSize = '20px'; d.textContent = r.note; box.appendChild(d); setTimeout(() => d.remove(), 1600); }
     if (s.effect === 'e_moon') { const f = $('bFlash'); if (f) { f.style.transition = 'none'; f.style.opacity = '.45'; requestAnimationFrame(() => { f.style.transition = 'opacity .8s'; f.style.opacity = '0'; }); } }
     LLx().beep(1500, .06);
   }
@@ -95,8 +96,9 @@
       const b = { ...orig() }, s = set();
       // a hit is happening: the newest real launch is the one being struck with
       const sh = LLx().shots, last = sh[sh.length - 1];
-      if (last && last.id !== st.lastId && Date.now() - last.t < 4000 && !last.warm) { st.lastId = last.id; const r = compute(last); st.mult = r.m; st.tag = r.tag; setTimeout(() => proc(r), 480); }
-      b.dmg = (b.dmg || 1) * (last && last.id === st.lastId ? st.mult : 1);
+      if (last && last.id !== st.lastId && Date.now() - last.t < 4000 && !last.warm) { st.lastId = last.id; const r = compute(last); st.mult = r.m; st.parts = r.parts; st.tag = r.tag; setTimeout(() => proc(r), 480); }
+      const on = last && last.id === st.lastId; b.parts = [[b.name || 'FAMILIAR', b.dmg || 1], ...(on ? st.parts : [])];
+      b.dmg = (b.dmg || 1) * (on ? st.mult : 1);
       const need = { a_guard: .92, a_shadow: .85, a_titan: .78 }[s.armor] || 1;
       b.need = (b.need || 1) * need * (s.charm === 'c_glass' ? .95 : 1);
       b.chain = (b.chain || 0) + (s.armor === 'a_shadow' ? 1000 : 0) + (s.charm === 'c_glass' ? 1500 : 0);

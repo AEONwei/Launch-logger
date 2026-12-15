@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const LL = () => window.LL;
   // on claude.ai the room comes from Claude; anywhere else (the GitHub copy) it comes from Firebase
-  const onClaude = () => !!(window.claude && window.claude.use);
+  const onClaude = () => !!(window.claude && window.claude.use) || /claude/.test(location.hostname);
   const PAGE = () => onClaude() ? 'https://claude.ai/artifact/RigcxYguzgbau84vDfT8Cq' : location.origin + location.pathname;
   const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   const fmt = n => n == null || isNaN(n) ? '—' : Math.round(n).toLocaleString('en-US');
@@ -94,6 +94,7 @@
       if (room) await leave(true);
       if (!resume) { st.matchAt = Date.now(); st.rounds = []; st.mine = []; st.pend = { me: null, opp: null }; st.lastPeer = null; st.lastOppId = null; }
       if (onClaude()) {
+        if (!window.claude?.use) throw { code: 'no_claude' };
         api = api || await window.claude.use('room');
         if (!api) throw { code: 'no_room' };
         room = await api.join('ll-' + c.toLowerCase());
