@@ -346,6 +346,23 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 .rhk{display:inline-grid;place-items:center;width:34px;height:34px;margin:4px 3px;border-radius:9px;font:700 16px Rajdhani,Inter,sans-serif;font-style:normal;border:1px solid rgba(154,124,255,.4);color:#ddd}.rhk.kS{background:rgba(91,240,255,.18)}.rhk.kM{background:rgba(154,124,255,.25)}.rhk.kH{background:rgba(255,111,216,.25)}
 .rhk.hi{transform:scale(1.25);box-shadow:0 0 16px #fff;border-color:#fff;color:#fff}.rhk.perfect{background:#3fd1a8;color:#04130e}.rhk.good{background:#ffe066;color:#1a1200}.rhk.miss{background:#ff4f7a;color:#1b0b12}
 .seg.wide{flex-wrap:wrap}.seg.wide button{flex:1 0 30%}
+.rar-common{--rc:#b9bccf}.rar-rare{--rc:#4aa8ff}.rar-epic{--rc:#b06cff}.rar-unique{--rc:#ffcf3f}.rar-legendary{--rc:#5ef2b0}
+.item.arm{position:relative;border-color:color-mix(in srgb,var(--rc) 55%,transparent)!important}.item.arm .rk{font:700 10px Rajdhani,Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--rc)}.item.arm .fx{font-size:12px;color:#d6d3ef;line-height:1.35}.item.arm.eq{box-shadow:0 0 16px color-mix(in srgb,var(--rc) 55%,transparent)!important;border-color:var(--rc)!important}.item.arm.locked{opacity:.55}
+.item.arm .ico{width:44px;height:44px}.rar-legendary.item.arm.eq{animation:lgp .8s ease-in-out infinite alternate}
+#armSum{display:grid;gap:6px}#armSum .gl{display:flex;gap:8px;align-items:center;font-size:14px}#armSum .gl b{font:700 13px Rajdhani,Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);min-width:64px}#armSum .gl span{color:var(--rc,#fff)}
+.items{margin-top:10px}
+.olvs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
+.olp{border-radius:var(--r);padding:12px;text-align:center;background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--edge) border-box;border:1px solid transparent;transition:box-shadow .3s}
+.olp.me{background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(135deg,var(--a1),var(--a2)) border-box}
+.olp.win{box-shadow:0 0 26px rgba(255,210,122,.55)}.olp.flash{animation:olf .9s ease-out}@keyframes olf{0%{transform:scale(1.04);box-shadow:0 0 30px rgba(63,209,168,.8)}100%{transform:none}}
+.olp b.nm{display:block;font:700 16px Cinzel,serif;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.olp .rpm{font:700 clamp(40px,13vw,64px)/1 Rajdhani,Inter,sans-serif;font-variant-numeric:tabular-nums;margin:6px 0 2px;color:#fff}
+.olp.win .rpm{color:var(--gold)}
+.olp small{display:block;font-size:12px;color:var(--mute)}.olp .bp{font:600 12px Inter,sans-serif;margin-top:6px}.olp .bp.on{color:#9ff5dc}.olp .bp.off{color:#ffb0c0}
+.olp .wins{font:700 28px/1 Rajdhani,Inter,sans-serif;color:var(--gold);margin-top:6px}
+.olp .wait{font-size:14px;color:var(--mute);padding:24px 0}
+#olRound{text-align:center}#olRound b{display:block;font:700 22px Cinzel,serif;color:#fff}#olRound span{font-size:14px;color:var(--mute)}
+#olQr svg{display:block;width:100%;height:auto}
 </style>
 
 <div class="wrap">
@@ -360,6 +377,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
     <div class="home">
       <button class="hb hb-main" data-go="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span><b>Practice</b><small>Connect your Battle Pass and launch</small></span></button>
       <button class="hb hb-main hb-battle" data-go="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg><span><b>Battle</b><small>Your launch power is your damage. Stand against what you won’t accept.</small></span></button>
+      <button class="hb hb-main" data-go="online"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg><span><b>Online battle</b><small>Scan a code, both connect your own Battle Pass, see each other’s RPM live</small></span></button>
       <button class="hb" data-go="trace"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12c3-1 5 1 4 3s-5 3-7 0 0-7 4-7"/></svg><span><b>Path tracer</b><small>Trace a Bey’s path from a video, compare bits</small></span></button><button class="hb" data-go="fam"><svg viewBox="0 0 24 24"><path d="M12 3c4 3 7 6 7 10a7 7 0 0 1-14 0c0-4 3-7 7-10z"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/></svg><span><b>Familiars</b><small>Your Beys as spirit companions that level up</small></span></button><button class="hb" data-go="ideas"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg><span><b>Game ideas</b><small>Browse what could come next, star your favourites</small></span></button><button class="hb" data-go="locker"><svg viewBox="0 0 24 24"><path d="M8 3l4 3 4-3 4 4-3 3v11H7V10L4 7z"/></svg><span><b>Locker</b><small>Your aurora unlocks looks, moves and stages</small></span></button>
       <button class="hb" data-go="medals"><svg viewBox="0 0 24 24"><circle cx="12" cy="15" r="5"/><path d="M9 10 6 3h4l2 4 2-4h4l-3 7"/></svg><span><b>Medals</b><small>Badges you’ve earned</small></span></button>
       <button class="hb" data-go="coach"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>Coach</b><small>Warm-up and launch cues</small></span></button>
@@ -461,7 +479,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v12.15-x</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v57 · Dec 15, 2026 · armory + online battle</p>
     <p class="mute" id="labConn" style="margin:-6px 0 12px"></p>
     <div class="panel">
       <h2>Guided tests</h2>
@@ -523,6 +541,46 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
     <h2 style="margin-top:14px">Compare by bit</h2>
     <div id="trCmp" class="trcmp"></div>
   </section>
+  <section id="tab-armory" hidden>
+    <div class="row" style="justify-content:space-between"><h1>Armory</h1><button class="pri" id="armGo">To battle ⚔</button></div>
+    <div class="pscene"><canvas class="px" id="armScene" width="360" height="200"></canvas><div class="pcoin"><span class="coins" id="armCoins">0</span><small id="armLv"></small></div></div>
+    <div class="seg wide" id="armSets" style="margin:10px 0"></div>
+    <div class="panel" id="armSum"></div>
+    <div class="seg wide" id="armTabs"></div>
+    <div class="items" id="armItems"></div>
+    <p class="mute" style="font-size:13px;margin:12px 0 0">Gear unlocks with the aurora you’ve gathered and your level, and is never spent. Weapon, armor and charm effects work in Hunt, Long Night and Boss; armor also helps in Rush.</p>
+  </section>
+  <section id="tab-online" hidden>
+    <h1>Online battle</h1>
+    <p class="mute" style="margin:-6px 0 12px">Each blader connects their own Battle Pass on their own phone. Join the same room and both screens show both launches live.</p>
+    <div class="cstat off" id="olStat"><b id="olStatT">Not in a room</b><span id="olStatS">Make a room and let your opponent scan the code, or scan theirs.</span></div>
+    <div id="olLobby">
+      <div class="panel">
+        <h2>Start</h2>
+        <div class="row"><button class="pri" id="olHost">Make a room</button><button id="olScan">Scan code</button></div>
+        <form class="row" id="olJoinForm" style="margin-top:10px"><input id="olCodeIn" maxlength="4" placeholder="Or type the code" autocapitalize="characters" autocomplete="off" style="flex:1;text-transform:uppercase;letter-spacing:.2em"><button class="small">Join</button></form>
+        <div id="olCam" hidden style="margin-top:10px"><video id="olVid" playsinline webkit-playsinline muted style="width:100%;border-radius:10px;background:#000"></video><div class="row" style="margin-top:8px;justify-content:space-between"><span class="mute" id="olCamMsg" style="font-size:13px">Point the camera at the code on the other phone.</span><button class="small" id="olCamStop">Cancel</button></div></div>
+      </div>
+      <div class="panel"><h2>How it works</h2><ul class="tips">
+        <li>Both open Launch Logger in Bluefy and connect their own Battle Pass on Practice.</li>
+        <li>One taps Make a room. The other taps Scan code and points at the screen.</li>
+        <li>Launch together. Each rip shows on both phones, and the harder launch takes the round.</li>
+        <li>Your opponent needs their own Claude account, and you invite them once: Share, then add their email.</li>
+      </ul></div>
+    </div>
+    <div id="olRoom" hidden>
+      <div class="panel" id="olCodeBox" style="text-align:center">
+        <div class="mute" style="font-size:13px">Room code</div>
+        <div class="num" id="olCode" style="font-size:44px;letter-spacing:.25em;line-height:1.1"></div>
+        <div id="olQr" style="width:min(220px,70vw);margin:8px auto 0;background:#fff;padding:10px;border-radius:12px"></div>
+        <p class="mute" id="olQrHint" style="font-size:13px;margin:8px 0 0">Your opponent taps Scan code in their Launch Logger.</p>
+      </div>
+      <div class="olvs" id="olVs"></div>
+      <div class="panel" id="olRound"></div>
+      <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Rounds</h2><span class="row" style="gap:6px"><button class="small" id="olShowCode">Show code</button><button class="small" id="olReset">New match</button></span></div><div class="log" id="olRounds"></div></div>
+      <div class="row"><button class="small danger" id="olLeave">Leave room</button><button class="small" id="olTest" title="Sends a test launch so you can check the link without ripping">Send test launch</button></div>
+    </div>
+  </section>
   <section id="tab-fam" hidden>
     <h1>Familiars</h1>
     <p class="mute" style="margin:-6px 0 12px">Every Bey you play becomes a spirit companion. It levels up with every launch you log while it’s selected, and the active one lends you a bonus in Battle. Pick which Bey you’re using here or in Practice.</p>
@@ -538,6 +596,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
   </section>
   <section id="tab-battle" hidden>
     <div class="bhead"><h1>Battle</h1><button class="small" id="bLeave">✕ Leave</button><div class="seg" id="bView"><button data-v="2d">2D</button><button data-v="25d">2.5D</button><button data-v="3d">3D</button></div></div>
+    <div class="bconn" id="bGear"><span id="bGearTxt"></span><button class="small" id="bGearBtn">⚔ Change gear</button></div>
     <div class="bconn"><span id="bConnTxt">Battle Pass not connected</span><span class="row" style="gap:6px"><button class="small" id="bMusic">♪ Music on</button><button class="small" id="bConn">Connect</button></span></div>
     <div class="bconn p2c"><span id="p2Txt">Player 2: not connected. Connect a second Battle Pass for co-op or versus.</span><button class="small" id="p2Btn">Connect Player 2</button></div>
     <div class="seg wide" id="bMode"><button data-m="hunt" class="on">Hunt</button><button data-m="run">Long Night</button><button data-m="gauntlet">Gauntlet</button><button data-m="rush">Rush</button><button data-m="oneshot">One Shot</button><button data-m="rhythm">Rhythm</button><button data-m="boss">Boss</button></div>
@@ -702,7 +761,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v12.15-x</div><nav id="nav">
+<div class="verTag">v57</div><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
@@ -962,8 +1021,8 @@ function renderHome() {
   $('homeSnap').innerHTML = [['Launches today', td.length], ['Best today', fmt(td.length ? Math.max(...td) : null)], ['All-time best', fmt(allBest() || null)]].map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');
 }
 addEventListener('load', () => { try { if (sessionStorage.getItem('ll_tab') === 'trace' && tab !== 'trace') { go('trace'); const s = document.getElementById('trStep'); if (s && !s.textContent) s.textContent = ''; } } catch (e) {} });
-function go(t) { tab = t; try { sessionStorage.setItem('ll_tab', t); } catch (e) {} document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x.dataset.t === t)); document.querySelectorAll('section').forEach(s => s.hidden = s.id !== 'tab-' + t); window.scrollTo(0, 0); renderAll(); }
-function renderAll() { refreshGame(true); if (tab === 'trace' && window.LLTrace) LLTrace.compare(); if (tab === 'fam') renderFam(); if (tab === 'battle' && window.LLBattle) LLBattle.render(); if (tab === 'locker') renderLocker(); if (tab === 'medals') renderMedals(); if (tab === 'home') renderHome(); if (tab === 'report') renderReport(); if (tab === 'lab') renderLab(); if (tab === 'coach') renderCoach(); if (tab === 'practice') renderPractice(); if (tab === 'analysis') renderAnalysis(); if (tab === 'history') renderHistory(); if (tab === 'settings') renderSettings(); }
+function go(t, force) { if (t === 'battle' && tab !== 'armory' && !force && window.LLArmory) t = 'armory'; tab = t; try { sessionStorage.setItem('ll_tab', t); } catch (e) {} document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x.dataset.t === t)); document.querySelectorAll('section').forEach(s => s.hidden = s.id !== 'tab-' + t); window.scrollTo(0, 0); renderAll(); }
+function renderAll() { refreshGame(true); if (tab === 'online' && window.LLOnline) LLOnline.render(); if (tab === 'armory' && window.LLArmory) LLArmory.render(); if (tab === 'battle' && window.LLArmory) LLArmory.gearLine();if (tab === 'trace' && window.LLTrace) LLTrace.compare(); if (tab === 'fam') renderFam(); if (tab === 'battle' && window.LLBattle) LLBattle.render(); if (tab === 'locker') renderLocker(); if (tab === 'medals') renderMedals(); if (tab === 'home') renderHome(); if (tab === 'report') renderReport(); if (tab === 'lab') renderLab(); if (tab === 'coach') renderCoach(); if (tab === 'practice') renderPractice(); if (tab === 'analysis') renderAnalysis(); if (tab === 'history') renderHistory(); if (tab === 'settings') renderSettings(); }
 
 /* ---------- voice + sound ---------- */
 let actx = null;
@@ -1310,7 +1369,7 @@ function drawAvatar(id, now) {
   sc.pops = sc.pops.filter(p => now - p.t0 < 1500); sc.pops.forEach(p => { const t = (now - p.t0) / 1500; x.globalAlpha = 1 - t; x.font = 'bold 18px "Pixelify Sans", monospace'; x.textAlign = 'center'; x.fillStyle = '#05070c'; x.fillText(p.txt, W / 2 + 2, dy + 8 - t * 30 + 2); x.fillStyle = '#F2C98A'; x.fillText(p.txt, W / 2, dy + 8 - t * 30); x.globalAlpha = 1; });
 }
 let lastFrame = 0;
-function loop(now) { if (now - lastFrame > 70) { lastFrame = now; ['homeScene', 'pracScene', 'lockScene'].forEach(id => drawAvatar(id, now)); } requestAnimationFrame(loop); }
+function loop(now) { if (now - lastFrame > 70) { lastFrame = now; ['homeScene', 'pracScene', 'lockScene', 'armScene'].forEach(id => drawAvatar(id, now)); } requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 let toastT = null;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3500); }
@@ -1528,6 +1587,7 @@ function afterLaunch(s) {
   const pbBefore = shots.filter(x => x.id !== s.id && !x.warm).reduce((m, x) => Math.max(m, x.sp), 0);
   refreshGame(); const coins = (E && E.per.get(s.id)) || 0;
   if (window.LLBattle) LLBattle.onLaunch(s, !!(pbBefore && s.sp > pbBefore && !s.warm));
+  try { window.LLOnline && LLOnline.onLaunch(s); } catch (e) {}
   react(s.warm ? 'goal' : pbBefore && s.sp > pbBefore ? 'pb' : s.target && Math.abs(s.sp - s.target) <= (s.tol || cfg.ttol) ? 'hit' : s.sp >= cfg.goal ? 'goal' : s.sp < cfg.low ? 'drop' : 'none', coins);
   const parts = [];
   if (cfg.voice) parts.push(String(s.sp));
@@ -1658,10 +1718,10 @@ pickTarget(); tiles(); renderAll();
 function renderFam() { window.LLFam && LLFam.render(); }
 function renderIdeas() { const v = cfg.ideaVotes || {}; document.querySelectorAll('.ideaVote').forEach(b => { const on = !!v[b.dataset.id]; b.textContent = on ? '★ Starred' : '☆ I want this'; b.classList.toggle('pri', on); b.closest('.idea').classList.toggle('starred', on); });
   const picks = [...document.querySelectorAll('.idea.starred summary b')].map(x => x.textContent); $('ideaPicks').textContent = picks.length ? 'Your picks: ' + picks.join(', ') + '.' : ''; }
-document.addEventListener('click', e => { const pl = e.target.closest('.ideaPlay'); if (pl) { go('battle'); setTimeout(() => window.LLBattle && LLBattle.play(pl.dataset.play), 50); return; } });
+document.addEventListener('click', e => { const pl = e.target.closest('.ideaPlay'); if (pl) { go('battle', true); setTimeout(() => window.LLBattle && LLBattle.play(pl.dataset.play), 50); return; } });
 document.addEventListener('click', e => { const b = e.target.closest('.ideaVote'); if (!b) return; e.preventDefault(); cfg.ideaVotes = cfg.ideaVotes || {}; cfg.ideaVotes[b.dataset.id] = !cfg.ideaVotes[b.dataset.id]; saveCfg(); renderIdeas(); beep(1100, .06); });
 setTimeout(renderIdeas, 0);
-window.LL = { busy: () => !!lab.probing, get attached() { return !!conn.attached; }, write, connected: () => !!(conn.wr && conn.wr !== true), countdown, get cfg() { return cfg; }, saveCfg, say, beep, toast, refreshGame, addShot, afterLaunch, get shots() { return shots; } };
+window.LL = { busy: () => !!lab.probing, get attached() { return !!conn.attached; }, write, connected: () => !!(conn.wr && conn.wr !== true), countdown, get cfg() { return cfg; }, saveCfg, say, beep, toast, refreshGame, addShot, afterLaunch, get shots() { return shots; }, get econ() { return E; }, go };
 window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } };
 (async () => {
   if (!window.claude?.use) return;
@@ -1669,6 +1729,9 @@ window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } }
   claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
   const d = await claude.use('db').catch(() => null);
   if (!d) return;
+  // a friend who opens this page to battle keeps their launches in their own browser, not in Grei's log
+  const u = await claude.use('user').catch(() => null);
+  if (u && !(await u.isOwner().catch(() => true))) { window.LLVisitor = true; renderAll(); return; }
   db = d; store = 'db';
   d.doc('config/main').get().then(s => { if (s.exists) { cfg = { ...cfg, ...s.data() }; lsSet('ll_cfg', cfg); pickTarget(); renderAll(); } }).catch(() => {});
   d.collection('shots').onSnapshot(snap => {
@@ -1685,4 +1748,7 @@ window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } }
 <script src="p2.js"></script>
 <script src="familiars.js"></script>
 <script src="tracer.js"></script>
+<script src="online.js"></script>
+<script src="armory.js"></script>
+
 </body></html>
