@@ -68,8 +68,8 @@
 .cutin.r{flex-direction:row-reverse;clip-path:polygon(0 0,100% 18%,100% 100%,0 82%)}
 .cutin::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(100deg,rgba(255,255,255,.16) 0 2px,transparent 2px 22px),linear-gradient(90deg,var(--c),#0b0a10 70%);animation:ciLines .9s linear}
 .cutin.r::before{background:repeating-linear-gradient(80deg,rgba(255,255,255,.16) 0 2px,transparent 2px 22px),linear-gradient(270deg,var(--c),#0b0a10 70%)}
-.cutin img{position:relative;height:150%;margin:0 4%;image-rendering:auto;filter:drop-shadow(0 0 12px var(--c));animation:ciFace .9s ease-out}
-.cutin b{position:relative;font:400 clamp(22px,8vw,44px)/1 "IM Fell English SC",serif;color:#fff;letter-spacing:.06em;text-shadow:0 0 14px var(--c),3px 3px 0 #000;transform:skewX(-10deg);animation:ciTxt .9s ease-out}
+.cutin img{position:relative;height:150%;max-width:46%;object-fit:cover;object-position:50% 20%;margin:0 3%;image-rendering:auto;filter:drop-shadow(0 0 12px var(--c));animation:ciFace .9s ease-out}
+.cutin b{position:relative;flex:1;min-width:0;text-align:center;padding:0 3%;overflow-wrap:anywhere;font:400 clamp(22px,8vw,44px)/1 "IM Fell English SC",serif;color:#fff;letter-spacing:.06em;text-shadow:0 0 14px var(--c),3px 3px 0 #000;transform:skewX(-10deg);animation:ciTxt .9s ease-out}
 @keyframes ciIn{0%{transform:translateX(-110%)}14%{transform:translateX(0)}80%{transform:translateX(0);opacity:1}100%{transform:translateX(30%);opacity:0}}
 .cutin.r{animation-name:ciInR}@keyframes ciInR{0%{transform:translateX(110%)}14%{transform:translateX(0)}80%{transform:translateX(0);opacity:1}100%{transform:translateX(-30%);opacity:0}}
 @keyframes ciLines{to{background-position:-200px 0,0 0}}@keyframes ciFace{0%{transform:scale(1.35)}20%{transform:scale(1)}}
@@ -125,7 +125,7 @@
     g.globalCompositeOperation = 'lighter';
     // focus lines and slashes
     for (let i = L.length - 1; i >= 0; i--) { const l = L[i]; l.t += dt; if (l.t > l.life) { L.splice(i, 1); continue; } const k = 1 - l.t / l.life;
-      g.strokeStyle = l.c; g.globalAlpha = k; g.lineWidth = l.slash ? 5 * k : 2.5;
+      g.strokeStyle = l.c; g.globalAlpha = k; g.lineWidth = l.slash ? (l.w || 5) * k : 2.5;
       g.beginPath();
       if (l.pillar) { g.lineWidth = 26 * k; g.moveTo(l.x, 0); g.lineTo(l.x, l.y + 50); }
       else if (l.streak) { g.lineWidth = 2; g.moveTo(l.x - l.len * (1 - k), l.y); g.lineTo(l.x - l.len * (1 - k) - l.len, l.y); }
@@ -150,5 +150,8 @@
     gg.clearRect(0, 0, gl.width, gl.height); gg.drawImage(cv, 0, 0, gl.width, gl.height);
   }
   requestAnimationFrame(draw);
-  window.LLVfx = { foeAura(on) { foeA = on; }, ascend(on) { asc = on; if (on) { flash('hero', 'gold'); rise(); impact('hero', 1.4, 'gold'); } }, impact, flash, hurt, aura: setAura, teleport, appear, dash, rise, slam, cutin };
+    // the iaido cut: one huge white slash across the whole stage, with an afterglow
+  function slash() { const y = H * .5; L.push({ slash: 1, x: W * .5, y, a: -.32, len: .75, t: 0, life: .5, c: '#ffffff', w: 16 }); L.push({ slash: 1, x: W * .5, y: y + 3, a: -.32, len: .8, t: 0, life: .7, c: '#9ff5ff', w: 30 });
+    for (let i = 0; i < 40; i++) { const u = Math.random() * 2 - 1; P.push({ x: W * .5 + u * W * .6, y: y - u * W * .6 * .33, vx: rnd(-80, 80), vy: rnd(-120, 60), c: pick(['#ffffff', '#bff8ff', '#ffd0f4']), s: rnd(1.5, 3), t: 0, life: rnd(.3, .7), kind: 'spark' }); } }
+  window.LLVfx = { slash, foeAura(on) { foeA = on; }, ascend(on) { asc = on; if (on) { flash('hero', 'gold'); rise(); impact('hero', 1.4, 'gold'); } }, impact, flash, hurt, aura: setAura, teleport, appear, dash, rise, slam, cutin };
 })();
