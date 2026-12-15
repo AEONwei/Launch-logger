@@ -1,0 +1,32 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        ".read": "auth != null && $code.matches(/^[A-HJKMNP-Z2-9]{4}$/)",
+        "$seat": {
+          ".write": "auth != null && $code.matches(/^[A-HJKMNP-Z2-9]{4}$/) && ($seat === 'a' || $seat === 'b') && (!data.exists() || data.child('uid').val() === auth.uid || data.child('t').val() < now - 21600000) && (!newData.exists() || newData.child('uid').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['uid', 't', 'v', 'nm'])",
+          "uid": { ".validate": "newData.val() === auth.uid" },
+          "t": { ".validate": "newData.val() === now" },
+          "v": { ".validate": "newData.val() === 1" },
+          "nm": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 16" },
+          "bp": { ".validate": "newData.isBoolean()" },
+          "l": {
+            ".validate": "newData.hasChildren(['id', 'sp'])",
+            "id": { ".validate": "newData.isString() && newData.val().length <= 64" },
+            "sp": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 40000" },
+            "$other": { ".validate": false }
+          },
+          "best": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 40000" },
+          "avg": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 40000" },
+          "n": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100000" },
+          "mt": { ".validate": "newData.isNumber()" },
+          "ping": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}

@@ -479,7 +479,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v57 · Dec 15, 2026 · armory + online battle</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v58 · Dec 15, 2026 · online battle without accounts</p>
     <p class="mute" id="labConn" style="margin:-6px 0 12px"></p>
     <div class="panel">
       <h2>Guided tests</h2>
@@ -557,6 +557,8 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
     <div id="olLobby">
       <div class="panel">
         <h2>Start</h2>
+        <label class="mute" for="olName" style="display:block;font-size:13px;margin-bottom:4px">Your blader name</label>
+        <input id="olName" maxlength="16" placeholder="Name the other player sees" autocomplete="off" style="width:100%;margin-bottom:10px">
         <div class="row"><button class="pri" id="olHost">Make a room</button><button id="olScan">Scan code</button></div>
         <form class="row" id="olJoinForm" style="margin-top:10px"><input id="olCodeIn" maxlength="4" placeholder="Or type the code" autocapitalize="characters" autocomplete="off" style="flex:1;text-transform:uppercase;letter-spacing:.2em"><button class="small">Join</button></form>
         <div id="olCam" hidden style="margin-top:10px"><video id="olVid" playsinline webkit-playsinline muted style="width:100%;border-radius:10px;background:#000"></video><div class="row" style="margin-top:8px;justify-content:space-between"><span class="mute" id="olCamMsg" style="font-size:13px">Point the camera at the code on the other phone.</span><button class="small" id="olCamStop">Cancel</button></div></div>
@@ -565,7 +567,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
         <li>Both open Launch Logger in Bluefy and connect their own Battle Pass on Practice.</li>
         <li>One taps Make a room. The other taps Scan code and points at the screen.</li>
         <li>Launch together. Each rip shows on both phones, and the harder launch takes the round.</li>
-        <li>Your opponent needs their own Claude account, and you invite them once: Share, then add their email.</li>
+        <li id="olHow"></li>
       </ul></div>
     </div>
     <div id="olRoom" hidden>
@@ -761,7 +763,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v57</div><nav id="nav">
+<div class="verTag">v58</div><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
@@ -1748,7 +1750,7 @@ window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } }
 <script src="p2.js"></script>
 <script src="familiars.js"></script>
 <script src="tracer.js"></script>
-<script src="online.js"></script>
+<script src="online.js?v=58"></script>
 <script src="armory.js"></script>
 
 </body></html>
