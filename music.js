@@ -125,7 +125,7 @@
   const box = document.createElement('button'); box.id = 'musicMeter'; box.type = 'button';
   box.innerHTML = '<canvas width="84" height="36"></canvas><span></span>';
   const st = document.createElement('style');
-  st.textContent = '#musicMeter{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:8px;z-index:50;display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;background:rgba(11,10,16,.82);border:1px solid #3a2a26;border-radius:18px;color:#efe6d8;font:600 11px Inter,sans-serif;max-width:180px}#musicMeter canvas{width:42px;height:18px}#musicMeter.dead{border-color:#FF2A1A}';
+  st.textContent = '#musicMeter{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 76px);right:8px;z-index:50;display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;background:rgba(11,10,16,.82);border:1px solid #3a2a26;border-radius:18px;color:#efe6d8;font:600 11px Inter,sans-serif;max-width:180px}#musicMeter canvas{width:42px;height:18px}#musicMeter.dead{border-color:#FF2A1A}';
   document.head.appendChild(st); document.body.appendChild(box);
   const mc = box.querySelector('canvas').getContext('2d'), mt = box.querySelector('span');
   function meterText() {
