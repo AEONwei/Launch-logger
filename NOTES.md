@@ -61,6 +61,7 @@ To roll back, restore the files from one of these commits in a new commit. Don't
 
 | Version | Commit |
 |---|---|
+| v70 | `37c6b6c` |
 | v69 | `5b277c8` |
 | v68 | `29c244e` |
 | v67 | `46437f8` |
