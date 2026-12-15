@@ -325,6 +325,9 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 .famlv{display:inline-block;margin-top:4px;font:700 13px Rajdhani,Inter,sans-serif;letter-spacing:.1em;color:#ffe08a}.famxp{height:6px;border-radius:4px;background:rgba(0,0,0,.5);margin-top:4px;overflow:hidden}.famxp i{display:block;height:100%;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3))}
 .famst{display:flex;gap:12px;font:600 13px Inter,sans-serif;color:#d6d3ef;margin:8px 0 4px;font-variant-numeric:tabular-nums}.famctl{margin-top:8px}.famctl select{min-height:34px;padding:4px 8px;font-size:13px}
 .fambadge{display:inline-flex;align-items:center;gap:3px;margin-left:6px;vertical-align:middle}.fambadge svg{animation:none}.fambadge em{font:700 10px Rajdhani,Inter,sans-serif;font-style:normal;color:#ffe08a}
+.trcv{width:100%;border-radius:10px;display:block;background:#000;touch-action:manipulation}.trsum{display:grid;gap:4px}.trsum b{font:700 20px Cinzel,serif;color:#fff}.trsum span{font-size:14px;color:#d6d3ef}
+.trcmp{display:grid;gap:10px}.trg{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;padding:10px;border-radius:var(--r);background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--edge) border-box;border:1px solid transparent}
+.trmini{width:110px;height:110px}.trg b{display:block;font:700 17px Cinzel,serif;color:#fff}.trg small{display:block;color:var(--mute)}.trg span{display:block;font-size:13px;color:#d6d3ef;margin-top:4px}.trg em{display:block;font:700 12px Rajdhani,Inter,sans-serif;font-style:normal;letter-spacing:.08em;color:var(--a1);margin-top:2px}
 </style>
 
 <div class="wrap">
@@ -339,7 +342,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
     <div class="home">
       <button class="hb hb-main" data-go="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span><b>Practice</b><small>Connect your Battle Pass and launch</small></span></button>
       <button class="hb hb-main hb-battle" data-go="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg><span><b>Battle</b><small>Your launch power is your damage. Stand against what you won’t accept.</small></span></button>
-      <button class="hb" data-go="fam"><svg viewBox="0 0 24 24"><path d="M12 3c4 3 7 6 7 10a7 7 0 0 1-14 0c0-4 3-7 7-10z"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/></svg><span><b>Familiars</b><small>Your Beys as spirit companions that level up</small></span></button><button class="hb" data-go="ideas"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg><span><b>Game ideas</b><small>Browse what could come next, star your favourites</small></span></button><button class="hb" data-go="locker"><svg viewBox="0 0 24 24"><path d="M8 3l4 3 4-3 4 4-3 3v11H7V10L4 7z"/></svg><span><b>Locker</b><small>Your aurora unlocks looks, moves and stages</small></span></button>
+      <button class="hb" data-go="trace"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12c3-1 5 1 4 3s-5 3-7 0 0-7 4-7"/></svg><span><b>Path tracer</b><small>Trace a Bey’s path from a video, compare bits</small></span></button><button class="hb" data-go="fam"><svg viewBox="0 0 24 24"><path d="M12 3c4 3 7 6 7 10a7 7 0 0 1-14 0c0-4 3-7 7-10z"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/></svg><span><b>Familiars</b><small>Your Beys as spirit companions that level up</small></span></button><button class="hb" data-go="ideas"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg><span><b>Game ideas</b><small>Browse what could come next, star your favourites</small></span></button><button class="hb" data-go="locker"><svg viewBox="0 0 24 24"><path d="M8 3l4 3 4-3 4 4-3 3v11H7V10L4 7z"/></svg><span><b>Locker</b><small>Your aurora unlocks looks, moves and stages</small></span></button>
       <button class="hb" data-go="medals"><svg viewBox="0 0 24 24"><circle cx="12" cy="15" r="5"/><path d="M9 10 6 3h4l2 4 2-4h4l-3 7"/></svg><span><b>Medals</b><small>Badges you’ve earned</small></span></button>
       <button class="hb" data-go="coach"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>Coach</b><small>Warm-up and launch cues</small></span></button>
       <button class="hb" data-go="lab"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg><span><b>Test lab</b><small>Decode more from the Battle Pass</small></span></button>
@@ -440,7 +443,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v12.15-q</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v12.15-r</p>
     <p class="mute" id="labConn" style="margin:-6px 0 12px"></p>
     <div class="panel">
       <h2>Guided tests</h2>
@@ -456,6 +459,11 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
       <p class="mute" id="ptNote" style="font-size:14px;margin:8px 0 0"></p>
       <div id="ptOut" hidden><div class="ptsum" id="ptSum"></div><p class="note" id="ptVerdict" hidden></p>
         <div style="overflow-x:auto"><table class="pt"><thead><tr id="ptHead"></tr></thead><tbody id="ptRows"></tbody></table></div></div>
+    </div>
+    <div class="panel">
+      <h2>Two-connection test</h2>
+      <p class="mute" style="font-size:14px;margin:0 0 8px">Checks whether this browser can hold two Bluetooth devices at once, for Player 2. Connect your Battle Pass first, then tap Test and pick any other Bluetooth gadget (a fitness band, smart bulb, tag; AirPods and watches usually won’t show).</p>
+      <button class="small" id="btn2c">Test with a second device</button><p class="mute" id="out2c" style="font-size:14px;margin:8px 0 0"></p>
     </div>
     <div class="panel">
       <h2>Button sandbox</h2>
@@ -483,6 +491,20 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
     <div class="panel"><button class="pri" id="btnLabCopy">Copy lab results for Claude</button><p class="mute" id="labCopyMsg" style="font-size:14px;margin:8px 0 0"></p><textarea id="labOut" hidden readonly style="margin-top:8px"></textarea></div>
   </section>
 
+  <section id="tab-trace" hidden>
+    <h1>Path tracer</h1>
+    <p class="mute" style="margin:-6px 0 12px">Film a battle from straight above, then trace where the Bey went. Save traces by bit to see which ones hold the centre and which ride the rim.</p>
+    <div class="panel"><label class="row" style="gap:10px"><input type="file" id="trFile" accept="video/*"><span class="mute" style="font-size:13px">Record or pick a video (phone held above the stadium, stadium fully in view)</span></label>
+      <div id="trWork" hidden style="margin-top:10px"><video id="trVid" playsinline muted hidden></video>
+        <canvas id="trCv" class="trcv"></canvas>
+        <input type="range" id="trScrub" min="0" max="1" step="0.033" value="0" style="width:100%;margin:8px 0">
+        <p class="note" id="trStep"></p>
+        <div class="row"><button class="pri" id="trGo" disabled>Trace</button><span class="mute" id="trProg"></span></div>
+        <div id="trRes" hidden style="margin-top:10px"><div class="trsum" id="trSum"></div>
+          <div class="row" style="margin-top:8px"><input id="trLabel" placeholder="Bit or setup, e.g. Ball" style="flex:1"><button class="pri" id="trKeep">Save trace</button></div></div></div></div>
+    <h2 style="margin-top:14px">Compare by bit</h2>
+    <div id="trCmp" class="trcmp"></div>
+  </section>
   <section id="tab-fam" hidden>
     <h1>Familiars</h1>
     <p class="mute" style="margin:-6px 0 12px">Every Bey you play becomes a spirit companion. It levels up with every launch you log while it’s selected, and the active one lends you a bonus in Battle. Pick which Bey you’re using here or in Practice.</p>
@@ -662,7 +684,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v12.15-q</div><nav id="nav">
+<div class="verTag">v12.15-r</div><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
@@ -922,7 +944,7 @@ function renderHome() {
   $('homeSnap').innerHTML = [['Launches today', td.length], ['Best today', fmt(td.length ? Math.max(...td) : null)], ['All-time best', fmt(allBest() || null)]].map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');
 }
 function go(t) { tab = t; document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x.dataset.t === t)); document.querySelectorAll('section').forEach(s => s.hidden = s.id !== 'tab-' + t); window.scrollTo(0, 0); renderAll(); }
-function renderAll() { refreshGame(true); if (tab === 'fam') renderFam(); if (tab === 'battle' && window.LLBattle) LLBattle.render(); if (tab === 'locker') renderLocker(); if (tab === 'medals') renderMedals(); if (tab === 'home') renderHome(); if (tab === 'report') renderReport(); if (tab === 'lab') renderLab(); if (tab === 'coach') renderCoach(); if (tab === 'practice') renderPractice(); if (tab === 'analysis') renderAnalysis(); if (tab === 'history') renderHistory(); if (tab === 'settings') renderSettings(); }
+function renderAll() { refreshGame(true); if (tab === 'trace' && window.LLTrace) LLTrace.compare(); if (tab === 'fam') renderFam(); if (tab === 'battle' && window.LLBattle) LLBattle.render(); if (tab === 'locker') renderLocker(); if (tab === 'medals') renderMedals(); if (tab === 'home') renderHome(); if (tab === 'report') renderReport(); if (tab === 'lab') renderLab(); if (tab === 'coach') renderCoach(); if (tab === 'practice') renderPractice(); if (tab === 'analysis') renderAnalysis(); if (tab === 'history') renderHistory(); if (tab === 'settings') renderSettings(); }
 
 /* ---------- voice + sound ---------- */
 let actx = null;
@@ -1431,6 +1453,13 @@ $('labTests').addEventListener('click', e => { const b = e.target.closest('[data
   renderLab(); });
 setInterval(() => { if (lab.test && !$('tab-lab').hidden) renderLab(); }, 1000);
 $('btnInfo').onclick = readInfo;
+$('btn2c').onclick = async () => { const o = $('out2c'); const had = !!(conn.wr && conn.wr !== true);
+  if (!had) { o.textContent = 'Connect the Battle Pass first (Practice → Connect), so we can see if it stays connected.'; return; }
+  try { o.textContent = 'Pick any other Bluetooth device…'; const d = await navigator.bluetooth.requestDevice({ acceptAllDevices: true }); o.textContent = 'Connecting to ' + (d.name || 'device') + '…';
+    await d.gatt.connect(); await new Promise(r => setTimeout(r, 2500)); const both = d.gatt.connected && !!(conn.wr && conn.wr !== true);
+    o.textContent = both ? `✓ Two at once works: ${d.name || 'the second device'} and the Battle Pass are both connected. Player 2 should work in this browser.` : `✗ Only one stayed connected (${d.gatt.connected ? (d.name || 'the second device') : 'the Battle Pass'}). This browser may not hold two at once.`;
+    step('Two-connection test: ' + (both ? 'both connected' : 'only one')); setTimeout(() => { try { d.gatt.disconnect(); } catch (e) {} }, 1500);
+  } catch (e) { o.textContent = e.name === 'NotFoundError' ? 'No device picked. If none showed up, try another gadget; phones hide some paired devices from web apps.' : 'Failed: ' + e.message; } };
 $('btnProbe').onclick = () => { if (!lab.probing) probe(); };
 $('btnProbeStop').onclick = () => { lab.probing = false; };
 $('btnLabCopy').onclick = async () => {
@@ -1635,4 +1664,5 @@ window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } }
 <script src="buttonlab.js"></script>
 <script src="p2.js"></script>
 <script src="familiars.js"></script>
+<script src="tracer.js"></script>
 </body></html>
