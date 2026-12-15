@@ -261,7 +261,7 @@
   const portrait = p => { const im = $('bPor'); if (im) im.src = 'battle/por_' + p + '.webp'; };
   function hud() {
     const m = foe(), max = fight ? fight.max : m.hp, hp = fight ? fight.hp : m.hp, hearts = fight ? fight.hearts : (run ? run.hearts : 3), cap = Math.max(3, run ? run.hearts : 3, hearts);
-    $('bMonName').textContent = m.name; $('bHp').style.width = (hp / max * 100) + '%'; $('bHpTxt').textContent = `${fmt(hp)} / ${fmt(max)}`;
+    $('bMonName').textContent = m.name; $('bHp').style.width = (hp / max * 100) + '%'; { const tr = $('bHpTrail'); if (tr) tr.style.width = (hp / max * 100) + '%'; } $('bHpTxt').textContent = `${fmt(hp)} / ${fmt(max)}`;
     $('bHearts').textContent = '♥'.repeat(Math.max(0, hearts)) + '♡'.repeat(Math.max(0, cap - hearts));
     const turns = fight ? fight.turns : m.turns;
     $('bTurns').textContent = (run ? `Stage ${run.stage} · ` : '') + (fight && !fight.over ? `${turns - fight.turn} of ${turns} launches left` : `${turns} launches`);

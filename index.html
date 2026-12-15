@@ -2,7 +2,7 @@
 <meta name="claude:search" content="A dark pixel-art Beyblade X training game with turn-based battles where launch power is damage and launch power tracker that connects to a Bey Battle Pass over Bluetooth and logs every launch automatically. Opens on a home page of large buttons for Practice, Coach, Analysis, History and Settings. Coach runs a spoken warm-up, technique cues before each launch, and a hit-the-target power control drill. Shows the latest launch power in a huge number, session stats, a spin timer, voice countdown and announcements, and an analysis view with trends, distribution, streak calendar, milestones and launch shape from the speed curve. Shows a clear connection status and a live feed of every message from the Battle Pass, and takes launches pasted in from its standalone copy. Dark arena style, like a shoot power meter or practice log.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=IM+Fell+English:ital@0;1&family=EB+Garamond:wght@400;500&family=IM+Fell+English+SC&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=IM+Fell+English:ital@0;1&family=EB+Garamond:wght@400;500&family=IM+Fell+English+SC&family=Inter:wght@400;500;600;700&family=Cinzel:wght@600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday, sport practice tool
    IDEA a stadium shoot-power meter: one huge readout, a power gauge, a log
@@ -214,6 +214,65 @@ nav button.on{color:var(--acc)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}.ladder{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.gauge i{transition:none}}
+
+/* ============ THEME v2 · Aurora: glass panels, gradient edges, premium type ============ */
+:root{--bg:#06070d;--panel:rgba(17,19,33,.78);--panel2:rgba(28,31,52,.85);--line:rgba(154,124,255,.22);--ink:#ECEAF6;--mute:#9a9cb8;--acc:#FFB547;
+ --a1:#3fd1a8;--a2:#7a5cff;--a3:#ff6fd8;--edge:linear-gradient(135deg,rgba(63,209,168,.55),rgba(122,92,255,.28) 45%,rgba(255,111,216,.5));--r:14px}
+html,body{background:var(--bg)}
+body{background:radial-gradient(120% 50% at 15% -10%,rgba(63,209,168,.16),transparent 60%),radial-gradient(90% 45% at 90% -5%,rgba(122,92,255,.2),transparent 60%),radial-gradient(70% 40% at 50% 110%,rgba(255,111,216,.08),transparent 70%),var(--bg);background-attachment:fixed}
+h1{font:800 30px/1.05 Cinzel,serif;letter-spacing:.04em;background:linear-gradient(90deg,#fff,#cfc6ff 60%,#9ff5dc);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font:700 19px/1.15 Cinzel,serif;letter-spacing:.05em}
+.num,.big,.stat b,.tile b{font-family:Rajdhani,Inter,sans-serif!important;font-weight:700}
+.panel,.tile,.stat,.bhud,.bmsg,.mon,.hb{border:1px solid transparent!important;border-radius:var(--r)!important;
+ background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--edge) border-box!important;box-shadow:0 12px 32px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.05)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.stat{background:linear-gradient(var(--panel2),var(--panel2)) padding-box,var(--edge) border-box!important}
+.tile b{font-size:26px!important;line-height:1.05}
+button{border-radius:11px;box-shadow:none;background:rgba(32,35,58,.9);border:1px solid rgba(154,124,255,.28);transition:transform .08s,box-shadow .2s,filter .2s}
+button:active{transform:scale(.97);box-shadow:none}
+button.pri,.connect{background:linear-gradient(135deg,#FFD27A,#FF9D3B 55%,#ff6fd8)!important;color:#1b0b12!important;border:0!important;box-shadow:0 6px 22px rgba(255,157,59,.35),inset 0 1px 0 rgba(255,255,255,.5)!important;font-weight:700}
+.connect.on{background:linear-gradient(135deg,rgba(63,209,168,.25),rgba(122,92,255,.2))!important;color:#9ff5dc!important;border:1px solid rgba(63,209,168,.5)!important;box-shadow:none!important}
+input,select,textarea{border-radius:11px;background:rgba(14,16,28,.9);border:1px solid rgba(154,124,255,.3)}
+input:focus,select:focus{outline:none;border-color:var(--a1);box-shadow:0 0 0 3px rgba(63,209,168,.18)}
+nav{background:rgba(8,9,16,.78)!important;border-top:1px solid rgba(154,124,255,.2)!important;backdrop-filter:blur(18px) saturate(1.4)}
+nav button.on{color:#fff!important;text-shadow:0 0 12px rgba(122,92,255,.9)}nav button.on svg{stroke:var(--a1);filter:drop-shadow(0 0 6px rgba(63,209,168,.8))}
+.seg{border:1px solid rgba(154,124,255,.3)!important;border-radius:11px!important;background:rgba(14,16,28,.8)}
+.seg button{background:transparent!important;color:#a7a9c6!important;font:700 13px Rajdhani,Inter,sans-serif!important;letter-spacing:.06em;text-transform:uppercase}
+.seg button.on{background:linear-gradient(135deg,var(--a2),var(--a3))!important;color:#fff!important;box-shadow:0 0 18px rgba(122,92,255,.45)}
+.chip.on{background:linear-gradient(135deg,var(--a1),var(--a2))!important;color:#06120e!important;border:0}
+/* home cards */
+.hb{min-height:140px;overflow:hidden;position:relative}
+.hb b{font:800 26px/1 Cinzel,serif!important;letter-spacing:.03em}
+.hb svg{stroke:var(--a1)!important;filter:drop-shadow(0 0 8px rgba(63,209,168,.6))}
+.hb-main{background:linear-gradient(135deg,rgba(63,209,168,.92),rgba(122,92,255,.92)) padding-box,linear-gradient(135deg,#9ff5dc,#cfc6ff) border-box!important;color:#fff!important}
+.hb-main b{font-size:38px!important;text-shadow:0 2px 18px rgba(0,0,0,.35)}.hb-main small{color:rgba(255,255,255,.88)!important}.hb-main svg{stroke:#fff!important}
+.hb-battle{background:linear-gradient(100deg,rgba(10,6,18,.92) 30%,rgba(10,6,18,.35)),url(sprites/skyline.png) center/cover,#120a14!important;
+ border:1px solid transparent!important;background-clip:padding-box!important;box-shadow:0 0 0 1px rgba(255,79,216,.55),0 12px 36px rgba(255,42,74,.25)!important;color:#fff!important}
+.hb-battle b{font:800 38px/1 Cinzel,serif!important;background:linear-gradient(90deg,#fff,#ffb0e8);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.hb-battle svg{stroke:#ff6fd8!important;filter:drop-shadow(0 0 10px rgba(255,111,216,.8))}.hb-battle small{color:#e3d7f0!important}
+.hb-main::after,.hb-battle::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.16) 50%,transparent 60%);transform:translateX(-100%);animation:sheen 5s ease-in-out infinite}
+@keyframes sheen{0%,70%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+/* battle */
+.bstage{border:1px solid transparent!important;border-radius:var(--r)!important;background:linear-gradient(#000,#000) padding-box,var(--edge) border-box!important;box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 34px rgba(122,92,255,.18)}
+.bhud{background:linear-gradient(180deg,rgba(26,24,52,.92),rgba(10,10,22,.92)) padding-box,linear-gradient(135deg,#F2C98A,rgba(122,92,255,.5),#F2C98A) border-box!important}
+.bhud b{font:700 19px/1.1 Cinzel,serif!important;letter-spacing:.04em;color:#fff!important}
+.bhud img{border:1px solid rgba(242,201,138,.6)!important;border-radius:10px!important;filter:none!important;box-shadow:0 0 14px rgba(122,92,255,.35)}
+.hearts{color:#ff4f7a!important;text-shadow:0 0 10px rgba(255,79,122,.8);letter-spacing:3px}
+.hp{position:relative;height:12px!important;border-radius:8px;background:rgba(0,0,0,.55)!important;border:1px solid rgba(255,255,255,.12)!important;overflow:hidden}
+.hp s{position:absolute;inset:0 auto 0 0;background:#fff3;transition:width 1.1s .35s ease-out;text-decoration:none}
+.hp i{position:relative;z-index:1;border-radius:8px;background:linear-gradient(90deg,#ff2a4a,#ff9d3b)!important;box-shadow:0 0 12px rgba(255,79,74,.6);transition:width .25s!important}
+.hp i::after{content:"";position:absolute;left:0;right:0;top:1px;height:35%;border-radius:8px;background:rgba(255,255,255,.35)}
+#bHpTxt{white-space:nowrap}.bhud small{font:600 12px Rajdhani,Inter,sans-serif!important;letter-spacing:.05em;color:#b8b4d8!important}
+.bmsg{background:linear-gradient(180deg,rgba(18,22,52,.94),rgba(8,9,22,.94)) padding-box,linear-gradient(135deg,rgba(255,255,255,.55),rgba(122,92,255,.4),rgba(255,255,255,.35)) border-box!important}
+.bmsg p{color:#f2f0ff!important}
+.aim button{border-radius:10px!important;background:rgba(20,22,40,.9)!important;border:1px solid rgba(154,124,255,.35)!important;color:#d7d4f2!important}
+.aim button.on{background:linear-gradient(135deg,#ff4f7a,#ff9d3b)!important;color:#1b0b12!important;border:0!important;box-shadow:0 0 16px rgba(255,79,122,.5)}
+.aim span{color:#ff6fd8!important}.aimhelp{color:#c9c2ef!important}
+.mon{text-align:left}.mon.on{background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(135deg,#ff4f7a,#ff9d3b) border-box!important}
+.mon img{filter:drop-shadow(0 0 10px rgba(255,79,122,.35))!important}
+.mon b{font:700 19px Cinzel,serif!important;color:#fff!important}
+.lg{border-radius:6px;overflow:hidden}
+.brace{border-radius:12px!important;backdrop-filter:blur(6px)}
+.bconn{color:#a7a9c6}
 </style>
 
 <div class="wrap">
@@ -362,7 +421,7 @@ nav button.on{color:var(--acc)}
     <div class="bhud">
       <img id="bPor" src="battle/por_neutral.webp" alt="">
       <div class="bme"><b id="bHeroName">Grei</b><div class="hearts" id="bHearts"></div><div class="lg"><i id="bLim"></i></div><small id="bTurns"></small></div>
-      <div class="bfoe"><img id="bFoePor" src="battle/oni_face_idle.webp" alt=""><div><b id="bMonName"></b><div class="hp"><i id="bHp"></i></div><small id="bHpTxt"></small></div></div>
+      <div class="bfoe"><img id="bFoePor" src="battle/oni_face_idle.webp" alt=""><div><b id="bMonName"></b><div class="hp"><s id="bHpTrail"></s><i id="bHp"></i></div><small id="bHpTxt"></small></div></div>
     </div>
     <div class="bmsg"><p id="bMsg"></p><p class="relicline" id="bRelics"></p><div class="aim" id="bAim"><span>AIM</span><button data-a="core" class="on">Core</button><button data-a="head">Head <small id="bAimT"></small></button><button data-a="arms">Arms</button><button data-a="legs">Legs</button></div><p class="aimhelp" id="bAimHelp"></p><div id="bPick" hidden></div>
       <div class="row"><button class="pri" id="bStart">Fight</button><button class="pri limbtn" id="bLimit" hidden>LIMIT ✦</button><button class="pri ascbtn" id="bAscend" hidden>BANKAI ⚡</button><form id="bManual" class="row"><input id="bIn" type="number" inputmode="numeric" placeholder="Enter RPM"><button class="small">Strike</button></form></div></div>
