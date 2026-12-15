@@ -50,6 +50,20 @@
   let ready = false, sel = 0, fight = null, view = (LL.cfg.bview) || '25d', mode = 'hunt', run = null;
   const A = { hero: 'idle', mon: 'idle', hx: 0, mx: 0, shake: 0, flash: 0, fade: 1, sparks: [], q: [], air: 0, airV: 0, ha: 1 };
   const FX = () => window.LLVfx || null;
+  // ZONE / bullet time: timed moments run on a game clock. Empty launcher = time runs quick;
+  // a Bey loaded (the Battle Pass's switch) = slow motion until you rip.
+  const Z_FAST = 1.25, Z_SLOW = .45; let gT = 0, gLast = 0; A.ts = 1; A.loaded = false;
+  const gt = () => gT;
+  const timedNow = () => !!(fight && !fight.over && (fight.brace || fight.ssj || (fight.chain && fight.chain.t)));
+  function tick(now) { const target = timedNow() ? (A.loaded ? Z_SLOW : Z_FAST) : 1; A.ts += (target - A.ts) * .12; if (gLast) gT += Math.min(100, now - gLast) * A.ts; gLast = now;
+    const z = A.loaded && fight && !fight.over; $('bStage').classList.toggle('inzone', !!z); const zl = $('bZoneTag'); if (zl) zl.textContent = timedNow() ? `ZONE · ×${A.ts.toFixed(2)} time` : 'ZONE · ready';
+    if (window.LLMusic && LLMusic.zone) LLMusic.zone(!!z); }
+  function onLoad(on) {
+    A.loaded = !!on; if (!fight || fight.over) return;
+    if (on) { LL.beep(880, .08); setTimeout(() => LL.beep(520, .1), 70); setTimeout(() => LL.beep(300, .18), 140);
+      if (FX()) FX().impact('hero', .6, 'aurora'); cam('hero', .5, 0);
+      if (!fight.zoned) { fight.zoned = true; cut(POR('determined'), 'IN THE ZONE', 'l', '#5bf0ff'); } }
+  }
   A.zoom = 0; A.rot = 0; A.zx = .5; A.zy = .5;
   // camera punch: zoom toward a fighter and tilt, then ease back
   function cam(who, z, rot) { const a = anchors && anchors[who]; if (a && isFinite(a[0])) { A.zx = a[0]; A.zy = Math.min(.9, a[1] + .18); } A.zoom = z; A.rot = rot || 0; }
@@ -151,7 +165,7 @@
     else if (!unlocked(sel)) return;
     const m = foe();
     fight = { mi: sel, hp: m.hp, max: m.hp, turns: m.turns, turn: 0, hearts: run ? run.hearts : 3, over: false, result: null, log: [], warded: false, limit: run ? run.limit : 0, aimT: rollT(), disarm: 0 };
-    Object.assign(A, { hero: 'idle', mon: 'idle', hx: 0, mx: 0, fade: 1, q: [] });
+    Object.assign(A, { hero: 'idle', mon: 'idle', hx: 0, mx: 0, fade: 1, q: [] }); A.loaded = !!(LL.attached);
     msg(`${run ? 'Stage ' + run.stage + '. ' : ''}${m.name} stands before you. ${m.why} ${m.note}`);
     LL.say((run ? 'Stage ' + run.stage + '. ' : '') + m.name);
     hud(); portrait('determined'); $('bPick').hidden = true; $('bStart').textContent = 'Restart';
@@ -224,7 +238,7 @@
   const BRACE_MS = 20000, NEED_K = 2.8, STEP = .15, TIERS = ['', 'RISING', 'SURGE', 'OVERFLOW', 'TRANSCEND'], TPAL = ['energy', 'energy', 'aurora', 'gold', 'gold'];
   function braceStart(m) {
     if (!fight || fight.over) return;
-    const now = performance.now();
+    const now = gt();
     const pow = Math.round(((m.strike || 10000) + (run ? 300 * Math.floor((run.stage - 1) / MON.length) : 0) + (Math.random() - .5) * 1000) / 100) * 100;
     const dis = fight.disarm; fight.disarm = 0; const pw = Math.max(6000, pow - dis), need = Math.round(pw * NEED_K / 100) * 100;
     fight.brace = { start: now, until: now + BRACE_MS, m, pow: pw, need, total: 0, rips: 0, said: {}, beat: now };
@@ -272,7 +286,7 @@
   const ASC_MS = 45000, CLEAN = 9000;
   function ascendStart() {
     if (!fight || fight.over || fight.brace || fight.chain || fight.ssj || fight.ascended) return;
-    fight.ascended = true; const now = performance.now();
+    fight.ascended = true; const now = gt();
     fight.ssj = { start: now, until: now + ASC_MS, combo: 0, hits: 0, total: 0 };
     $('bAscend').hidden = true; A.hero = 'cast'; A.air = .5; A.shake = 1.2; A.flash = .6;
     FX() && FX().ascend(true); cut(POR('determined'), 'BANKAI', 'l', '#ffb800'); cam('hero', 1.3, 0);
@@ -304,18 +318,18 @@
     fight.chain = { n: 0, mult: 1, perfect: 0, total: 0, ult: false }; beat();
     $('bLimit').hidden = true; A.hero = 'cast'; A.air = 1; FX() && FX().rise(); cut(POR('determined'), 'LIMIT BREAK', 'l', '#7a5cff'); cam('hero', .8, -4); portrait('determined'); LL.beep(1200, .12); setTimeout(() => LL.beep(1600, .2), 150); hud();
   }
-  function beat() { const c = fight.chain, now = performance.now(), strike = now + BEAT_MS; if (c.ult) setTimeout(() => cut(POR('smile'), ULT.toUpperCase(), 'l', '#3fd1a8'), 50); window.LLVfx && LLVfx.aura(true, 'aurora');
+  function beat() { const c = fight.chain, now = gt(), strike = now + BEAT_MS; if (c.ult) setTimeout(() => cut(POR('smile'), ULT.toUpperCase(), 'l', '#3fd1a8'), 50); window.LLVfx && LLVfx.aura(true, 'aurora');
     c.t = { start: now, strike, until: strike + WIN_MS, said: {} };
     if (c.ult) { boxShow('★ ' + ULT.toUpperCase() + ' ★', `Ultimate. One last rip on “NOW”. ×${(c.mult + 1).toFixed(1)}, ignores all defences.`, 'ult'); msg(`All three on the beat. ${ULT} is open. Load up for one last rip.`); LL.say(ULT + '. Load up'); }
     else { boxShow(`LIMIT BREAK · ${c.n + 1}/3`, `Rip on “NOW”. Next hit ×${c.mult.toFixed(1)}. Off-beat hits do half and break the streak.`, 'lim'); msg(c.n ? `Hit ${c.n + 1} of 3. Reload. Next beat is ×${c.mult.toFixed(1)}.` : `LIMIT BREAK. Three rips, each on the beat. Every on-beat rip raises the multiplier, and three in a row opens the ultimate.`); LL.say(c.n ? 'Reload' : 'Limit break. Load up'); }
   }
   function chainResolve(sp) {
     const c = fight.chain, t = c.t, now = performance.now(), m = foe(); if (!t) return; c.t = null; window.LLVfx && LLVfx.aura(false); $('bBrace').hidden = true;
-    const onBeat = sp != null && Math.abs(now - t.strike) <= WIN_MS; let dmg = 0, tag;
+    const onBeat = sp != null && Math.abs(gt() - t.strike) <= WIN_MS; let dmg = 0, tag;
     if (sp == null) tag = 'MISSED';
     else if (c.ult) { dmg = onBeat ? sp * (c.mult + 1) : sp; tag = onBeat ? ULT.toUpperCase() : 'OFF BEAT'; }
     else if (onBeat) { dmg = sp * c.mult; tag = `×${c.mult.toFixed(1)} ON BEAT`; c.perfect++; c.mult += .5; }
-    else { dmg = sp * .5; tag = now < t.strike ? 'EARLY' : 'LATE'; c.mult = Math.max(1, c.mult - .5); }
+    else { dmg = sp * .5; tag = gt() < t.strike ? 'EARLY' : 'LATE'; c.mult = Math.max(1, c.mult - .5); }
     dmg = Math.round(dmg); c.total += dmg; fight.hp = Math.max(0, fight.hp - dmg);
     const ult = c.ult && onBeat;
     A.q = [[now, () => { if (sp == null) { A.hero = 'idle'; return; } A.ha = 0; FX() && FX().teleport('hero'); LL.beep(1900, .05); setTimeout(() => { A.hx = 1; A.ha = 1; A.hero = 'attack'; FX() && FX().appear('hero'); }, 160); }],
@@ -561,26 +575,27 @@
     requestAnimationFrame(frame);
     const sec = $('tab-battle'); if (!sec || sec.hidden || !ready) return;
     while (A.q.length && A.q[0][0] <= now) A.q.shift()[1]();
-    if (fight && fight.ssj) { const S = fight.ssj, left = S.until - now; $('bBraceBar').style.left = Math.min(100, (now - S.start) / ASC_MS * 100) + '%';
+    tick(now); const G = gT;
+    if (fight && fight.ssj) { const S = fight.ssj, left = S.until - G; $('bBraceBar').style.left = Math.min(100, (G - S.start) / ASC_MS * 100) + '%';
       $('bBrace').querySelector('b').textContent = 'BANKAI BURST · ' + Math.max(0, Math.ceil(left / 1000)) + 's'; $('bBraceSec').textContent = '';
       if (left <= 0) ascendEnd(false); }
-    if (fight && fight.brace) { const b = fight.brace, left = b.until - now, k = 1 - left / BRACE_MS;
-      $('bBraceBar').style.width = Math.min(100, b.total / b.need * 100) + '%'; $('bBraceSec').textContent = Math.max(0, Math.ceil(left / 1000)) + 's';
+    if (fight && fight.brace) { const b = fight.brace, left = b.until - G, k = 1 - left / BRACE_MS;
+      $('bBraceBar').style.width = Math.min(100, b.total / b.need * 100) + '%'; $('bBraceSec').textContent = Math.max(0, Math.ceil(left / 1000)) + 's' + (A.loaded ? ' · SLOW-MO' : '');
       // keep it alive: the foe sways and surges, the camera creeps in and rolls, a heartbeat quickens
       if (A.mon !== 'hurt') { A.mx = .25 + .18 * Math.sin(now / 170) + .25 * k; A.mon = 'attack'; }
       A.zoom = Math.max(A.zoom, .18 + .45 * k + .05 * Math.sin(now / 240)); A.rot = Math.sin(now / 650) * (2 + 3 * k);
       if (anchors && anchors.mon) { A.zx += ((anchors.mon[0] + .3) / 2 - A.zx) * .05; A.zy += (.55 - A.zy) * .05; }
-      if (now - b.beat > 1000 - 650 * k) { b.beat = now; LL.beep(95, .09); A.shake = Math.max(A.shake, .15 + .3 * k); }
+      if (G - b.beat > 1000 - 650 * k) { b.beat = G; LL.beep(95, .09); A.shake = Math.max(A.shake, .15 + .3 * k); }
       [3, 2, 1].forEach(q => { if (left <= q * 1000 && !b.said[q]) { b.said[q] = 1; LL.beep(660, .12); LL.say(String(q)); } });
       if (left <= 0) braceFinish(false); }
     const tm = fight && fight.chain && fight.chain.t;
-    if (tm) { const b = tm, toStrike = b.strike - now, tot = b.until - b.start;
-      $('bBraceBar').style.left = Math.min(100, (now - b.start) / tot * 100) + '%';
+    if (tm) { const b = tm, toStrike = b.strike - G, tot = b.until - b.start;
+      $('bBraceBar').style.left = Math.min(100, (G - b.start) / tot * 100) + '%';
       const inWin = Math.abs(toStrike) <= WIN_MS; $('bBrace').classList.toggle('now', inWin);
       $('bBraceSec').textContent = inWin ? 'NOW!' : toStrike > 0 ? Math.ceil(toStrike / 1000) + '…' : '';
       [3, 2, 1].forEach(k => { if (toStrike <= k * 1000 && !b.said[k]) { b.said[k] = 1; LL.beep(660, .12); LL.say(String(k)); } });
       if (toStrike <= 0 && !b.said.now) { b.said.now = 1; LL.beep(1250, .3); LL.say('Now'); }
-      if (now > b.until) chainResolve(null); }
+      if (G > b.until) chainResolve(null); }
     { const mm = MON[fight ? fight.mi : sel], face = 'battle/' + mm.set.replace('_', '') + '_face_' + (A.mon === 'hurt' ? 'hurt' : A.mon === 'attack' ? 'attack' : 'idle') + '.webp', fp = $('bFoePor'); if (fp && fp.getAttribute('src') !== face) fp.setAttribute('src', face); }
     A.airV += (A.air - A.airV) * .07; A.shake *= .9; A.flash *= .9; if (fight && fight.over && fight.result === 'win') A.fade = Math.max(0, A.fade - .02);
     const m = MON[fight ? fight.mi : sel], stage = $('bStage');
@@ -622,7 +637,7 @@
     render() { if (window.LLMusic) LLMusic.label(); renderList(); hud(); setView(view); if (!fight) msg(`Pick a monster and tap Fight. Every real launch is an attack: your launch power is the damage. ${MON[sel].note}`); },
     onLaunch(s, isPB) { const sec = $('tab-battle'); if (!sec || sec.hidden || s.warm) return; if (!$('bPick').hidden) { msg('Choose a relic first, then launch.'); return; }
       if (mode === 'gauntlet') { if (!fight || fight.over || !fight.g) start(); gauntHit(s.sp); return; } if (fight && fight.brace) { braceAdd(s.sp); return; } if (fight && fight.chain) { chainResolve(s.sp); return; } if (fight && fight.ssj) { ssjHit(s.sp); return; } if (!fight || fight.over) start(); hit(s.sp, isPB); },
-    anchors() { return anchors; }, air() { return A.airV; },
+    anchors() { return anchors; }, air() { return A.airV; }, timeScale() { return A.ts; }, onLoad,
     state() { return fight && !fight.over ? 'fight' : fight && fight.result === 'win' ? 'win' : 'idle'; },
     quick() { const i = MON.map((_, k) => k).filter(unlocked).pop(); sel = i; start(); }
   };

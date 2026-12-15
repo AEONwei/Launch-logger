@@ -86,7 +86,7 @@
   // iPhone: Web Audio is muted by the silent switch unless the page plays as media, and it
   // only starts from a real tap (touchend/click). So: ask for the playback session, keep a
   // silent looping <audio> going, and resume the context on every tap until it runs.
-  let keep = null, an = null, hold = 0;
+  let keep = null, an = null, hold = 0, zf = null, zOn = false;
   function silentWav() { const n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, t) => [...t].forEach((c, i) => b[o + i] = c.charCodeAt(0));
     w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
     let s = ''; b.forEach(x => s += String.fromCharCode(x)); return 'data:audio/wav;base64,' + btoa(s); }
@@ -95,7 +95,7 @@
     try { if (!keep) { keep = new Audio(silentWav()); keep.loop = true; keep.setAttribute('playsinline', ''); } if (keep.paused) keep.play().catch(() => {}); } catch (e) {}
     try {
       if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = .0001;
-        const comp = ctx.createDynamicsCompressor(); an = ctx.createAnalyser(); an.fftSize = 64; master.connect(comp); comp.connect(an); an.connect(ctx.destination); }
+        const comp = ctx.createDynamicsCompressor(); an = ctx.createAnalyser(); an.fftSize = 64; zf = ctx.createBiquadFilter(); zf.type = 'lowpass'; zf.frequency.value = 20000; master.connect(zf); zf.connect(comp); comp.connect(an); an.connect(ctx.destination); }
       if (ctx.state !== 'running') ctx.resume();
       // a one-sample blip inside the tap is what actually wakes iOS audio
       const b = ctx.createBuffer(1, 1, 22050), src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.start(0);
@@ -144,5 +144,6 @@
   // tap the meter: wake audio and play the victory flourish as a sound check, wherever you are
   box.addEventListener('click', () => { unlock(); if (!on()) { LL.cfg.music = true; LL.saveCfg(); } setTimeout(() => { if (ctx && ctx.state === 'running') { hold = Date.now() + 3500; play('win'); want = undefined; } meterText(); }, 120); });
   setInterval(meterText, 500);
-  window.LLMusic = { toggle() { LL.cfg.music = !on(); LL.saveCfg(); if (!on()) { stop(); want = null; } else { want = undefined; unlock(); } label(); return on(); }, on, label };
+  function zone(on) { if (!zf || on === zOn) return; zOn = on; zf.frequency.setTargetAtTime(on ? 650 : 20000, ctx.currentTime, .25); }
+  window.LLMusic = { zone, toggle() { LL.cfg.music = !on(); LL.saveCfg(); if (!on()) { stop(); want = null; } else { want = undefined; unlock(); } label(); return on(); }, on, label };
 })();

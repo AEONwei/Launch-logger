@@ -84,7 +84,7 @@
 
   function draw(now) {
     requestAnimationFrame(draw);
-    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const ts = window.LLBattle && LLBattle.timeScale ? LLBattle.timeScale() : 1, dt = Math.min(.05, (now - last) / 1000) * ts; last = now;
     const sec = $('tab-battle'); if (!sec || sec.hidden) return;
     if (cv.width !== Math.round(stage.clientWidth * dpr)) size();
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);

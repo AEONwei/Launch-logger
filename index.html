@@ -291,6 +291,9 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 #labNow{display:grid;gap:6px;border:1px solid #ffb547!important;background:rgba(255,181,71,.1)!important}#labNow .lnTitle{color:#ffd27a;letter-spacing:.08em;animation:recb 1s ease-in-out infinite alternate}@keyframes recb{to{opacity:.45}}
 #labNow .lnBig{font:700 30px/1 Rajdhani,Inter,sans-serif;color:#fff}#labNow .lnBig small{font:500 14px Inter,sans-serif;color:#d6d3ef}#labNow .lnSub{font-size:13px;color:#c9c5e6}
 .verTag{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom) + 66px);font:11px Inter,sans-serif;color:#6f7090;z-index:4;pointer-events:none}
+.bzone{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse at center,transparent 45%,rgba(61,245,255,.22) 80%,rgba(122,92,255,.45)),repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px)}
+.bzone b{position:absolute;top:8px;left:50%;transform:translateX(-50%);font:700 13px Rajdhani,Inter,sans-serif;letter-spacing:.3em;color:#bff8ff;text-shadow:0 0 10px #3df5ff;padding:3px 10px;border:1px solid rgba(91,240,255,.6);border-radius:8px;background:rgba(6,10,20,.5)}
+.bstage.inzone .bzone{opacity:1}.bstage #bCanvas,.bstage #b3d{transition:filter .4s}.bstage.inzone #bCanvas,.bstage.inzone #b3d{filter:saturate(.55) contrast(1.15) brightness(1.05) hue-rotate(-12deg)}
 </style>
 
 <div class="wrap">
@@ -406,7 +409,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v12.15-c</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v12.15-d</p>
     <p class="mute" id="labConn" style="margin:-6px 0 12px"></p>
     <div class="panel">
       <h2>Guided tests</h2>
@@ -453,7 +456,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
     <div class="bhead"><h1>Battle</h1><div class="seg" id="bView"><button data-v="2d">2D</button><button data-v="25d">2.5D</button><button data-v="3d">3D</button></div></div>
     <div class="bconn"><span id="bConnTxt">Battle Pass not connected</span><span class="row" style="gap:6px"><button class="small" id="bMusic">♪ Music on</button><button class="small" id="bConn">Connect</button></span></div>
     <div class="seg wide" id="bMode"><button data-m="hunt" class="on">Hunt</button><button data-m="run">Long Night</button><button data-m="gauntlet">Gauntlet</button></div>
-    <div class="bstage" id="bStage"><canvas id="bCanvas" width="400" height="250"></canvas><div id="b3d" hidden></div><div class="grain"></div><div id="bFlash"></div><div class="bfx" id="bFx"></div>
+    <div class="bstage" id="bStage"><canvas id="bCanvas" width="400" height="250"></canvas><div id="b3d" hidden></div><div class="grain"></div><div id="bFlash"></div><div class="bzone"><b id="bZoneTag">ZONE</b></div><div class="bfx" id="bFx"></div>
       <div class="brace" id="bBrace" hidden><b>LIMIT BREAK</b><span id="bBraceTxt"></span><div class="bb"><span class="zone"></span><i id="bBraceBar"></i></div><em id="bBraceSec"></em></div></div>
     <div class="bhud">
       <img id="bPor" src="battle/por_neutral.webp" alt="">
@@ -614,7 +617,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v12.15-c</div><nav id="nav">
+<div class="verTag">v12.15-d</div><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
@@ -966,7 +969,7 @@ function handle(r, hist) {
   if (r.kind === 'headers') {
     r.headers.forEach(h => {
       if (h.battery) conn.battery = h.battery;
-      const was = conn.attached; conn.attached = h.attached;
+      const was = conn.attached; conn.attached = h.attached; if (!!h.attached !== !!was) try { window.LLBattle && LLBattle.onLoad && LLBattle.onLoad(h.attached); } catch (e) {}
       if (h.attached && !was) { window.LLPT && LLPT.onLoad(); $('bigSub').textContent = 'Bey loaded'; if (cfg.countdown || cfg.cueMode !== 'off' || cfg.tmode !== 'off') countdown(); }
       if (!h.attached && was && conn.counter != null && h.counter <= conn.counter) { clearTimeout(cdTimer); $('bigSub').textContent = 'Bey removed'; }
       if (conn.counter == null) conn.counter = h.counter;
@@ -981,7 +984,7 @@ function handle(r, hist) {
     renderAll(); return;
   }
   if (r.battery) conn.battery = r.battery;
-  conn.attached = false; clearTimeout(cdTimer); tiles();
+  if (conn.attached) try { window.LLBattle && LLBattle.onLoad && LLBattle.onLoad(false); } catch (e) {} conn.attached = false; clearTimeout(cdTimer); tiles();
   if (!hist && r.values.length) {
     if (conn.counter == null || r.counter !== conn.counter) {
       const sp = r.values[r.values.length - 1], delta = conn.counter == null ? 1 : r.counter - conn.counter;
@@ -1553,7 +1556,7 @@ cfg = { ...cfg, ...lsGet('ll_cfg', {}) };
 shots = lsGet('ll_shots', []); sortShots();
 if (!navigator.bluetooth) $('bleNote').innerHTML = '<div class="note">Bluetooth isn’t available here. On iPhone, open this page in the free Bluefy browser to connect your Battle Pass. Everything else works here.</div>';
 pickTarget(); tiles(); renderAll();
-window.LL = { write, connected: () => !!(conn.wr && conn.wr !== true), countdown, get cfg() { return cfg; }, saveCfg, say, beep, toast, refreshGame, addShot, afterLaunch, get shots() { return shots; } };
+window.LL = { get attached() { return !!conn.attached; }, write, connected: () => !!(conn.wr && conn.wr !== true), countdown, get cfg() { return cfg; }, saveCfg, say, beep, toast, refreshGame, addShot, afterLaunch, get shots() { return shots; } };
 window.__ll = { decode, handle, addShot, onPage, get shots() { return shots; } };
 (async () => {
   if (!window.claude?.use) return;
