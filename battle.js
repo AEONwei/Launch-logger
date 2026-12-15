@@ -75,15 +75,20 @@
     $('bAimT').textContent = fight && !fight.over ? fmt(fight.aimT) : ''; $('bAimHelp').textContent = AIMS[aim].d(); }
   function foe() { const m = MON[fight ? fight.mi : sel]; if (!run) return m; const k = 1 + .12 * (run.stage - 1); return { ...m, hp: Math.round(m.hp * k / 1000) * 1000, turns: m.turns + (has('patience') ? 1 : 0) }; }
   /* ---------- GAUNTLET: a ladder of foes, each holding a number. Accuracy, not power. ---------- */
-  const RUNGS = [5000, 6000, 7000, 8000, 9000, 10000, 11000, 12000], TOL = 500;
+  // each rung is a 1,000-wide range that can start anywhere from 4,500 to 11,000 (e.g. 6,230–7,230),
+  // in no fixed order, and never too close to the one before, so you keep re-aiming
+  const TOL = 500, N_RUNGS = 7;
+  const makeRungs = () => { const out = []; while (out.length < N_RUNGS) { const lo = Math.round((4500 + Math.random() * 6500) / 10) * 10; if (!out.length || Math.abs(lo + TOL - out[out.length - 1]) >= 800) out.push(lo + TOL); } return out; };
+  const kk = v => String(+(v / 1000).toFixed(2)), band = c => `${kk(c - TOL)}–${kk(c + TOL)}k`;
+  let RUNGS = makeRungs();
   let gaunt = null;
   function gStart() {
-    if (!gaunt) gaunt = { rung: 0, hearts: 3, score: 0, streak: 0, errs: [], tmr: 0 };
+    if (!gaunt) { gaunt = { rung: 0, hearts: 3, score: 0, streak: 0, errs: [], tmr: 0 }; RUNGS = makeRungs(); }
     clearTimeout(gaunt.tmr); sel = gaunt.rung % MON.length; const m = MON[sel], t = RUNGS[gaunt.rung];
     fight = { mi: sel, hp: 1, max: 1, turns: 1, turn: 0, hearts: gaunt.hearts, over: false, result: null, log: [], limit: 0, g: true, target: t, aimT: 0, disarm: 0, ascended: true };
     Object.assign(A, { hero: 'idle', mon: 'idle', hx: 0, mx: 0, fade: 1, q: [] });
-    msg(`Rung ${gaunt.rung + 1} of ${RUNGS.length}. ${m.name} holds at ${fmt(t)}. Land between ${fmt(t - TOL)} and ${fmt(t + TOL)} to break through.`);
-    LL.say(`Rung ${gaunt.rung + 1}. ${fmt(t)}`); cut(FACE(m), fmt(t), 'r', '#3fd1a8'); portrait('determined'); $('bStart').textContent = 'Restart'; hud();
+    msg(`Rung ${gaunt.rung + 1} of ${RUNGS.length}. ${m.name} holds the range ${fmt(t - TOL)} to ${fmt(t + TOL)}. Land inside it to break through. Dead centre, ${fmt(t)}, scores most.`);
+    LL.say(`Rung ${gaunt.rung + 1}. ${fmt(t - TOL)} to ${fmt(t + TOL)}`); cut(FACE(m), band(t), 'r', '#3fd1a8'); portrait('determined'); $('bStart').textContent = 'Restart'; hud();
   }
   function gauntHit(sp) {
     const t = fight.target, err = Math.round(sp - t), ae = Math.abs(err), m = MON[fight.mi], now = performance.now(), sgn = err >= 0 ? '+' : '−';
@@ -96,14 +101,14 @@
         [now + 1000, () => { A.hx = 0; A.hero = 'idle'; }]];
       LL.say(`${grade.toLowerCase()}. ${fmt(ae)} off`);
       if (gaunt.rung >= RUNGS.length) { setTimeout(() => gFinish(true), 1400); msg(`${grade}. ${fmt(sp)}, ${sgn}${fmt(ae)}. +${pts}. The ladder is yours.`); }
-      else { msg(`${grade}. ${fmt(sp)}, ${sgn}${fmt(ae)} from ${fmt(t)}. +${pts}${gaunt.streak > 1 ? ` (streak ${gaunt.streak})` : ''}. Next: ${fmt(RUNGS[gaunt.rung])}.`); gaunt.tmr = setTimeout(gStart, 1800); }
+      else { msg(`${grade}. ${fmt(sp)}, ${sgn}${fmt(ae)} from ${fmt(t)}. +${pts}${gaunt.streak > 1 ? ` (streak ${gaunt.streak})` : ''}. Next: ${fmt(RUNGS[gaunt.rung] - TOL)} to ${fmt(RUNGS[gaunt.rung] + TOL)}.`); gaunt.tmr = setTimeout(gStart, 1800); }
     } else {
       gaunt.hearts--; fight.hearts = gaunt.hearts; gaunt.streak = 0; gaunt.errs.push(ae);
       A.q = [[now, () => { A.mon = 'attack'; A.mx = 1; }], [now + 300, () => { A.hero = 'hurt'; A.flash = .8; A.shake = .6; portrait('hurt'); FX() && FX().hurt(); cam('hero', .6, -5); pop('−1 ♥', err > 0 ? 'TOO HIGH' : 'TOO LOW', 'hero'); LL.beep(180, .25); hud(); }],
         [now + 1000, () => { A.mon = 'idle'; A.mx = 0; A.hero = 'idle'; portrait(gaunt && gaunt.hearts < 2 ? 'hurt' : 'determined'); }]];
       LL.say(`${fmt(ae)} too ${err > 0 ? 'high' : 'low'}`);
       if (gaunt.hearts <= 0) { msg(`${fmt(sp)}: ${fmt(ae)} too ${err > 0 ? 'high' : 'low'}.`); setTimeout(() => gFinish(false), 1200); }
-      else msg(`${fmt(sp)}: ${fmt(ae)} too ${err > 0 ? 'high' : 'low'}. ${err > 0 ? 'Ease off a little' : 'A touch more'}, aim for ${fmt(t)}. ${gaunt.hearts} heart${gaunt.hearts === 1 ? '' : 's'} left.`);
+      else msg(`${fmt(sp)}: ${fmt(ae)} too ${err > 0 ? 'high' : 'low'}. ${err > 0 ? 'Ease off a little' : 'A touch more'}: ${fmt(t - TOL)} to ${fmt(t + TOL)}. ${gaunt.hearts} heart${gaunt.hearts === 1 ? '' : 's'} left.`);
     }
   }
   function gFinish(won) {
@@ -118,9 +123,9 @@
   function gHud() {
     const G = gaunt, t = fight && fight.g ? fight.target : RUNGS[0];
     $('bHp').style.width = '100%'; { const tr = $('bHpTrail'); if (tr) tr.style.width = '100%'; }
-    $('bHpTxt').textContent = `Aim ${fmt(t)} ±${TOL}`;
+    $('bHpTxt').textContent = `Range ${band(t)}`;
     $('bTurns').textContent = G ? `Rung ${Math.min(G.rung + 1, RUNGS.length)} of ${RUNGS.length} · ${G.score} pts${G.streak > 1 ? ' · streak ' + G.streak : ''}` : `Best: ${LL.cfg.bestGauntlet || 0} pts`;
-    $('bRelics').innerHTML = '<span class="ladder">' + RUNGS.map((r, i) => `<i class="${G && i < G.rung ? 'done' : G && i === G.rung ? 'cur' : ''}">${r / 1000}k</i>`).join('') + '</span>';
+    $('bRelics').innerHTML = '<span class="ladder">' + RUNGS.map((r, i) => `<i class="${G && i < G.rung ? 'done' : G && i === G.rung ? 'cur' : ''}">${band(r)}</i>`).join('') + '</span>';
     ['bLimit', 'bAscend'].forEach(id => $(id).hidden = true);
   }
   function start() {
@@ -554,7 +559,7 @@
   $('bStart').onclick = () => { if (mode === 'gauntlet') { if (gaunt) clearTimeout(gaunt.tmr); gaunt = null; start(); renderList(); return; } if (!run && fight && fight.over && fight.result === 'win' && MON[fight.mi + 1]) sel = fight.mi + 1; start(); renderList(); $('bStart').textContent = 'Restart'; };
   $('bMode').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m; run = null; fight = null; if (gaunt) clearTimeout(gaunt.tmr); gaunt = null; A.fade = 1; A.hero = 'idle'; $('bPick').hidden = true; $('bStart').hidden = false; $('bStart').textContent = mode === 'run' ? 'Begin run' : mode === 'gauntlet' ? 'Begin gauntlet' : 'Fight';
     document.querySelectorAll('#bMode button').forEach(x => x.classList.toggle('on', x === b)); if (mode === 'run') sel = 0; renderList(); hud();
-    msg(mode === 'gauntlet' ? `The Gauntlet: a ladder from 5,000 to 12,000. Each foe holds a number. Land within ${TOL} of it to break through. Three hearts. This one trains control, not power.` : mode === 'run' ? 'A run: face each foe in turn. Between stages, choose a relic that bends the rules. Foes grow stronger each stage. One run ends when your hearts do.' : `Choose a foe. ${MON[sel].why}`); });
+    msg(mode === 'gauntlet' ? `The Gauntlet: seven foes, each holding a 1,000-wide range that can sit anywhere between 4,500 and 12,000, like 6,230 to 7,230. Every gauntlet is different. Land inside the range to break through; dead centre scores most. Three hearts. This one trains control, not power.` : mode === 'run' ? 'A run: face each foe in turn. Between stages, choose a relic that bends the rules. Foes grow stronger each stage. One run ends when your hearts do.' : `Choose a foe. ${MON[sel].why}`); });
   $('bManual').addEventListener('submit', e => { e.preventDefault(); const v = +$('bIn').value; if (!(v > 0 && v < 30000)) return; if (!$('bPick').hidden) { msg('Choose a relic first, then launch.'); return; } if (!fight || (fight.over && !fight.brace && !fight.chain && !fight.ssj)) start(); LL.afterLaunch(LL.addShot(v, { src: 'manual' })); $('bIn').value = ''; });
   window.LLBattle = {
     render() { if (window.LLMusic) LLMusic.label(); renderList(); hud(); setView(view); if (!fight) msg(`Pick a monster and tap Fight. Every real launch is an attack: your launch power is the damage. ${MON[sel].note}`); },
