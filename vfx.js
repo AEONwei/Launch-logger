@@ -7,6 +7,10 @@
   const cv = document.createElement('canvas'); cv.id = 'bVfx';
   cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2';
   stage.insertBefore(cv, $('bBrace')); const g = cv.getContext('2d');
+  // glow pass: a small, blurred, screen-blended copy of the effects makes them bloom
+  const gl = document.createElement('canvas'); gl.id = 'bGlow';
+  gl.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;filter:blur(7px) brightness(1.6);mix-blend-mode:screen;opacity:.95';
+  stage.insertBefore(gl, cv); const gg = gl.getContext('2d');
   let W = 0, H = 0, dpr = 1;
   function size() { dpr = Math.min(2, devicePixelRatio || 1); W = stage.clientWidth; H = stage.clientHeight; cv.width = W * dpr; cv.height = H * dpr; }
   size(); addEventListener('resize', size);
@@ -139,6 +143,8 @@
       if (p.kind === 'spark') { g.strokeStyle = p.c; g.globalAlpha = k; g.lineWidth = p.s; g.beginPath(); g.moveTo(ox - p.vx * dt * 2, oy - p.vy * dt * 2); g.lineTo(p.x, p.y); g.stroke(); }
       else { const s = p.s * (1 + (1 - k) * 1.4), gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, s); gr.addColorStop(0, p.c); gr.addColorStop(1, p.c + '00'); g.globalAlpha = k * .8; g.fillStyle = gr; g.fillRect(p.x - s, p.y - s, s * 2, s * 2); } }
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    if (gl.width !== (W / 3 | 0)) { gl.width = W / 3 | 0; gl.height = H / 3 | 0; }
+    gg.clearRect(0, 0, gl.width, gl.height); gg.drawImage(cv, 0, 0, gl.width, gl.height);
   }
   requestAnimationFrame(draw);
   window.LLVfx = { ascend(on) { asc = on; if (on) { flash('hero', 'gold'); rise(); impact('hero', 1.4, 'gold'); } }, impact, flash, hurt, aura: setAura, teleport, appear, dash, rise, slam, cutin };

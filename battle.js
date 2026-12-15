@@ -150,19 +150,19 @@
   // LIMIT: FF8-style chain. Three timed rips, each on-beat rip raises the multiplier;
   // land all three on the beat and the ultimate opens.
   const ULT = 'Aurora Divide';
-  // ASCEND: once per fight, a 15-second transformation. Every clean hard rip (9,000+) is a
+  // BANKAI BURST: once per fight, a 45-second transformation. Every clean hard rip (9,000+) is a
   // free hit at a climbing multiplier; nothing strikes back while it lasts.
-  const ASC_MS = 15000, CLEAN = 9000;
+  const ASC_MS = 45000, CLEAN = 9000;
   function ascendStart() {
     if (!fight || fight.over || fight.brace || fight.chain || fight.ssj || fight.ascended) return;
     fight.ascended = true; const now = performance.now();
     fight.ssj = { start: now, until: now + ASC_MS, combo: 0, hits: 0, total: 0 };
     $('bAscend').hidden = true; A.hero = 'cast'; A.air = .5; A.shake = 1.2; A.flash = .6;
-    FX() && FX().ascend(true); cut(POR('determined'), 'ASCEND', 'l', '#ffb800'); cam('hero', 1.3, 0);
+    FX() && FX().ascend(true); cut(POR('determined'), 'BANKAI', 'l', '#ffb800'); cam('hero', 1.3, 0);
     [600, 760, 920, 1100, 1320].forEach((f, i) => setTimeout(() => LL.beep(f, .14), i * 90));
-    LL.say('Ascend. Fifteen seconds. Rip hard.');
-    boxShow('ASCENDED', `Rip hard and clean: ${fmt(CLEAN)}+ hits at ×1.5 and climbing. Nothing strikes back.`, 'ssj');
-    msg(`You ascend. Fifteen seconds. Every clean rip of ${fmt(CLEAN)} or more lands free, and each one in a row hits harder.`); hud();
+    LL.say('Bankai. Forty-five seconds. Rip hard.');
+    boxShow('BANKAI BURST', `Rip hard and clean: ${fmt(CLEAN)}+ hits at ×1.5 and climbing. Nothing strikes back.`, 'ssj');
+    msg(`Bankai. Forty-five seconds. Every clean rip of ${fmt(CLEAN)} or more lands free, and each one in a row hits harder.`); hud();
   }
   function ssjHit(sp) {
     const S = fight.ssj, m = foe(), clean = sp >= CLEAN; let mult;
@@ -336,7 +336,9 @@
   function init3d() {
     if (T || t3loading) return; t3loading = true;
     const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
-    s.onload = () => { t3loading = false; build3d(); }; s.onerror = () => { t3loading = false; msg('3D view couldn’t load. Try 2.5D.'); }; document.head.appendChild(s);
+    s.onload = () => { const base = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/', list = ['shaders/CopyShader.js', 'shaders/LuminosityHighPassShader.js', 'postprocessing/EffectComposer.js', 'postprocessing/ShaderPass.js', 'postprocessing/RenderPass.js', 'postprocessing/UnrealBloomPass.js'];
+      const next = i => { if (i >= list.length) { t3loading = false; build3d(); return; } const e = document.createElement('script'); e.src = base + list[i]; e.onload = () => next(i + 1); e.onerror = () => { t3loading = false; build3d(); }; document.head.appendChild(e); };
+      next(0); }; s.onerror = () => { t3loading = false; msg('3D view couldn’t load. Try 2.5D.'); }; document.head.appendChild(s);
   }
   function tex(im) { const t = new THREE.Texture(im); t.needsUpdate = true; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearFilter; return t; }
   const THEME = { oni: 0xFF9D3B, oniB: 0x6fa8ff, oniS: 0xb9a0ff, oniG: 0x8fdc5a, echo: 0xFF2A1A };
@@ -386,6 +388,9 @@
     const sparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({ color: 0xF2C98A, size: .14, blending: THREE.AdditiveBlending, transparent: true })); scene.add(sparks);
     T = { r, scene, cam, hemi, hero: mkCard(), mon: mkCard(), hs: blob(), ms: blob(), sparks, texCache: new Map(), lamp, ringMat, pool, sky, beams, embers, ev, streets,
       cp: new THREE.Vector3(6, 2.2, 6), ct: new THREE.Vector3(0, 1.1, 0), fov: 42, roll: 0, shot: '', cutAt: 0, idleShot: 0, idleAt: 0, bolt: 0, nextBolt: performance.now() + 5000 };
+    // bloom: bright things (ring, beacons, embers, moon, energy) bleed light like real glow
+    try { if (THREE.EffectComposer && THREE.UnrealBloomPass) { const comp = new THREE.EffectComposer(r); comp.addPass(new THREE.RenderPass(scene, cam));
+      const bloom = new THREE.UnrealBloomPass(new THREE.Vector2(400, 250), .8, .55, .5); comp.addPass(bloom); T.comp = comp; T.bloom = bloom; } } catch (e) { T.comp = null; }
     resize3d();
   }
   function setCard(card, im, h, flip) {
@@ -393,7 +398,7 @@
     if (card.material.map !== t) { card.material.map = t; card.material.needsUpdate = true; }
     const w = h * im.width / im.height; card.scale.set(flip ? -w : w, h, 1);
   }
-  function resize3d() { if (!T) return; const host = $('bStage'), w = host.clientWidth, h = host.clientHeight; T.r.setSize(w, h); T.cam.aspect = w / h; T.cam.updateProjectionMatrix(); }
+  function resize3d() { if (!T) return; const host = $('bStage'), w = host.clientWidth, h = host.clientHeight; T.r.setSize(w, h); if (T.comp) { T.comp.setSize(w, h); T.bloom.setSize(w, h); } T.cam.aspect = w / h; T.cam.updateProjectionMatrix(); }
   // The director: picks a shot from what's happening. Action shots cut hard; idle shots drift.
   function direct(now, hx, mx) {
     const t = now / 1000, V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -443,7 +448,7 @@
     const pos = T.sparks.geometry.attributes.position, ar = pos.array;
     for (let i = 0; i < 60; i++) { const p = A.sparks[i]; if (p) { const k = (now - p.t0) / 1000; ar[i * 3] = mx + Math.cos(p.a) * p.v * k * 2.4; ar[i * 3 + 1] = 1.5 + Math.sin(p.a) * p.v * k * 2.4 - k * k * 2; ar[i * 3 + 2] = Math.sin(p.a * 3) * .6; } else { ar[i * 3 + 1] = -9; } }
     pos.needsUpdate = true;
-    T.r.render(T.scene, T.cam);
+    if (T.comp) { T.bloom.strength = .75 + A.flash * 1.6 + A.shake * .5 + (fight && fight.ssj ? .5 : 0) + (fight && fight.chain ? .3 : 0); T.comp.render(); } else T.r.render(T.scene, T.cam);
     const pr = v => { v.project(T.cam); return [(v.x + 1) / 2, (1 - v.y) / 2]; };
     anchors = { mon: pr(new THREE.Vector3(mx, T.mon.scale.y + .2 + A.airV * 1.3, -.2)), hero: pr(new THREE.Vector3(hx, T.hero.scale.y + .2 + A.airV * 1.6, .2)) };
   }
@@ -454,7 +459,7 @@
     const sec = $('tab-battle'); if (!sec || sec.hidden || !ready) return;
     while (A.q.length && A.q[0][0] <= now) A.q.shift()[1]();
     if (fight && fight.ssj) { const S = fight.ssj, left = S.until - now; $('bBraceBar').style.left = Math.min(100, (now - S.start) / ASC_MS * 100) + '%';
-      $('bBrace').querySelector('b').textContent = 'ASCENDED · ' + Math.max(0, Math.ceil(left / 1000)) + 's'; $('bBraceSec').textContent = '';
+      $('bBrace').querySelector('b').textContent = 'BANKAI BURST · ' + Math.max(0, Math.ceil(left / 1000)) + 's'; $('bBraceSec').textContent = '';
       if (left <= 0) ascendEnd(false); }
     const tm = fight && (fight.brace || (fight.chain && fight.chain.t));
     if (tm) { const b = tm, toStrike = b.strike - now, tot = b.until - b.start;
@@ -470,7 +475,7 @@
     const sx = (Math.random() - .5) * 10 * A.shake, sy = (Math.random() - .5) * 6 * A.shake;
     stage.style.transform = `translate(${sx}px,${sy}px)`;
     A.zoom *= .93; A.rot *= .9; { const tf = A.zoom > .005 || Math.abs(A.rot) > .05 ? `scale(${1 + A.zoom * .28}) rotate(${A.rot}deg)` : '', org = `${A.zx * 100}% ${A.zy * 100}%`;
-      [cv, $('b3d'), $('bVfx')].forEach(el => { if (el) { el.style.transformOrigin = org; el.style.transform = tf; } }); }
+      [cv, $('b3d'), $('bVfx'), $('bGlow')].forEach(el => { if (el) { el.style.transformOrigin = org; el.style.transform = tf; } }); }
     $('bFlash').style.opacity = A.flash * .6;
     A.sparks = A.sparks.filter(p => now - p.t0 < 1100);
     if (view === '3d') { cv.hidden = true; $('b3d').hidden = false; if (!T) init3d(); else draw3d(now, m); return; }
