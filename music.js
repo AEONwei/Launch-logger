@@ -86,7 +86,7 @@
   // iPhone: Web Audio is muted by the silent switch unless the page plays as media, and it
   // only starts from a real tap (touchend/click). So: ask for the playback session, keep a
   // silent looping <audio> going, and resume the context on every tap until it runs.
-  let keep = null;
+  let keep = null, an = null, hold = 0;
   function silentWav() { const n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, t) => [...t].forEach((c, i) => b[o + i] = c.charCodeAt(0));
     w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
     let s = ''; b.forEach(x => s += String.fromCharCode(x)); return 'data:audio/wav;base64,' + btoa(s); }
@@ -95,7 +95,7 @@
     try { if (!keep) { keep = new Audio(silentWav()); keep.loop = true; keep.setAttribute('playsinline', ''); } if (keep.paused) keep.play().catch(() => {}); } catch (e) {}
     try {
       if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = .0001;
-        const comp = ctx.createDynamicsCompressor(); master.connect(comp).connect(ctx.destination); }
+        const comp = ctx.createDynamicsCompressor(); an = ctx.createAnalyser(); an.fftSize = 64; master.connect(comp); comp.connect(an); an.connect(ctx.destination); }
       if (ctx.state !== 'running') ctx.resume();
       // a one-sample blip inside the tap is what actually wakes iOS audio
       const b = ctx.createBuffer(1, 1, 22050), src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.start(0);
@@ -104,7 +104,7 @@
     label();
   }
   ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, unlock, { capture: true }));
-  function label() { const b = $('bMusic'); if (!b) return; b.textContent = !on() ? '♪ Music off' : ctx && ctx.state === 'running' ? '♪ Music on' : '♪ Tap to start'; }
+  function label() { meterText(); const b = $('bMusic'); if (!b) return; b.textContent = !on() ? '♪ Music off' : ctx && ctx.state === 'running' ? '♪ Music on' : '♪ Tap to start'; }
   setInterval(label, 1000);
 
   /* ---------- what should be playing ---------- */
@@ -116,9 +116,33 @@
     return null;
   }
   setInterval(() => {
-    if (!unlocked) return; const d = desired();
+    if (!unlocked || Date.now() < hold) return; const d = desired();
     if (d === want) return; want = d;
     if (!d) stop(); else if (d === 'win') { if (!cur || cur.name !== 'win') play('win'); } else play(d);
   }, 300);
+  /* ---------- the meter: bars move only when sound is really being made ---------- */
+  const NAMES = { title: 'Title theme', battle: 'Battle theme', win: 'Victory' };
+  const box = document.createElement('button'); box.id = 'musicMeter'; box.type = 'button';
+  box.innerHTML = '<canvas width="84" height="36"></canvas><span></span>';
+  const st = document.createElement('style');
+  st.textContent = '#musicMeter{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:8px;z-index:50;display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;background:rgba(11,10,16,.82);border:1px solid #3a2a26;border-radius:18px;color:#efe6d8;font:600 11px Inter,sans-serif;max-width:180px}#musicMeter canvas{width:42px;height:18px}#musicMeter.dead{border-color:#FF2A1A}';
+  document.head.appendChild(st); document.body.appendChild(box);
+  const mc = box.querySelector('canvas').getContext('2d'), mt = box.querySelector('span');
+  function meterText() {
+    let t, dead = false;
+    if (!on()) t = 'Music off';
+    else if (!ctx || ctx.state !== 'running') { t = 'Tap to start'; dead = true; }
+    else if (cur) t = NAMES[cur.name] || 'Playing';
+    else t = want === null ? 'Quiet here' : 'Starting…';
+    mt.textContent = '♪ ' + t; box.classList.toggle('dead', dead);
+  }
+  const fd = new Uint8Array(32);
+  (function draw() { requestAnimationFrame(draw); mc.clearRect(0, 0, 84, 36);
+    if (an) an.getByteFrequencyData(fd); else fd.fill(0);
+    for (let i = 0; i < 8; i++) { const v = (fd[i * 2 + 1] + fd[i * 2 + 2]) / 510, h = 3 + v * 30;
+      mc.fillStyle = v > .02 ? ['#3fd1a8', '#5bb8c9', '#7a5cff', '#a46cf0', '#ff6fd8', '#ff6fd8', '#a46cf0', '#7a5cff'][i] : '#4a3a36'; mc.fillRect(2 + i * 10, 34 - h, 7, h); } })();
+  // tap the meter: wake audio and play the victory flourish as a sound check, wherever you are
+  box.addEventListener('click', () => { unlock(); if (!on()) { LL.cfg.music = true; LL.saveCfg(); } setTimeout(() => { if (ctx && ctx.state === 'running') { hold = Date.now() + 3500; play('win'); want = undefined; } meterText(); }, 120); });
+  setInterval(meterText, 500);
   window.LLMusic = { toggle() { LL.cfg.music = !on(); LL.saveCfg(); if (!on()) { stop(); want = null; } else { want = undefined; unlock(); } label(); return on(); }, on, label };
 })();
