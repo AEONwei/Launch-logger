@@ -302,12 +302,41 @@
     if (mode === 'run' && !run) { run = { stage: 1, relics: [], hearts: 3, coins: 0, last: 0, mom: 0, venge: false, limit: 0 }; }
     if (mode === 'run') sel = (run.stage - 1) % MON.length;
     else if (!unlocked(sel)) return;
-    const m = foe();
+    const m = foe(); monFx = '';
+    if (mode === 'boss') { const hp = Math.round(m.hp * 2.5 / 1000) * 1000;
+      fight = { mi: sel, hp, max: hp, turns: m.turns + 1, turn: 0, hearts: 3, over: false, result: null, log: [], warded: false, limit: 0, aimT: rollT(), disarm: 0, boss: true, phase: 1 };
+      Object.assign(A, { hero: 'idle', mon: 'idle', hx: 0, mx: 0, fade: 1, q: [] }); A.loaded = !!(LL.attached); if (window.LLMusic && LLMusic.boss) LLMusic.boss(1);
+      msg(`Boss: ${m.name}, ${fmt(hp)} HP. ${m.note} At half health it transforms and the rules change. At 20% it makes a last stand.`); LL.say('Boss battle. ' + m.name);
+      hud(); portrait('determined'); $('bPick').hidden = true; $('bStart').textContent = 'Restart'; return; }
     fight = { mi: sel, hp: m.hp, max: m.hp, turns: m.turns, turn: 0, hearts: run ? run.hearts : 3, over: false, result: null, log: [], warded: false, limit: run ? run.limit : 0, aimT: rollT(), disarm: 0 };
     Object.assign(A, { hero: 'idle', mon: 'idle', hx: 0, mx: 0, fade: 1, q: [] }); A.loaded = !!(LL.attached);
     msg(`${run ? 'Stage ' + run.stage + '. ' : ''}${m.name} stands before you. ${m.why} ${m.note}`);
     LL.say((run ? 'Stage ' + run.stage + '. ' : '') + m.name);
     hud(); portrait('determined'); $('bPick').hidden = true; $('bStart').textContent = 'Restart';
+  }
+  /* ---------- BOSS PHASES: at 50% the boss transforms (new look, music, rule); at 20% it makes a last stand ---------- */
+  const PH2 = [
+    { id: 'stone', name: 'Stone Skin', d: 'Only rips of 10,000+ get through fully. Anything less does a quarter.', c: '#9ad1ff', fx: 'hue-rotate(190deg) saturate(1.5) brightness(1.15)' },
+    { id: 'core', name: 'Shifting Core', d: 'A 1,000-wide window moves after every hit. Land inside it for ×1.8; outside does half.', c: '#ff6fd8', fx: 'hue-rotate(280deg) saturate(1.8) brightness(1.1)' },
+    { id: 'frenzy', name: 'Frenzy', d: 'It strikes back at anything under 9,500, but takes ×1.3 from every hit.', c: '#ff5a2a', fx: 'saturate(2.2) contrast(1.25) brightness(1.05)' }];
+  const PH3 = { id: 'last', name: 'Last Stand', d: 'Every rip must beat your previous one, or it does a third. Climb.', c: '#ffe066', fx: 'hue-rotate(320deg) saturate(2.4) contrast(1.4) brightness(.95)' };
+  const rollCore = () => { fight.core = 6000 + Math.round(Math.random() * 45) * 100; };
+  function phaseRule(sp, dmg) {
+    const r = fight.rule; if (!r) return [dmg, ''];
+    if (r.id === 'stone' && sp < 10000) return [dmg * .25, 'DEFLECTED'];
+    if (r.id === 'core') { const inside = sp >= fight.core && sp < fight.core + 1000; rollCore(); return inside ? [dmg * 1.8, 'CORE HIT'] : [dmg * .5, 'OFF CORE']; }
+    if (r.id === 'frenzy') return [dmg * 1.3, ''];
+    if (r.id === 'last') { const ok = !fight.prevSp || sp > fight.prevSp; return ok ? [dmg * 1.2, 'CLIMB'] : [dmg / 3, 'FALTERED']; }
+    return [dmg, ''];
+  }
+  function phaseShift(n) {
+    const m = foe(), r = n === 2 ? PH2[Math.random() * PH2.length | 0] : PH3; fight.phase = n; fight.rule = r; fight.turns += n === 2 ? 3 : 2;
+    if (r.id === 'core') rollCore(); fight.guardOver = r.id === 'frenzy' ? 9500 : 0; monFx = r.fx;
+    A.mon = 'attack'; A.shake = 1.6; cam('mon', 1.4, n === 2 ? -6 : 6); if (FX()) { FX().flash('mon', n === 2 ? 'aurora' : 'gold'); FX().impact('mon', 1.8, n === 2 ? 'aurora' : 'gold'); FX().foeAura && FX().foeAura(true); }
+    cut(FACE(m), `PHASE ${n} · ${r.name.toUpperCase()}`, 'r', r.c); LL.beep(120, .5); setTimeout(() => LL.beep(90, .6), 260);
+    if (window.LLMusic && LLMusic.boss) LLMusic.boss(n);
+    msg(`${m.name} ${n === 2 ? 'transforms' : 'makes its last stand'}. ${r.name}: ${r.d}${r.id === 'core' ? ` Core now: ${fmt(fight.core)}–${fmt(fight.core + 1000)}.` : ''} +${n === 2 ? 3 : 2} launches.`);
+    LL.say(`Phase ${n}. ${r.name}. ${r.d}`); setTimeout(() => { A.mon = 'idle'; }, 700); hud();
   }
   function hit(sp, isPB) {
     if (!fight || fight.over) return false;
@@ -342,14 +371,18 @@
       if (combo.seq === 'MMM') setTimeout(() => gain(60), 500);
       tag = combo.name.toUpperCase(); fight.lastCombo = combo;
     }
+    if (fight.boss && dmg) { const [d2, t2] = phaseRule(sp, dmg); dmg = Math.max(0, Math.round(d2)); if (t2) tag = tag ? tag + ' · ' + t2 : t2; }
+    fight.prevSp = sp;
     fight.hp = Math.max(0, fight.hp - dmg); fight.turn++;
+    if (fight.boss) { const floor = fight.phase === 1 ? Math.round(fight.max * .5) : fight.phase === 2 ? Math.round(fight.max * .2) : 0; if (fight.hp < floor) fight.hp = floor; }
+    let shiftTo = 0; if (fight.boss && fight.hp > 0) { if (fight.phase === 1 && fight.hp <= fight.max * .5) shiftTo = 2; else if (fight.phase === 2 && fight.hp <= fight.max * .2) shiftTo = 3; }
     if (run) { run.last = sp; if (has('mom')) run.mom += 600; }
     gain(25 * Math.min(1.5, sp / 10000));
-    let counter = fight.hp > 0 && sp < m.guard;
+    let counter = fight.hp > 0 && sp < (fight.guardOver || m.guard); if (shiftTo) counter = false;
     if (fight.crippled) { fight.crippled = false; if (counter) { counter = false; tag = 'CRIPPLED'; } }
     if (fight.noCounter) { fight.noCounter = false; counter = false; }
     if (counter && has('ward') && !fight.warded) { fight.warded = true; counter = false; tag = tag || 'WARDED'; }
-    const win = fight.hp <= 0, lose = !win && !counter && fight.turn >= m.turns;
+    const win = fight.hp <= 0, lose = !win && !counter && !shiftTo && fight.turn >= fight.turns;
     fight.log.push({ sp, dmg, tag });
     // animation timeline
     const now = performance.now();
@@ -359,10 +392,11 @@
       [now + 450, () => { A.mon = dmg ? 'hurt' : 'idle'; A.shake = dmg ? 1 : 0; A.mx = dmg ? -0.5 : 0.8; pop(dmg ? fmt(dmg) : 'MISS', tag, 'mon'); if (dmg) cam('mon', sp >= 10000 ? 1 : .45, sp >= 10000 ? (Math.random() < .5 ? -5 : 5) : 0); if (combo) { cut(POR('determined'), combo.name.toUpperCase(), 'l', combo.c); FX() && FX().flash('mon', combo.seq === 'HHH' ? 'gold' : 'aurora'); cam('mon', 1.3, 7); [0, 1, 2, 3].forEach(i => setTimeout(() => LL.beep(1000 + i * 260, .12), i * 80)); LL.say(combo.name); } else if (/HEADSHOT|OVERDRIVE/.test(tag)) cut(POR('determined'), tag + '!', 'l', tag === 'HEADSHOT' ? '#3fd1a8' : '#ff4fd8'); if (dmg && window.LLVfx) { LLVfx.impact('mon', sp / 10000, aim === 'head' ? 'aurora' : 'energy'); if (sp >= 10000 || /OVERDRIVE|HEADSHOT|CRITICAL|VENGEANCE/.test(tag)) LLVfx.flash('mon', /HEADSHOT/.test(tag) ? 'aurora' : 'cursed'); } burst(dmg ? (tag ? 26 : 14) : 0); LL.beep(dmg ? (tag ? 1300 : 900) : 300, .15); hud(); }],
       [now + 1000, () => { A.mon = 'idle'; A.mx = 0; A.hx = 0; A.hero = 'idle'; }]
     ];
-    if (counter) A.q.push([now + 1150, () => braceStart(m)]);
+    if (shiftTo) A.q.push([now + 1150, () => phaseShift(shiftTo)]);
+    else if (counter) A.q.push([now + 1150, () => braceStart(m)]);
     else A.q.push([now + 1300, () => end(win, lose, m)]);
     LL.say((tag ? tag.toLowerCase() + '. ' : '') + (dmg ? fmt(dmg) + ' damage' : 'miss'));
-    if (!win && !lose && !counter) msg(`${tag ? tag + '. ' : ''}${dmg ? fmt(dmg) + ' damage.' : 'It slipped past you.'} ${m.turns - fight.turn} launch${m.turns - fight.turn === 1 ? '' : 'es'} left.`);
+    if (!win && !lose && !counter) msg(`${tag ? tag + '. ' : ''}${dmg ? fmt(dmg) + ' damage.' : 'It slipped past you.'} ${fight.turns - fight.turn} launch${fight.turns - fight.turn === 1 ? '' : 'es'} left.${fight.rule && fight.rule.id === 'core' ? ` Core: ${fmt(fight.core)}–${fmt(fight.core + 1000)}.` : ''}`);
     else if (counter) msg(`${tag ? tag + '. ' : ''}${dmg ? fmt(dmg) + ' damage.' : 'It slipped past you.'} ${m.name} rears back to strike…`);
     return true;
   }
@@ -415,7 +449,7 @@
         hud(); }],
       [now + 1000, () => { A.mon = 'idle'; A.mx = 0; A.hx = 0; A.ha = 1; A.hero = 'idle'; }],
       [now + 1200, () => { const win = fight.hp <= 0, lose = !win && (fight.hearts <= 0 || fight.turn >= m.turns);
-        if (!win && !lose) { msg(`${blocked ? `Blocked with ${fmt(b.total)} over ${b.rips} rip${b.rips === 1 ? '' : 's'}, and threw ${fmt(back)} back.` : `${fmt(b.total)} of ${fmt(b.need)}. It breaks through.`} ${m.turns - fight.turn} launch${m.turns - fight.turn === 1 ? '' : 'es'} left.`); portrait(fight.hearts < 2 ? 'hurt' : 'neutral'); }
+        if (!win && !lose) { msg(`${blocked ? `Blocked with ${fmt(b.total)} over ${b.rips} rip${b.rips === 1 ? '' : 's'}, and threw ${fmt(back)} back.` : `${fmt(b.total)} of ${fmt(b.need)}. It breaks through.`} ${fight.turns - fight.turn} launch${fight.turns - fight.turn === 1 ? '' : 'es'} left.${fight.rule && fight.rule.id === 'core' ? ` Core: ${fmt(fight.core)}–${fmt(fight.core + 1000)}.` : ''}`); portrait(fight.hearts < 2 ? 'hurt' : 'neutral'); }
         end(win, lose, m); }]];
   }
   // LIMIT: FF8-style chain. Three timed rips, each on-beat rip raises the multiplier;
@@ -476,15 +510,15 @@
       [now + 300, () => { if (ult) { A.air = 0; FX() && setTimeout(() => FX().slam(), 180); cam('mon', 1.5, 8); } else if (dmg) cam('mon', onBeat ? .9 : .4, onBeat ? (c.n % 2 ? 5 : -5) : 0); if (dmg) { A.mon = 'hurt'; A.mx = -0.6; A.shake = ult ? 1.6 : 1; A.flash = ult ? 1 : .3; burst(ult ? 70 : 28); if (window.LLVfx) { LLVfx.impact('mon', ult ? 1.8 : Math.max(.8, sp / 10000 * c.mult / 1.5), 'aurora'); if (ult || onBeat) LLVfx.flash('mon', ult ? 'aurora' : 'energy'); } } pop(dmg ? fmt(dmg) : '—', tag, 'mon'); LL.beep(dmg ? (ult ? 1800 : 1300) : 250, ult ? .4 : .15); hud(); }],
       [now + 1000, () => { A.mon = 'idle'; A.mx = 0; A.hx = 0; A.hero = 'idle';
         if (fight.hp <= 0) { fight.chain = null; A.air = 0; msg(`${ult ? ULT + '. ' : ''}${fmt(c.total)} total.`); return end(true, false, m); }
-        if (c.ult || c.n === 2 && c.perfect < 3) { fight.chain = null; A.air = 0; msg(`Limit ends: ${fmt(c.total)} total${ult ? ', ultimate landed' : ''}. ${m.turns - fight.turn} launch${m.turns - fight.turn === 1 ? '' : 'es'} left.`); LL.say(fmt(c.total) + ' total'); portrait('neutral'); hud(); return; }
+        if (c.ult || c.n === 2 && c.perfect < 3) { fight.chain = null; A.air = 0; msg(`Limit ends: ${fmt(c.total)} total${ult ? ', ultimate landed' : ''}. ${fight.turns - fight.turn} launch${fight.turns - fight.turn === 1 ? '' : 'es'} left.${fight.rule && fight.rule.id === 'core' ? ` Core: ${fmt(fight.core)}–${fmt(fight.core + 1000)}.` : ''}`); LL.say(fmt(c.total) + ' total'); portrait('neutral'); hud(); return; }
         c.n++; if (c.n === 3) c.ult = true; beat(); }]];
     LL.say(dmg ? (ult ? ULT : fmt(dmg)) : 'missed');
   }
   function end(win, lose, m) {
     if (!win && !lose) { portrait(fight.hearts < 2 ? 'hurt' : 'neutral'); return; }
-    fight.over = true; fight.result = win ? 'win' : 'lose'; A.air = 0; A.ha = 1; if (fight.ssj) { fight.ssj = null; FX() && FX().ascend(false); } fight.chain = null; $('bBrace').hidden = true; $('bLimit').hidden = true;
+    fight.over = true; fight.result = win ? 'win' : 'lose'; if (fight.boss) { monFx = ''; FX() && FX().foeAura && FX().foeAura(false); if (window.LLMusic && LLMusic.boss) LLMusic.boss(0); if (win) { LL.cfg.bossWins = (LL.cfg.bossWins || 0) + 1; } } A.air = 0; A.ha = 1; if (fight.ssj) { fight.ssj = null; FX() && FX().ascend(false); } fight.chain = null; $('bBrace').hidden = true; $('bLimit').hidden = true;
     if (win) {
-      const coins = Math.round(m.reward * (run ? .6 + .1 * run.stage : 1)) + (fight.hearts === 3 && !run ? 20 : 0);
+      const coins = Math.round(m.reward * (run ? .6 + .1 * run.stage : 1) * (fight.boss ? 2 : 1)) + (fight.hearts === 3 && !run ? 20 : 0);
       LL.cfg.wins = [...wins(), { m: m.id, t: Date.now(), coins, launches: fight.turn, run: !!run }]; LL.saveCfg(); LL.refreshGame(true);
       A.fade = 1; A.hero = 'win'; portrait('smile'); burst(40); cut(POR('smile'), 'IT FALLS', 'l', '#ffe066'); cam('hero', .6, 0);
       LL.toast(m.name + ' falls. +' + coins + ' aurora');
@@ -526,6 +560,7 @@
     const lim = fight ? fight.limit : (run ? run.limit : 0); $('bLim').style.width = lim + '%'; $('bLim').parentNode.classList.toggle('full', lim >= 100);
     $('bLimit').hidden = !(fight && !fight.over && lim >= 100 && !fight.brace && !fight.chain && !fight.ssj);
     $('bAscend').hidden = !(fight && !fight.over && !fight.ascended && fight.turn >= 1 && !fight.brace && !fight.chain && !fight.ssj);
+    if (fight && fight.boss && !fight.over) $('bTurns').textContent = `Phase ${fight.phase}${fight.rule ? ' · ' + fight.rule.name : ''} · ${fight.turns - fight.turn} launches left`;
     const pure = mode === 'gauntlet' || mode === 'rush' || mode === 'oneshot' || mode === 'rhythm';
     if (mode === 'rhythm') { ['bLimit', 'bAscend'].forEach(id => $(id).hidden = true); $('bTurns').textContent = rh ? `Round ${rh.round + 1} · ${rh.score} pts` : `Best: ${LL.cfg.bestRhythm || 0} pts`; $('bHpTxt').textContent = rh ? `${3 - rh.misses} miss${3 - rh.misses === 1 ? '' : 'es'} left` : ''; $('bHp').style.width = rh ? ((3 - rh.misses) / 3 * 100) + '%' : '100%'; $('bLim').parentNode.style.visibility = 'hidden'; } $('bAim').hidden = $('bAimHelp').hidden = pure; if ($('bCombo')) $('bCombo').hidden = pure;
     if (mode === 'oneshot') { ['bLimit', 'bAscend'].forEach(id => $(id).hidden = true); $('bTurns').textContent = os && os.vs ? `Versus · ${os.score[1]}–${os.score[2]}` : `Streak ${os ? os.streak : 0} · Best ${LL.cfg.bestShot || 0}`; if (os && fight && fight.os) { const lo = Math.floor((os.spirit - 600) / 500) * 500; $('bHpTxt').textContent = `Spirit ${fmt(lo)}–${fmt(lo + 1500)}`; $('bHp').style.width = '100%'; } $('bLim').parentNode.style.visibility = 'hidden'; } if (mode === 'gauntlet') gHud();
@@ -533,21 +568,25 @@
   }
   function renderList() {
     $('bMons').innerHTML = MON.map((m, i) => { const ok = unlocked(i), beat = wins().filter(w => w.m === m.id).length;
-      return `<button class="mon${i === sel ? ' on' : ''}" data-mi="${i}"${ok && mode === 'hunt' ? '' : ' disabled'}><img src="battle/${m.set}idle.webp" alt=""${ok ? '' : ' style="filter:brightness(0)"'}><span><b>${ok ? m.name : '???'}</b><small>${ok ? m.why : 'Defeat ' + MON[i - 1].name + ' to face it'}</small><small class="st">${ok ? `${fmt(m.hp)} · ${m.turns} launches · ${m.reward} aurora${beat ? ` · fallen ${beat}×` : ''}` : ''}</small></span></button>`; }).join('');
+      return `<button class="mon${i === sel ? ' on' : ''}" data-mi="${i}"${ok && (mode === 'hunt' || mode === 'boss') ? '' : ' disabled'}><img src="battle/${m.set}idle.webp" alt=""${ok ? '' : ' style="filter:brightness(0)"'}><span><b>${ok ? m.name : '???'}</b><small>${ok ? m.why : 'Defeat ' + MON[i - 1].name + ' to face it'}</small><small class="st">${ok ? `${fmt(m.hp)} · ${m.turns} launches · ${m.reward} aurora${beat ? ` · fallen ${beat}×` : ''}` : ''}</small></span></button>`; }).join('');
   }
   /* ---------- effects in the DOM, shared by every view ---------- */
   let anchors = { mon: [.72, .35], hero: [.3, .4] };
   function pop(text, tag, who) {
     const fx = $('bFx'), d = document.createElement('div'); d.className = 'dmg' + (tag ? ' crit' : '') + (who === 'hero' ? ' hurt' : '');
-    d.innerHTML = (tag ? `<small>${tag}</small>` : '') + text; const [x, y] = anchors[who];
+    d.innerHTML = (tag ? `<small>${tag}</small>` : '') + text; let [x, y] = anchors[who];
+    // keep numbers on screen and clear of the HUD box at the top
+    const stg = $('bStage'), hb = stg && stg.querySelector('.bhud'); if (stg && hb) { const sr = stg.getBoundingClientRect(), r = hb.getBoundingClientRect(); if (sr.height) y = Math.max(y, (r.bottom - sr.top + 6) / sr.height); }
+    if (!isFinite(x) || !isFinite(y)) [x, y] = who === 'hero' ? [.3, .4] : [.7, .4]; x = Math.min(.85, Math.max(.15, x + (Math.random() - .5) * .08)); y = Math.min(.75, y);
     d.style.left = (x * 100) + '%'; d.style.top = (y * 100) + '%'; fx.appendChild(d); setTimeout(() => d.remove(), 1600);
   }
   function burst(n) { const now = performance.now(); for (let i = 0; i < n; i++) A.sparks.push({ a: Math.random() * 6.28, v: .4 + Math.random() * .9, t0: now, c: Math.random() < .5 ? '#F2C98A' : '#FF9D3B' }); }
 
   /* ---------- 2D and 2.5D on canvas ---------- */
   const cv = $('bCanvas'), cx = cv.getContext('2d');
-  function sprite(im, x, base, h, flip, alpha) {
-    if (!im) return; const w = im.width * h / im.height; cx.save(); cx.globalAlpha = alpha == null ? 1 : alpha;
+  let monFx = '';
+  function sprite(im, x, base, h, flip, alpha, fx) {
+    if (!im) return; const w = im.width * h / im.height; cx.save(); cx.globalAlpha = alpha == null ? 1 : alpha; if (fx) cx.filter = fx;
     if (flip) { cx.translate(x, 0); cx.scale(-1, 1); cx.drawImage(im, -w / 2, base - h, w, h); } else cx.drawImage(im, x - w / 2, base - h, w, h);
     cx.restore();
   }
@@ -562,7 +601,7 @@
     const lift = A.airV * H * .3, bob = Math.sin(now / 260) * 5 * A.airV;
     shadow(hx, base, 34 * (1 - A.airV * .5)); shadow(mx, base, (m.boss ? 40 : 44) * (1 - A.airV * .5));
     sprite(heroImg(A.hero), hx, base - lift + bob, H * .56, true, A.ha);
-    sprite(monImg(m, A.mon), mx, base - lift * .8 - bob, H * (m.boss ? .62 : .66), false, A.fade);
+    sprite(monImg(m, A.mon), mx, base - lift * .8 - bob, H * (m.boss ? .62 : .66), false, A.fade, monFx);
     anchors = { mon: [mx / W, (base - lift * .8 - H * .6) / H], hero: [hx / W, (base - lift - H * .56) / H] };
     return [mx, base - H * .3];
   }
@@ -583,7 +622,7 @@
     const mb = hor + (H - hor) * .42, hb = H - 14, mxp = W * .66 - sway * .6 - A.mx * W * .14, hxp = W * .3 - sway * 1.1 + A.hx * W * .22;
     const zoom = A.shake > .3 ? 1.04 : 1; cx.save(); if (zoom > 1) { cx.translate(mxp, mb); cx.scale(zoom, zoom); cx.translate(-mxp, -mb); }
     const lift = A.airV * H * .3, bob = Math.sin(now / 260) * 5 * A.airV;
-    shadow(mxp, mb, 34 * (1 - A.airV * .5)); sprite(monImg(m, A.mon), mxp, mb - lift * .7 - bob, H * (m.boss ? .5 : .54), false, A.fade);
+    shadow(mxp, mb, 34 * (1 - A.airV * .5)); sprite(monImg(m, A.mon), mxp, mb - lift * .7 - bob, H * (m.boss ? .5 : .54), false, A.fade, monFx);
     shadow(hxp, hb, 40 * (1 - A.airV * .5)); sprite(heroImg(A.hero), hxp, hb - lift + bob, H * .66, true, A.ha);
     cx.restore();
     const v = cx.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, W * .75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); cx.fillStyle = v; cx.fillRect(0, 0, W, H);
@@ -780,15 +819,15 @@
   // leave whatever is running and get the menus back
   $('bLeave').onclick = () => { if (rush) rFinish(); if (gaunt) clearTimeout(gaunt.tmr);
     if (fight && fight.brace) { fight.brace = null; } if (fight && fight.ssj) { fight.ssj = null; } FX() && (FX().ascend(false), FX().aura(false), FX().foeAura && FX().foeAura(false));
-    run = null; gaunt = null; rush = null; os = null; rh = null; fight = null; $('bBrace').hidden = true; Object.assign(A, { hero: 'idle', mon: 'idle', hx: 0, mx: 0, fade: 1, q: [], air: 0 });
-    $('bStart').textContent = mode === 'run' ? 'Begin run' : mode === 'gauntlet' ? 'Begin gauntlet' : mode === 'rush' ? 'Start rush' : mode === 'oneshot' ? 'Begin duel' : mode === 'rhythm' ? 'Start rhythm' : 'Fight'; renderList(); hud(); msg('Left the fight. Pick a mode or a foe.'); };
+    run = null; gaunt = null; rush = null; os = null; rh = null; fight = null; monFx = ''; if (window.LLMusic && LLMusic.boss) LLMusic.boss(0); $('bBrace').hidden = true; Object.assign(A, { hero: 'idle', mon: 'idle', hx: 0, mx: 0, fade: 1, q: [], air: 0 });
+    $('bStart').textContent = mode === 'run' ? 'Begin run' : mode === 'gauntlet' ? 'Begin gauntlet' : mode === 'rush' ? 'Start rush' : mode === 'oneshot' ? 'Begin duel' : mode === 'rhythm' ? 'Start rhythm' : mode === 'boss' ? 'Face the boss' : 'Fight'; renderList(); hud(); msg('Left the fight. Pick a mode or a foe.'); };
   $('bLimit').onclick = limitStart; $('bAscend').onclick = ascendStart;
   $('bAim').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; aim = b.dataset.a; LL.beep(800, .05); aimUI(); });
   $('bMusic').onclick = () => { if (window.LLMusic) LLMusic.toggle(); };
   $('bStart').onclick = () => { if (mode === 'rhythm') { rh = null; $('bStart').textContent = 'Restart'; rhStart(); return; } if (mode === 'oneshot') { os = null; osStart(); return; } if (mode === 'rush') { if (rush) rFinish(); else rStart(); return; } if (mode === 'gauntlet') { if (gaunt) clearTimeout(gaunt.tmr); gaunt = null; start(); renderList(); return; } if (!run && fight && fight.over && fight.result === 'win' && MON[fight.mi + 1]) sel = fight.mi + 1; start(); renderList(); $('bStart').textContent = 'Restart'; };
-  $('bMode').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m; run = null; fight = null; if (gaunt) clearTimeout(gaunt.tmr); gaunt = null; if (rush) { rush = null; FX() && FX().ascend(false); } os = null; rh = null; $('bBrace').hidden = true; A.fade = 1; A.hero = 'idle'; $('bPick').hidden = true; $('bStart').hidden = false; $('bStart').textContent = mode === 'run' ? 'Begin run' : mode === 'gauntlet' ? 'Begin gauntlet' : mode === 'rush' ? 'Start rush' : mode === 'oneshot' ? 'Begin duel' : mode === 'rhythm' ? 'Start rhythm' : 'Fight';
+  $('bMode').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m; run = null; fight = null; if (gaunt) clearTimeout(gaunt.tmr); gaunt = null; if (rush) { rush = null; FX() && FX().ascend(false); } os = null; rh = null; monFx = ''; FX() && FX().foeAura && FX().foeAura(false); if (window.LLMusic && LLMusic.boss) LLMusic.boss(0); $('bBrace').hidden = true; A.fade = 1; A.hero = 'idle'; $('bPick').hidden = true; $('bStart').hidden = false; $('bStart').textContent = mode === 'run' ? 'Begin run' : mode === 'gauntlet' ? 'Begin gauntlet' : mode === 'rush' ? 'Start rush' : mode === 'oneshot' ? 'Begin duel' : mode === 'rhythm' ? 'Start rhythm' : mode === 'boss' ? 'Face the boss' : 'Fight';
     document.querySelectorAll('#bMode button').forEach(x => x.classList.toggle('on', x === b)); if (mode === 'run') sel = 0; renderList(); hud();
-    msg(mode === 'rhythm' ? 'Rhythm: the foe beats out a pattern of soft, medium and hard. Then it’s your turn: rip each one back on its beat. Soft is under 7,000, medium 7,000 to 9,499, hard 9,500 and up. On the beat with the right power is Perfect; right power off the beat is Good; wrong power is a miss. Three misses ends it. Patterns grow each round.' : mode === 'oneshot' ? 'One Shot: one hit, one shot, one kill. Each foe has a spirit number. You get one rip. Beat its number and it falls in a single strike; fall short and you are cut down. Win and the next duel is stronger. Load, breathe, be still, then put everything into one.' : mode === 'rush' ? 'Rush: rip nonstop. No turns, no counters, no waiting. Every rip hits, foes keep coming, and the chain multiplier climbs as long as you rip again within 15 seconds. Every 5 in a row sets off a 12-second Fever at double damage.' : mode === 'gauntlet' ? `The Gauntlet: seven foes, each holding a 1,000-wide range that can sit anywhere between 4,500 and 12,000, like 6,230 to 7,230. Every gauntlet is different. Land inside the range to break through; dead centre scores most. Three hearts. This one trains control, not power.` : mode === 'run' ? 'A run: face each foe in turn. Between stages, choose a relic that bends the rules. Foes grow stronger each stage. One run ends when your hearts do.' : `Choose a foe. ${MON[sel].why}`); });
+    msg(mode === 'boss' ? 'Boss: pick a foe you’ve unlocked. It has 2.5× HP and can’t be skipped past a phase. At half health it transforms: new look, new music, and a new rule (Stone Skin, Shifting Core or Frenzy). At 20% it makes a Last Stand where every rip must beat the one before. Double aurora if you win.' : mode === 'rhythm' ? 'Rhythm: the foe beats out a pattern of soft, medium and hard. Then it’s your turn: rip each one back on its beat. Soft is under 7,000, medium 7,000 to 9,499, hard 9,500 and up. On the beat with the right power is Perfect; right power off the beat is Good; wrong power is a miss. Three misses ends it. Patterns grow each round.' : mode === 'oneshot' ? 'One Shot: one hit, one shot, one kill. Each foe has a spirit number. You get one rip. Beat its number and it falls in a single strike; fall short and you are cut down. Win and the next duel is stronger. Load, breathe, be still, then put everything into one.' : mode === 'rush' ? 'Rush: rip nonstop. No turns, no counters, no waiting. Every rip hits, foes keep coming, and the chain multiplier climbs as long as you rip again within 15 seconds. Every 5 in a row sets off a 12-second Fever at double damage.' : mode === 'gauntlet' ? `The Gauntlet: seven foes, each holding a 1,000-wide range that can sit anywhere between 4,500 and 12,000, like 6,230 to 7,230. Every gauntlet is different. Land inside the range to break through; dead centre scores most. Three hearts. This one trains control, not power.` : mode === 'run' ? 'A run: face each foe in turn. Between stages, choose a relic that bends the rules. Foes grow stronger each stage. One run ends when your hearts do.' : `Choose a foe. ${MON[sel].why}`); });
   $('bManual').addEventListener('submit', e => { e.preventDefault(); const v = +$('bIn').value; if (!(v > 0 && v < 30000)) return; if (!$('bPick').hidden) { msg('Choose a relic first, then launch.'); return; } if (mode !== 'rush' && (!fight || (fight.over && !fight.brace && !fight.chain && !fight.ssj))) start(); LL.afterLaunch(LL.addShot(v, { src: 'manual' })); $('bIn').value = ''; });
   window.LLBattle = {
     render() { if (window.LLMusic) LLMusic.label(); renderList(); hud(); setView(view); if (!fight) msg(`Pick a monster and tap Fight. Every real launch is an attack: your launch power is the damage. ${MON[sel].note}`); },
@@ -803,6 +842,7 @@
       if (mode === 'oneshot') { if (!os || !os.vs) vsStart(); return vsHit(s.sp, 2); }
       if (mode === 'rush') return rushHit(s.sp, 2);
       this.onLaunch(s, false); },
+    phase() { return fight && fight.boss && !fight.over ? fight.phase : 0; },
     play(m) { const b = document.querySelector(`#bMode [data-m="${m}"]`); if (b) b.click(); },
     quick() { const i = MON.map((_, k) => k).filter(unlocked).pop(); sel = i; start(); }
   };

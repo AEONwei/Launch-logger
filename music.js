@@ -61,7 +61,10 @@
     return { bpm: 150, sub: 4, len: 64, intro, introLen: 16, loop: ev.concat(seq(mel, 'lead')) };
   })();
   const WIN = { bpm: 150, sub: 4, len: 0, intro: [[0, 62, 1, 'brass'], [1, 66, 1, 'brass'], [2, 69, 1, 'brass'], [3, 74, 1, 'brass'], [4, 62, 12, 'brass'], [4, 66, 12, 'brass'], [4, 69, 12, 'brass'], [4, 74, 12, 'brass'], [4, 38, 12, 'timp'], [4, 78, 12, 'flute']], introLen: 16, loop: [] };
-  const TRACKS = { title: TITLE, battle: BATTLE, win: WIN };
+  // boss phases: the battle theme, darker and faster each phase
+  const shift = (tr, k, bpm) => ({ ...tr, bpm, intro: [], introLen: 0, loop: tr.loop.map(e => { const x = e.slice(); if (typeof x[1] === 'number' && x[3] !== 'kick' && x[3] !== 'snare' && x[3] !== 'hat') x[1] += k; return x; }) });
+  const TRACKS = { title: TITLE, battle: BATTLE, win: WIN, phase2: shift(BATTLE, -3, 168), phase3: shift(BATTLE, -5, 186) };
+  let bossPh = 0;
 
   /* ---------- scheduler ---------- */
   function play(name) {
@@ -112,7 +115,7 @@
     if (!on()) return null;
     const vis = id => { const s = $('tab-' + id); return s && !s.hidden; };
     if (vis('home')) return 'title';
-    if (vis('battle')) { const st = window.LLBattle && LLBattle.state ? LLBattle.state() : 'idle'; return st === 'fight' ? 'battle' : st === 'win' ? 'win' : 'title'; }
+    if (vis('battle')) { const st = window.LLBattle && LLBattle.state ? LLBattle.state() : 'idle'; return st === 'fight' ? (bossPh >= 2 ? 'phase' + bossPh : 'battle') : st === 'win' ? 'win' : 'title'; }
     return null;
   }
   setInterval(() => {
@@ -121,7 +124,7 @@
     if (!d) stop(); else if (d === 'win') { if (!cur || cur.name !== 'win') play('win'); } else play(d);
   }, 300);
   /* ---------- the meter: bars move only when sound is really being made ---------- */
-  const NAMES = { title: 'Title theme', battle: 'Battle theme', win: 'Victory' };
+  const NAMES = { title: 'Title theme', battle: 'Battle theme', win: 'Victory', phase2: 'Boss · Phase 2', phase3: 'Boss · Last Stand' };
   const box = document.createElement('button'); box.id = 'musicMeter'; box.type = 'button';
   box.innerHTML = '<canvas width="84" height="36"></canvas><span></span>';
   const st = document.createElement('style');
@@ -145,5 +148,5 @@
   box.addEventListener('click', () => { unlock(); if (!on()) { LL.cfg.music = true; LL.saveCfg(); } setTimeout(() => { if (ctx && ctx.state === 'running') { hold = Date.now() + 3500; play('win'); want = undefined; } meterText(); }, 120); });
   setInterval(meterText, 500);
   function zone(on) { if (!zf || on === zOn) return; zOn = on; zf.frequency.setTargetAtTime(on ? 650 : 20000, ctx.currentTime, .25); }
-  window.LLMusic = { zone, toggle() { LL.cfg.music = !on(); LL.saveCfg(); if (!on()) { stop(); want = null; } else { want = undefined; unlock(); } label(); return on(); }, on, label };
+  window.LLMusic = { boss(n) { bossPh = n; }, zone, toggle() { LL.cfg.music = !on(); LL.saveCfg(); if (!on()) { stop(); want = null; } else { want = undefined; unlock(); } label(); return on(); }, on, label };
 })();
