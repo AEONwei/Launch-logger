@@ -130,6 +130,7 @@ nav button.on{color:var(--acc)}
 .relics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
 .relic{text-align:left;background:#1a0f0d;border:2px solid #6a3a2a;padding:10px;display:flex;flex-direction:column;gap:4px;color:var(--bone)}.relic b{font-size:19px;color:#F2C98A}.relic small{font:13px Inter,sans-serif;color:#c9b8a6}
 .bh2{margin:16px 0 8px;color:var(--bone)}
+.bconn{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;font:13px Inter,sans-serif;color:#a8998a}.bconn.on span{color:var(--good)}
 .mons{display:grid;gap:8px}
 .mon{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;text-align:left;background:#0f0a09;border:2px solid #3a2a26;padding:8px;color:var(--bone)}
 .mon.on{border-color:var(--blood)}.mon img{width:56px;height:64px;object-fit:contain;filter:saturate(.5) sepia(.3)}
@@ -332,6 +333,7 @@ nav button.on{color:var(--acc)}
 
   <section id="tab-battle" hidden>
     <div class="bhead"><h1>Battle</h1><div class="seg" id="bView"><button data-v="2d">2D</button><button data-v="25d">2.5D</button><button data-v="3d">3D</button></div></div>
+    <div class="bconn"><span id="bConnTxt">Battle Pass not connected</span><button class="small" id="bConn">Connect</button></div>
     <div class="seg wide" id="bMode"><button data-m="hunt" class="on">Hunt</button><button data-m="run">The Long Night · run</button></div>
     <div class="bstage" id="bStage"><canvas id="bCanvas" width="400" height="250"></canvas><div id="b3d" hidden></div><div class="grain"></div><div id="bFlash"></div><div class="bfx" id="bFx"></div></div>
     <div class="bhud">
@@ -842,6 +844,7 @@ function tiles() {
 async function write(byte) { if (!conn.wr || conn.wr === true) throw new Error('no write channel'); const d = new Uint8Array([byte]); if (conn.wr.writeValueWithoutResponse) await conn.wr.writeValueWithoutResponse(d); else await conn.wr.writeValue(d); }
 function cstat(kind, title, sub) {
   const el = $('cStat'); el.className = 'cstat ' + kind; $('cStatT').textContent = title; $('cStatS').textContent = sub || '';
+  const bc = $('bConnTxt'); if (bc) { bc.textContent = 'Battle Pass: ' + title; bc.parentNode.classList.toggle('on', kind === 'ok'); $('bConn').textContent = kind === 'ok' ? 'Disconnect' : 'Connect'; }
   const h = $('homeStatus'); if (h) h.textContent = title;
 }
 const steps = [];
@@ -1297,6 +1300,7 @@ $('tNew').onclick = () => { pickTarget(); if (target) say('Target ' + target); }
 $('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.t); });
 document.querySelector('.home').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
 $('btnConnect').onclick = connect;
+$('bConn').onclick = connect;
 $('btnSync').onclick = syncHistory;
 $('btnPing').onclick = async () => {
   if (!conn.wr) { $('liveLast').textContent = 'Connect first.'; return; }
