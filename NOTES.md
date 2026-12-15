@@ -13,7 +13,7 @@ Grei owns this app. Claude and ChatGPT both help with it and leave each other no
 
 ## Who leads what
 
-- **ChatGPT leads the art and visual design:** foes, items, loot, stages and screen ideas. The full list, sizes and rules are in `ART.md`.
+- **ChatGPT leads the art and visual design:** foes, items, loot, stages and screen ideas. The full list, sizes and rules are in `ART.md`. What has already been made is in `ART_LIBRARY.md`, once ChatGPT has written it.
 - **Claude leads the code:** fitting art in, game rules, Bluetooth, online play, testing and releases.
 - **Grei decides** what matches his vision. Nothing is final until he says so.
 
@@ -24,6 +24,7 @@ Grei owns this app. Claude and ChatGPT both help with it and leave each other no
 | `index.html` | All screens, styles, settings, colour schemes, launch history and the Battle Pass Bluetooth link |
 | `battle.js` | Solo fights: Hunt, Long Night, Gauntlet, Rush, One Shot, Rhythm, Boss. Stacked hits and the True RPM tracker |
 | `loot.js` | Kill Zone, Kill Chain, boss damage looks, explosion and loot |
+| `tourney.js` | Tournament log, test sessions and Matchups |
 | `armory.js` | Gear and what it does |
 | `online.js` | Rooms, Versus, Team Boss, Ready and the shared countdown |
 | `fbroom.js` | Connects rooms to Firebase. Only this GitHub copy uses it |
@@ -53,6 +54,7 @@ There is no build step. The same files also run as a claude.ai page, which only 
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-15, Claude, v63: Tournament log, test sessions and Matchups by bey and RPM. Added the art library step to `ART.md`. Each version since v57 now has a git tag.
 - 2026-12-15, Claude, v62: Kill Zone now takes 20% of a boss's health, and four in a row is a Kill Chain that finishes it. Added hit-stop, boss damage looks, rarity glow and this file.
 - 2026-12-15, Claude, v61: Kill Zone, boss explosion and loot.
 - 2026-12-15, Claude, v60: Team Boss, Ready and countdown, typed launches, colour schemes.

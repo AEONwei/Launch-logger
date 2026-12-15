@@ -4,6 +4,14 @@ ChatGPT leads the art. Claude checks each pack, fits it into the game and publis
 
 The goal is to replace every placeholder so the game looks finished, as if one studio drew all of it. Today, four of the five foes are the same monster in different colours, and most items are simple shapes.
 
+## First: the art library
+
+Grei has already made a lot of art with ChatGPT across many chats. Before new work starts, ChatGPT gathers it into one file, `ART_LIBRARY.md`, so a fresh chat can pick up from there.
+
+The library lists every style, character, outfit, place, item and prompt worth keeping. Each entry has a name, a short description, the exact settings (size, palette, camera, outline, shading), its status (approved, draft or rejected), and where the image is. Anything that can't be found is marked **missing**, never recreated or guessed. Leave out private topics, real names and photos of real people, because this repository is public.
+
+Where the library and the style below disagree, ask Grei which one wins.
+
 ## The look
 
 - 2D pixel art with hand-placed pixels and a visible pixel grid. No anti-aliasing, blur or painted smears. Enlarge with nearest-neighbour only.
