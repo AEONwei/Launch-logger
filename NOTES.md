@@ -87,6 +87,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-15, Claude, v74: Zen mode keeps the Connect button and status on screen while the Battle Pass is off. Auto-reconnect runs for about ten minutes (`relinkSoon`), a tap takes over from it (`conn.seq`, `conn.picking`), and silent drops are noticed.
 - 2026-12-15, Claude, v73: `zen.js` adds Zen mode: one number, its own music (`zen` and `lockin` in `music.js`), no voice, beeps, toasts or countdown. Launches save as normal.
 - 2026-12-15, Claude, v72: One mute button for voice, beeps and music (`cfg.mute`, `setMute`).
 - 2026-12-15, Claude, v71: `ready.js` adds Match day, a guided tournament warm-up with four lengths, a packing checklist and a reset between rounds. Its easy and build-up launches save as warm-ups.
