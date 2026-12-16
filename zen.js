@@ -36,6 +36,16 @@
     }; roll = requestAnimationFrame(step); setTimeout(() => { if (got[got.length - 1] === to && n.className === 'run') n.textContent = fmt(to); }, D + 60);
   }
   function still() { cancelAnimationFrame(roll); const n = $('znNum'); n.setAttribute('aria-live', 'polite'); n.style.setProperty('--s', 1); n.style.setProperty('--g', 0); if (got.length && n.className === 'run') n.textContent = fmt(got[got.length - 1]); }
+  // The launches before the big number, newest first. It shows as many as fit above the connection light.
+  let shown = '';
+  function list(fresh) {
+    if (!on()) return; const el = $('znList'), all = LL().shots.filter(s => !s.warm && !s.bad && s.player !== 2 && s.sp > 0), l = []; for (let i = all.length - 1; i >= 0 && l.length < 60; i--) { if (l.length ? l[l.length - 1].t - all[i].t > 9e5 : Date.now() - all[i].t > 9e5 && !got.length) break; l.push(all[i]); }
+    const best = Math.max(...l.map(s => s.sp)), prev = got.length && l[0] && l[0].sp === got[got.length - 1] ? l.slice(1) : l, wide = innerHeight <= 480;
+    let n = 5; if (!wide) { const a = $('znNum').offsetTop + $('znNum').offsetHeight + 14, b = $('znConn').offsetTop - 14; el.style.top = a + 'px'; n = Math.max(0, Math.min(6, Math.floor((b - a) / 30))); }
+    const v = prev.slice(0, n), key = v.map(s => s.id).join() + best; if (key === shown && !fresh) return; shown = key;
+    el.innerHTML = v.map((s, i) => `<li${fresh && !i ? ' class="in"' : ''}><span>${fmt(s.sp)}</span><i><u style="width:${Math.round(100 * s.sp / best)}%"></u></i><small>${s.sp === best ? 'Best' : ''}</small></li>`).join('');
+  }
+  addEventListener('resize', () => setTimeout(list, 60));
   const voice = () => cfg().zenvoice !== false;
   let sayT = 0; function tell(t) { clearTimeout(sayT); if (voice()) sayT = setTimeout(() => { if (on() && voice()) LL().sayZen(t); }, 350); }
   function hush() { clearTimeout(sayT); try { speechSynthesis.cancel(); } catch (e) {} }
@@ -44,14 +54,14 @@
   const fx = () => window.LLZenFx;
   function mood() { const l = sound() === 'lock'; $('tab-zen').classList.toggle('znlock', l); if (fx()) { fx().mood(sound()); fx().show(live && cfg().zenfx !== false); } const b = $('znFxB'); b.textContent = cfg().zenfx === false ? 'Energy off' : 'Energy on'; b.setAttribute('aria-pressed', cfg().zenfx !== false); const v = $('znVoice'), vo = voice() && !cfg().mute; v.textContent = vo ? 'Voice on' : 'Voice off'; v.setAttribute('aria-pressed', vo); }
   let keep = false, back = false; // looking at your scores and coming back carries on the same run
-  function enter() { if (live) return ui(); live = true; was = null; got = back ? got : []; back = keep = false; still(); if (got.length) num(fmt(got[got.length - 1])); else num('0', 'wait'); mood(); document.body.classList.add('zenning'); controls(); if (window.LLMusic) LLMusic.zone(false); }
+  function enter() { if (live) return ui(); live = true; was = null; got = back ? got : []; back = keep = false; still(); if (got.length) num(fmt(got[got.length - 1])); else num('0', 'wait'); mood(); shown = ''; setTimeout(list, 0); document.body.classList.add('zenning'); controls(); if (window.LLMusic) LLMusic.zone(false); }
   function leave() { // called whenever another page opens
     if (!live) return; live = false; hush(); still(); if (fx()) { fx().load(false); fx().show(false); } clearTimeout(hide); $('tab-zen').classList.remove('show'); document.body.classList.remove('zenning'); if (window.LLMusic) LLMusic.zone(false);
     if (got.length && !keep) { const n = window.LLTrain ? LLTrain.count().real : 0, over = n >= (cfg().cap || 200); LL().toast(`${got.length} launch${got.length > 1 ? 'es' : ''} · best ${fmt(Math.max(...got))} · average ${fmt(got.reduce((a, x) => a + x, 0) / got.length)}${over ? `. ${n} today, time to rest` : ''}`); }
   }
   function onLoad() { if (!on()) return false; still(); $('znNum').className = 'charge'; if (fx()) fx().load(true); if (window.LLMusic) LLMusic.zone(true); return true; } // Bey on: the last number dims and the music closes in
   function onUnload() { if (!on()) return; if ($('znNum').className === 'charge') $('znNum').className = 'wait'; if (fx()) fx().load(false); if (window.LLMusic) LLMusic.zone(false); }
-  function onLaunch(s) { got.push(s.sp); if (fx()) fx().burst(s.sp); race(s.sp); tell(String(s.sp)); if (window.LLMusic) { LLMusic.zone(false); if (sound() !== 'off') LLMusic.bowl(); } }
+  function onLaunch(s) { got.push(s.sp); if (fx()) fx().burst(s.sp); race(s.sp); list(true); tell(String(s.sp)); if (window.LLMusic) { LLMusic.zone(false); if (sound() !== 'off') LLMusic.bowl(); } }
   function miss() { if (on()) { still(); num('—', 'wait'); tell('Misread'); } } // a sensor misread has no number worth showing
   $('tab-zen').addEventListener('click', e => {
     const b = e.target.closest('[data-zn]'); if (!b) { const s = $('tab-zen').classList.contains('show'); if (s) { clearTimeout(hide); $('tab-zen').classList.remove('show'); } else controls(); return; }
@@ -65,7 +75,7 @@
   });
   document.addEventListener('click', e => { const b = e.target.closest('[data-go=zen]'); if (b) { const s = b.closest('section'); from = s ? s.id.replace('tab-', '') : 'home'; prime(); if (!b.closest('.home')) LL().go('zen'); } }, true);
   document.addEventListener('keydown', e => { if (on() && e.key === 'Escape') LL().go(from); });
-  setInterval(() => { if (on()) link(); }, 500);
+  setInterval(() => { if (on()) { link(); list(); } }, 500);
   window.LLZen = { resume() { back = keep; LL().go('zen'); }, on, enter, leave, onLoad, onUnload, onLaunch, miss, track: () => on() && sound() !== 'off' ? sound() === 'lock' ? 'lockin' : 'zen' : null };
   if (on()) enter();
 })();

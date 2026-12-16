@@ -459,7 +459,9 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 #znTop{position:absolute;right:calc(8px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));display:flex}#znTop button{font-size:15px!important;padding:8px 9px;white-space:nowrap}#znTop button[aria-pressed=false]{opacity:.6}@media(max-width:360px){#znTop button{font-size:13px!important;padding:8px 6px}}#tab-zen .znui button,#znConnT{text-shadow:0 0 8px rgba(3,6,10,.9)!important}#tab-zen .znui button{color:#c8d6d6}#tab-zen #znLink{background:rgba(4,8,12,.6)}
 .znui{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}#tab-zen.show .znui{opacity:1;visibility:visible}#tab-zen.show .znui button{pointer-events:auto}#tab-zen button{background:none;border:0;box-shadow:none;color:#a9bbbc;font:500 16px Inter,sans-serif;min-height:48px;min-width:48px;text-shadow:none}
 #znExit{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));font-size:22px!important}#znSound{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:10px}#znSound button{padding:8px 16px;border-radius:99px}#znSound button[aria-pressed=true]{color:#eef6f5;background:rgba(200,225,225,.12)}
-#znConn{position:absolute;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}#znConn[hidden]{display:none}#znConnT{color:#a9bbbc;font-size:15px;text-align:center}#znConnT:empty{display:none}#znStat{display:flex;align-items:center;gap:8px;font-size:15px}#znStat b{font-weight:500;color:#e6f1f0;text-shadow:0 0 8px rgba(3,6,10,.9)}#znStat i{width:11px;height:11px;border-radius:50%;box-sizing:border-box}#znConn.ok #znStat i{background:#3ddc84;box-shadow:0 0 10px rgba(61,220,132,.7)}#znConn.off #znStat i{border:2.5px solid #ff6b5e}#znConn.busy #znStat i{background:#ffb547;animation:znblink 1.2s ease-in-out infinite}@keyframes znblink{50%{opacity:.35}}html[data-calm=on] #znStat i{animation:none!important}#tab-zen #znLink{pointer-events:auto;padding:10px 22px;border-radius:99px;border:1px solid rgba(170,205,210,.45);color:#e6f1f0;white-space:nowrap}#znConn.ok #znLink{display:none}@media(max-height:480px){#znConn{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px));left:72px;right:72px;flex-direction:row;justify-content:center}}
+#znConn{position:absolute;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}#znConn[hidden]{display:none}#znConnT{color:#a9bbbc;font-size:15px;text-align:center}#znConnT:empty{display:none}@media(min-height:481px){#tab-zen:not([hidden]){padding-bottom:17vh}}
+#znList{position:absolute;left:50%;transform:translateX(-50%);width:172px;margin:0;padding:0;list-style:none;pointer-events:none}#znList li{position:relative;display:grid;grid-template-columns:auto 94px;justify-content:space-between;align-items:center;gap:12px;height:30px;font:600 23px/1 Rajdhani,Inter,sans-serif;font-variant-numeric:tabular-nums;color:#dfeaea;text-shadow:0 0 8px rgba(3,6,10,.95)}#znList li>span{text-align:right}#znList i{height:4px;border-radius:2px;background:rgba(200,225,225,.2);overflow:hidden}#znList u{display:block;height:100%;border-radius:2px;background:rgba(var(--zc,150,225,245),.85)}.znlock #znList u{--zc:255,175,100}#znList small{position:absolute;left:calc(100% + 10px);font:500 13px Inter,sans-serif;color:#dfeaea}#znList li.in{animation:znin .6s ease}html[data-calm=on] #znList li{animation:none}@media(max-height:480px){#znList{top:auto!important;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:auto;display:flex;gap:22px}#znList li{display:flex;gap:6px}#znList i{display:none}#znList small{position:static}#tab-zen.show #znList{visibility:hidden}}
+#znStat{display:flex;align-items:center;gap:8px;font-size:15px}#znStat b{font-weight:500;color:#e6f1f0;text-shadow:0 0 8px rgba(3,6,10,.9)}#znStat i{width:11px;height:11px;border-radius:50%;box-sizing:border-box}#znConn.ok #znStat i{background:#3ddc84;box-shadow:0 0 10px rgba(61,220,132,.7)}#znConn.off #znStat i{border:2.5px solid #ff6b5e}#znConn.busy #znStat i{background:#ffb547;animation:znblink 1.2s ease-in-out infinite}@keyframes znblink{50%{opacity:.35}}html[data-calm=on] #znStat i{animation:none!important}#tab-zen #znLink{pointer-events:auto;padding:10px 22px;border-radius:99px;border:1px solid rgba(170,205,210,.45);color:#e6f1f0;white-space:nowrap}#znConn.ok #znLink{display:none}@media(max-height:480px){#znConn{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px));left:72px;right:72px;flex-direction:row;justify-content:center}}
 @media(max-height:480px){#tab-zen.show #znConn{top:calc(64px + env(safe-area-inset-top,0px))}}
 /* ---------- scores ---------- */
 #scBox svg{display:block;max-width:100%}#scBox svg text{fill:var(--mute);font:500 12px Inter,sans-serif;font-variant-numeric:tabular-nums}#scBox svg text.v{fill:var(--ink);font-weight:600;font-size:13px}#scBox .g{stroke:var(--line);stroke-width:1}#scLine{touch-action:pan-y;cursor:crosshair}
@@ -531,6 +533,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
       <div class="tile">Bey<b id="tBey">—</b></div>
     </div>
     <div class="cstat off" id="cStat"><b id="cStatT">Not connected</b><span id="cStatS">Turn the Battle Pass on, hold its button until it flashes green and orange, then tap Connect.</span></div>
+      <p class="mute" id="dropInfo" style="font-size:14px;margin:8px 0 0" hidden></p>
     <div class="panel" id="liveBox">
       <div class="row" style="justify-content:space-between"><h2 style="margin:0">Live data</h2><span class="tag" id="liveCount">0 messages</span></div>
       <p class="mute" id="liveLast" style="font-size:14px;margin:6px 0 8px">Nothing received yet. Once connected, every message from the Battle Pass shows here.</p>
@@ -613,7 +616,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v79 · Dec 15, 2026 · Game scores</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v80 · Dec 15, 2026 · Zen score list</p>
     <div class="panel" id="lgBox"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Release timing test</h2><span class="mute" id="lgN"></span></div>
       <p class="mute" style="font-size:14px;margin:6px 0 10px">Finds out how late the app notices your release. It compares the sound of your rip with the moment the launcher button opens. It only measures loudness. No audio is recorded or sent.</p>
       <div class="row"><button class="pri" id="lgGo">Start</button><button id="lgCopy" hidden>Copy for Claude</button></div><p id="lgSay" style="font-size:15px;margin:10px 0 8px"></p><div id="lgOut"></div><textarea id="lgTxt" hidden readonly></textarea></div>
@@ -897,7 +900,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
   <section id="tab-scores" hidden><h1>Scores</h1><div id="scBox"></div></section>
   <section id="tab-zen" hidden aria-label="Zen mode"><canvas id="znFx" aria-hidden="true" hidden></canvas><output id="znNum" aria-live="polite">0</output>
     <div class="znui"><button data-zn="exit" id="znExit" aria-label="Leave Zen mode">✕</button><div id="znTop"><button data-zn="scores" id="znScores">My scores</button><button data-zn="voice" id="znVoice" aria-pressed="true">Voice on</button><button data-zn="fx" id="znFxB" aria-pressed="true">Energy on</button></div><div id="znSound" role="group" aria-label="Music"><button data-zn="zen">Zen</button><button data-zn="lock">Lock in</button><button data-zn="off">No music</button></div></div>
-    <div id="znConn" class="off"><span id="znStat"><i></i><b id="znStatT" role="status">Disconnected</b></span><span id="znConnT"></span><button id="znLink" data-zn="link">Connect Battle Pass</button></div></section>
+    <ol id="znList" aria-label="Your last launches"></ol><div id="znConn" class="off"><span id="znStat"><i></i><b id="znStatT" role="status">Disconnected</b></span><span id="znConnT"></span><button id="znLink" data-zn="link">Connect Battle Pass</button></div></section>
   <section id="tab-ready" hidden><h1>Match day</h1><div id="rdBox"></div></section>
   <section id="tab-updates" hidden><h1>Updates</h1><div id="upBox"></div></section>
   <section id="tab-session" hidden><h1>Session report</h1><div id="tkSession"></div></section>
@@ -941,7 +944,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v79</div><button id="muteBtn" aria-pressed="false" aria-label="Mute all sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button><nav id="nav">
+<div class="verTag">v80</div><button id="muteBtn" aria-pressed="false" aria-label="Mute all sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
@@ -1030,6 +1033,7 @@ const allBest = () => shots.reduce((m, s) => Math.max(m, s.bad ? 0 : s.sp), 0);
 
 /* ---------- practice view ---------- */
 function renderPractice() {
+  dropInfo();
   const td = shots.filter(s => s.day === today() && !s.warm);
   const vals = td.map(s => s.sp);
   const last = shots.filter(s => !s.bad).pop();
@@ -1468,7 +1472,7 @@ async function connect(again) {
     if (!nc) throw new Error('Linked up, but the launch data channel wasn’t found. Claude can see these steps and will fix it.');
     if (stale()) return; nc.addEventListener('characteristicvaluechanged', onNote);
     await within(nc.startNotifications(), 8000, 'Subscribing'); if (stale()) return; step('Listening for launches');
-    conn.since = conn.since || Date.now(); conn.wr = wc || true; retry = 0; clearTimeout(conn.next); conn.next = 0; tiles(); stayAwake(true);
+    conn.since = conn.since || Date.now(); conn.wr = wc || true; conn.upAt = Date.now(); retry = 0; clearTimeout(conn.next); conn.next = 0; tiles(); stayAwake(true);
     cstat('ok', 'Connected', (dev.name || 'Battle Pass') + ' is ready. Load a Bey and launch.');
     beep(990, .12); setTimeout(() => beep(1320, .2), 140); say('Battle Pass connected');
     if (wc) { try { await write(0x51); step('Asked for status'); } catch (e) { step('Status request failed: ' + e.message); } } else step('No write channel, so Pull last 50 won’t work');
@@ -1479,7 +1483,18 @@ async function connect(again) {
     cstat('bad', 'Not connected', e.message + ' Close BeyGear and BeyMate, put the Battle Pass back in pairing mode and tap Connect again.');
   }
 }
-function onDisc() { const was = !!conn.wr, ended = conn.ending; conn.ending = false; conn.wr = null; conn.attached = false; tiles(); stayAwake(false); step(ended ? 'Session ended' : 'Disconnected'); if (was && ended) { cstat('', 'Session ended', 'The Battle Pass flashed red and let go. It keeps your launches and best. Tap Connect to start again.'); say('Session ended'); return; } if (was) { cstat('bad', 'Disconnected', 'The Battle Pass dropped the connection. Tap Connect to link it again.'); say('Battle Pass disconnected'); retry = 0; clearTimeout(conn.next); conn.next = setTimeout(relink, 1200); } }
+/* Every unexpected drop is noted with what was going on, so a pattern can show: idle too long, the page in the background, low battery */
+let hidAt = 0, backAt = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) hidAt = Date.now(); else backAt = Date.now(); });
+function noteDrop() {
+  const now = Date.now(), last = shots.filter(s => s.src === 'live').pop(), l = lsGet('ll_drops', []), away = document.hidden || (hidAt && hidAt > (conn.upAt || 0) && now - backAt < 15000);
+  l.push({ t: now, up: conn.upAt ? Math.round((now - conn.upAt) / 1000) : null, idle: last && last.t >= (conn.upAt || now) ? Math.round((now - last.t) / 1000) : null, away: !!away, loaded: !!conn.attached, bat: conn.battery ?? null }); lsSet('ll_drops', l.slice(-40)); dropInfo();
+}
+function dropInfo() {
+  const el = $('dropInfo'); if (!el) return; const d = lsGet('ll_drops', []).filter(x => dayKey(x.t) === dayKey(Date.now())), n = d.length; el.hidden = !n; if (!n) return; const c = f => d.filter(f).length, most = k => k >= 2 && k / n >= .6;
+  const why = most(c(x => x.away)) ? 'Mostly when the app was in the background or the screen was off. Keep this page open on screen.' : most(c(x => x.bat != null && x.bat <= 25)) ? 'The Battle Pass battery was low most times. Try fresh batteries.' : most(c(x => (x.idle ?? x.up ?? 0) >= 60)) ? 'Mostly after a minute or more without a launch, so the Battle Pass may be going to sleep.' : most(c(x => x.idle != null && x.idle <= 5)) ? 'Mostly right after a launch. Check that the Battle Pass is clicked on tight.' : n < 3 ? 'After a few more, the likely reason shows here.' : 'No clear pattern yet. Tap Copy for Claude on the History page and paste it to Claude.';
+  el.textContent = `Dropped ${n} time${n > 1 ? 's' : ''} today. ${why}`;
+}
+function onDisc() { if (conn.wr && !conn.ending) noteDrop(); const was = !!conn.wr, ended = conn.ending; conn.ending = false; conn.wr = null; conn.attached = false; tiles(); stayAwake(false); step(ended ? 'Session ended' : 'Disconnected'); if (was && ended) { cstat('', 'Session ended', 'The Battle Pass flashed red and let go. It keeps your launches and best. Tap Connect to start again.'); say('Session ended'); return; } if (was) { cstat('bad', 'Disconnected', 'The Battle Pass dropped the connection. Tap Connect to link it again.'); say('Battle Pass disconnected'); retry = 0; clearTimeout(conn.next); conn.next = setTimeout(relink, 1200); } }
 async function syncHistory() {
   if (!conn.wr) { $('bigSub').textContent = 'Connect first to pull launches'; return; }
   try { await write(0x51); await new Promise(r => setTimeout(r, 700)); expectHist = true; await write(0x74); $('bigSub').textContent = 'Pulling launches…'; } catch (e) { expectHist = false; log('Sync: ' + e.message); }
@@ -1966,7 +1981,7 @@ $('importForm').addEventListener('submit', e => {
 // everything with a speed curve, compact, to paste into a chat for analysis
 $('btnClaude').onclick = async () => {
   const withC = shots.filter(s => s.curve && s.curve.length);
-  const txt = 'LAUNCH LOGGER EXPORT v1\n' + JSON.stringify({ n: shots.length, curves: withC.length, shots: shots.map(s => [s.day, s.t, s.sp, s.src, s.curve && s.curve.length ? s.curve : 0]) });
+  const txt = 'LAUNCH LOGGER EXPORT v1\n' + JSON.stringify({ n: shots.length, curves: withC.length, drops: lsGet('ll_drops', []), shots: shots.map(s => [s.day, s.t, s.sp, s.src, s.curve && s.curve.length ? s.curve : 0]) });
   try { await navigator.clipboard.writeText(txt); toast(`Copied ${shots.length} launches (${withC.length} with curves). Paste it into the chat with Claude.`); }
   catch (e) { const o = $('csvOut'); o.hidden = false; o.value = txt; o.select(); toast('Select all and copy the text below, then paste it to Claude.'); }
 };
@@ -2025,8 +2040,8 @@ window.__ll = { conn, decode, handle, addShot, onPage, get shots() { return shot
 <script src="ready.js?v=71"></script>
 <script src="scores.js?v=79"></script>
 <script src="zenfx.js?v=75"></script>
-<script src="zen.js?v=78"></script>
-<script src="updates.js?v=79"></script>
+<script src="zen.js?v=80"></script>
+<script src="updates.js?v=80"></script>
 <script src="buttonlab.js"></script>
 <script src="p2.js"></script>
 <script src="familiars.js"></script>
