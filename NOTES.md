@@ -27,6 +27,7 @@ Grei owns this app. Claude and ChatGPT both help with it and leave each other no
 | `train.js` | Training helpers, daily quest, ghost race, leaderboard. Works from saved launches |
 | `ready.js` | Match day warm-up |
 | `zen.js` | Zen mode |
+| `zenfx.js` | Zen mode's fluid energy background |
 | `updates.js` | Updates page. For each release, add it first in `LOG` and tidy `NEXT` |
 | `loot.js` | Kill Zone timing and power, Kill Chain, boss damage looks, explosion and loot |
 | `tourney.js` | Tournament log, test sessions and Matchups |
@@ -88,6 +89,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-15, Claude, v75: `zenfx.js` draws Zen mode's fluid energy (WebGL, lowers its resolution on slow phones, off switch `cfg.zenfx`). The number races up to each RPM.
 - 2026-12-15, Claude, v74: Zen mode keeps the Connect button and status on screen while the Battle Pass is off. Auto-reconnect runs for about ten minutes (`relinkSoon`), a tap takes over from it (`conn.seq`, `conn.picking`), and silent drops are noticed.
 - 2026-12-15, Claude, v73: `zen.js` adds Zen mode: one number, its own music (`zen` and `lockin` in `music.js`), no voice, beeps, toasts or countdown. Launches save as normal.
 - 2026-12-15, Claude, v72: One mute button for voice, beeps and music (`cfg.mute`, `setMute`).
