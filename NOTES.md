@@ -26,6 +26,7 @@ Grei owns this app. Claude and ChatGPT both help with it and leave each other no
 | `lagtest.js` | Release timing test in the Test lab |
 | `train.js` | Training helpers, daily quest, ghost race, leaderboard. Works from saved launches |
 | `ready.js` | Match day warm-up |
+| `zen.js` | Zen mode |
 | `updates.js` | Updates page. For each release, add it first in `LOG` and tidy `NEXT` |
 | `loot.js` | Kill Zone timing and power, Kill Chain, boss damage looks, explosion and loot |
 | `tourney.js` | Tournament log, test sessions and Matchups |
@@ -85,6 +86,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-15, Claude, v73: `zen.js` adds Zen mode: one number, its own music (`zen` and `lockin` in `music.js`), no voice, beeps, toasts or countdown. Launches save as normal.
 - 2026-12-15, Claude, v72: One mute button for voice, beeps and music (`cfg.mute`, `setMute`).
 - 2026-12-15, Claude, v71: `ready.js` adds Match day, a guided tournament warm-up with four lengths, a packing checklist and a reset between rounds. Its easy and build-up launches save as warm-ups.
 - 2026-12-15, Claude, v70: Every launch packet's list of recent launches now fills in anything missed (`backfill` in `index.html`). Local saving trims raw packets before it can run out of space. Auto-reconnect and screen wake lock. The step goal card is live and moves both ways. Session report numbers explain themselves, and the sensor check has its own section there. Launches whose power matches none of their own readings are marked `bad` (misread) and left out of every stat. The daily quest has a chest, counts any launch and pays by itself. Ticked updates move to an archive. Release timing test (100 launches, Bluefy): pages arrive in beats of about 198 ms and the microphone gave nothing, so the default release delay is now 100 ms and the gold zone can't fairly be narrower than about ±160 ms. Daily limit 200.

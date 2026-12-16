@@ -15,6 +15,13 @@
     node.connect(g); g.connect(master); env(g, t, a, peak, dur); o.start(t); o.stop(t + dur + .05);
   }
   const V = {
+    // zen and lock-in: slow swells, soft bells and a felt pulse. Nothing sharp, nothing that asks for attention.
+    swell: (m, t, d) => { [[0, .05], [.06, .035], [-12, .04]].forEach(([k, p]) => { const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = hz(m + k); f.type = 'lowpass'; f.frequency.value = 620; o.connect(f).connect(g).connect(master); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(p, t + d * .4); g.gain.linearRampToValueAtTime(.0001, t + d); o.start(t); o.stop(t + d + .05); }); },
+    bowl: (m, t) => { [[1, .12, 6], [2.76, .035, 3.4], [5.4, .012, 1.6]].forEach(([r, p, d]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = hz(m) * r; o.connect(g).connect(master); env(g, t, .03, p, d); o.start(t); o.stop(t + d + .05); }); },
+    drone: (m, t, d) => { osc('sine', m, t, d * 1.15, .16, d * .3); },
+    thud: (m, t) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(68, t + .12); o.connect(g).connect(master); env(g, t, .012, .34, .34); o.start(t); o.stop(t + .4); },
+    felt: (m, t, d) => { osc('triangle', m, t, .42, .075, .012, 850); },
+    tick: (m, t) => noise(t, .03, .012, 6000),
     harp: (m, t, d) => { osc('triangle', m, t, Math.max(d, 1.2), .16, .005); osc('sine', m + 12, t, .6, .04, .005); },
     flute: (m, t, d) => { osc('sine', m, t, d, .13, .12); osc('triangle', m, t, d, .03, .15); },
     pad: (m, t, d) => { osc('sawtooth', m, t, d, .025, .4, 900); },
@@ -63,7 +70,17 @@
   const WIN = { bpm: 150, sub: 4, len: 0, intro: [[0, 62, 1, 'brass'], [1, 66, 1, 'brass'], [2, 69, 1, 'brass'], [3, 74, 1, 'brass'], [4, 62, 12, 'brass'], [4, 66, 12, 'brass'], [4, 69, 12, 'brass'], [4, 74, 12, 'brass'], [4, 38, 12, 'timp'], [4, 78, 12, 'flute']], introLen: 16, loop: [] };
   // boss phases: the battle theme, darker and faster each phase
   const shift = (tr, k, bpm) => ({ ...tr, bpm, intro: [], introLen: 0, loop: tr.loop.map(e => { const x = e.slice(); if (typeof x[1] === 'number' && x[3] !== 'kick' && x[3] !== 'snare' && x[3] !== 'hat') x[1] += k; return x; }) });
-  const TRACKS = { title: TITLE, battle: BATTLE, win: WIN, phase2: shift(BATTLE, -3, 168), phase3: shift(BATTLE, -5, 186) };
+  // ZEN: 48 bpm, open fifths and a few bowl notes from one scale, so nothing ever clashes or resolves loudly
+  const ZEN = (() => { const ev = [];
+    [[45, [57, 64, 71]], [41, [57, 60, 67]], [48, [55, 64, 71]], [43, [55, 62, 69]]].forEach(([r, ch], bar) => { const b = bar * 16; ev.push([b, r, 16, 'drone']); ch.forEach((m, i) => ev.push([b + i * 2, m, 15, 'swell'])); });
+    [[3, 76], [11, 71], [22, 72], [29, 79], [37, 76], [46, 74], [53, 69], [60, 71]].forEach(([s, m]) => ev.push([s, m, 8, 'bowl']));
+    return { bpm: 48, sub: 2, len: 64, intro: [], loop: ev }; })();
+  // LOCK-IN: a steady heartbeat at 72 bpm with a quiet repeating figure. Same pattern every bar, so the mind can stop following it
+  const LOCKIN = (() => { const ev = [];
+    [[38, [62, 69, 65, 69]], [38, [62, 69, 64, 69]], [34, [58, 65, 62, 65]], [36, [60, 67, 64, 67]]].forEach(([r, f], bar) => { const b = bar * 16; ev.push([b, r, 16, 'drone']); ev.push([b, f[0], 16, 'swell']); ev.push([b, f[1], 16, 'swell']);
+      [0, 4, 8, 12].forEach(s => ev.push([b + s, 0, 1, 'thud'])); for (let s = 0; s < 16; s += 2) { ev.push([b + s, f[(s / 2) % 4], 1, 'felt']); ev.push([b + s + 1, 0, 1, 'tick']); } });
+    return { bpm: 72, sub: 4, len: 64, intro: [], loop: ev }; })();
+  const TRACKS = { zen: ZEN, lockin: LOCKIN, title: TITLE, battle: BATTLE, win: WIN, phase2: shift(BATTLE, -3, 168), phase3: shift(BATTLE, -5, 186) };
   let bossPh = 0;
 
   /* ---------- scheduler ---------- */
@@ -72,7 +89,7 @@
     const stepS = 60 / tr.bpm / tr.sub; let t0 = ctx.currentTime + .08, step = 0;
     const introLen = tr.introLen || 0;
     cur = { name, tr, stepS, t0, step };
-    master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(.0001, ctx.currentTime); master.gain.linearRampToValueAtTime(vol(), ctx.currentTime + .4);
+    master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(.0001, ctx.currentTime); master.gain.linearRampToValueAtTime(vol(), ctx.currentTime + (name === 'zen' || name === 'lockin' ? 3 : .4));
     timer = setInterval(() => {
       const horizon = ctx.currentTime + .25;
       while (cur.t0 + cur.step * stepS < horizon) {
@@ -114,6 +131,7 @@
 
   /* ---------- what should be playing ---------- */
   function desired() {
+    if (window.LLZen && LLZen.on()) return muted() ? null : LLZen.track(); // Zen mode has its own sound choice
     if (!on()) return null;
     const vis = id => { const s = $('tab-' + id); return s && !s.hidden; };
     if (vis('home')) return 'title';
@@ -126,7 +144,7 @@
     if (!d) stop(); else if (d === 'win') { if (!cur || cur.name !== 'win') play('win'); } else play(d);
   }, 300);
   /* ---------- the meter: bars move only when sound is really being made ---------- */
-  const NAMES = { title: 'Title theme', battle: 'Battle theme', win: 'Victory', phase2: 'Boss · Phase 2', phase3: 'Boss · Last Stand' };
+  const NAMES = { zen: 'Zen', lockin: 'Lock in', title: 'Title theme', battle: 'Battle theme', win: 'Victory', phase2: 'Boss · Phase 2', phase3: 'Boss · Last Stand' };
   const box = document.createElement('button'); box.id = 'musicMeter'; box.type = 'button';
   box.innerHTML = '<canvas width="84" height="36"></canvas><span></span>';
   const st = document.createElement('style');
@@ -135,7 +153,7 @@
   const mc = box.querySelector('canvas').getContext('2d'), mt = box.querySelector('span');
   function meterText() {
     let t, dead = false;
-    if (!on()) t = 'Music off';
+    if (!on() && !(cur && !muted())) t = 'Music off';
     else if (!ctx || ctx.state !== 'running') { t = 'Tap to start'; dead = true; }
     else if (cur) t = NAMES[cur.name] || 'Playing';
     else t = want === null ? 'Quiet here' : 'Starting…';
@@ -150,5 +168,5 @@
   box.addEventListener('click', () => { unlock(); if (!on()) { LL.cfg.music = true; LL.saveCfg(); } setTimeout(() => { if (ctx && ctx.state === 'running') { hold = Date.now() + 3500; play('win'); want = undefined; } meterText(); }, 120); });
   setInterval(meterText, 500);
   function zone(on) { if (!zf || on === zOn) return; zOn = on; zf.frequency.setTargetAtTime(on ? 650 : 20000, ctx.currentTime, .25); }
-  window.LLMusic = { boss(n) { bossPh = n; }, zone, mute() { if (!on()) { stop(); want = null; if (ctx) ctx.suspend().catch(() => {}); if (keep) keep.pause(); try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) {} } else { want = undefined; unlock(); } label(); }, toggle() { if (LL.cfg.mute) { LL.cfg.music = true; LL.setMute(false); return true; } LL.cfg.music = !on(); LL.saveCfg(); if (!on()) { stop(); want = null; } else { want = undefined; unlock(); } label(); return on(); }, on, label };
+  window.LLMusic = { now: () => cur && cur.name, boss(n) { bossPh = n; }, zone, bowl() { if (ctx && ctx.state === 'running' && !muted()) V.bowl(64, ctx.currentTime + .02); }, mute() { if (muted()) { stop(); want = null; if (ctx) ctx.suspend().catch(() => {}); if (keep) keep.pause(); try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) {} } else { want = undefined; unlock(); } label(); }, toggle() { if (LL.cfg.mute) { LL.cfg.music = true; LL.setMute(false); return true; } LL.cfg.music = !on(); LL.saveCfg(); if (!on()) { stop(); want = null; } else { want = undefined; unlock(); } label(); return on(); }, on, label };
 })();
