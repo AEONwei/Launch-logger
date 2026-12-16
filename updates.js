@@ -4,6 +4,7 @@
   const $ = id => document.getElementById(id), LL = () => window.LL;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const LOG = [
+    { v: 78, d: 'Dec 15, 2026', name: 'Connection light', items: [['light', 'See your connection in Zen mode', 'Green means connected, amber means reconnecting, and a red ring means disconnected with a Connect button under it. It says so out loud too.', 'Training', 'home', '.hb-zen']] },
     { v: 77, d: 'Dec 15, 2026', name: 'Zen voice', items: [['zvoice', 'Zen mode says your RPM', 'Hear your number after every launch while the music dips. Tap Voice to turn it off.', 'Training', 'home', '.hb-zen']] },
     { v: 76, d: 'Dec 15, 2026', name: 'Scores', items: [['scores', 'Your scores in pictures', 'Every launch on one line, the speed curve of each pull, where your scores land, and every practice day. Also opens from Zen mode.', 'Training', 'scores', '#scBox']] },
     { v: 75, d: 'Dec 15, 2026', name: 'Zen energy', items: [['energy', 'Living energy in Zen mode', 'Fluid energy gathers when you load a Bey and bursts when you launch, while the number surges up to your RPM.', 'Training', 'home', '.hb-zen']] },

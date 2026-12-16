@@ -7,17 +7,16 @@
   let from = 'home', got = [], hide = 0, live = false;
   const on = () => { const e = $('tab-zen'); return !!(e && !e.hidden); };
   const sound = () => ['zen', 'lock', 'off'].includes(cfg().zen) ? cfg().zen : 'zen';
-  // While the Battle Pass isn't connected, its status and the Connect button stay on screen. They never fade with the other controls.
-  let was = null, okT = 0;
+  // The connection light is always on screen: green Connected, amber while trying, red ring Disconnected with a Connect button
+  let was = null;
   function link() {
-    const c = __ll.conn, up = !!c.wr, box = $('znConn'), t = $('cStatT').textContent, bad = $('cStat').className.includes('bad');
-    if (was === false && up) { okT = Date.now() + 2500; setTimeout(link, 2600); }
-    if (was && !up) onUnload();
-    was = up; const ok = up && Date.now() < okT; box.hidden = up && !ok; box.classList.toggle('ok', ok); if (box.hidden) return;
-    const again = !up && !c.picking && (c.next || /^Reconnecting/.test(t));
-    const m = ok ? 'Battle Pass connected' : c.picking ? 'Pick BEYBLADE_TOOL01 from the list' : again ? 'Battle Pass disconnected. Reconnecting…' : /^(Connecting|Finding)/.test(t) ? t : bad ? (/^(Not connected|Disconnected)$/.test(t) ? 'Couldn’t connect. Turn it on and hold its button until it flashes green and orange.' : t) : '';
-    if ($('znConnT').textContent !== m) $('znConnT').textContent = m;
-    const l = c.dev ? 'Reconnect Battle Pass' : 'Connect Battle Pass'; if ($('znLink').textContent !== l) $('znLink').textContent = l;
+    const c = __ll.conn, up = !!c.wr, t = $('cStatT').textContent, bad = $('cStat').className.includes('bad'), set = (id, v) => { if ($(id).textContent !== v) $(id).textContent = v; };
+    if (was === false && up) tell('Battle Pass connected'); if (was && !up) { onUnload(); tell('Battle Pass disconnected'); }
+    was = up; const again = !up && !c.picking && (c.next || /^Reconnecting/.test(t)), joining = !up && /^(Connecting|Finding)/.test(t);
+    $('znConn').className = up ? 'ok' : again || joining || c.picking ? 'busy' : 'off';
+    set('znStatT', up ? 'Connected' : again ? 'Disconnected. Reconnecting…' : joining ? 'Connecting…' : 'Disconnected');
+    set('znConnT', up ? '' : c.picking ? 'Pick BEYBLADE_TOOL01 from the list' : !again && !joining && bad ? (/^(Not connected|Disconnected)$/.test(t) ? 'Couldn’t connect. Turn it on and hold its button until it flashes green and orange.' : t) : '');
+    set('znLink', c.dev ? 'Reconnect Battle Pass' : 'Connect Battle Pass');
   }
   function controls(stay) { const e = $('tab-zen'); e.classList.add('show'); clearTimeout(hide); if (!stay) hide = setTimeout(() => e.classList.remove('show'), 3500); ui(); }
   function ui() { const m = cfg().mute ? 'off' : sound(); document.querySelectorAll('#znSound button').forEach(b => b.setAttribute('aria-pressed', b.dataset.zn === m)); link(); }
