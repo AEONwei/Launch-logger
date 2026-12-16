@@ -476,6 +476,13 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 .scwl{display:flex;align-items:center;gap:16px;margin:14px 0 10px}.scwl b{font:700 52px/1 Rajdhani,Inter,sans-serif;font-variant-numeric:tabular-nums}.scwl span{color:var(--mute);font-size:14px;line-height:1.45}
 .scg{display:grid;grid-template-columns:104px 1fr auto;gap:10px;align-items:center;min-height:62px;border-top:1px solid var(--line)}.scg small{display:block;color:var(--mute);font-size:12px;line-height:1.35;overflow-wrap:anywhere}.scg .st{overflow-x:auto}.scg em{font:700 28px/1 Rajdhani,Inter,sans-serif;font-variant-numeric:tabular-nums}#scBox rect.gw{fill:var(--acc)}#scBox rect.gl{fill:var(--mute)}
 .k.u,.k.n{width:8px;height:10px;border-radius:2px;background:var(--acc)}.k.n{background:var(--mute);margin-left:8px}.scfin{display:grid;grid-template-columns:64px 1fr 1fr;gap:6px 12px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}.scfin>b{font-weight:500;color:var(--mute);font-size:13px}.scfin i{display:flex;align-items:center;gap:8px;font-style:normal}.scfin u{height:10px;border-radius:0 4px 4px 0}.scfin u.gw{background:var(--acc)}.scfin u.gl{background:var(--mute)}
+/* ---------- diagnostics ---------- */
+.dghead{display:flex;align-items:center;gap:10px}.dghead>b{font-size:20px;flex:1}.dghead i{width:14px;height:14px;border-radius:50%;box-sizing:border-box;flex:none}.dghead i.ok{background:#3ddc84}.dghead i.off{border:3px solid #ff6b5e}.dghead i.busy{background:#ffb547}
+.dgst{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.dgst small{display:block;color:var(--mute);font-size:13px}.dgst b{font-size:16px;font-variant-numeric:tabular-nums}.dgbig{width:100%;min-height:52px;font-size:18px}.dgver>b{font-size:19px;line-height:1.3}.dgver p{margin:6px 0;line-height:1.55;font-size:15px}.dgver small{color:var(--mute);font-size:13px;display:block;margin-bottom:12px}
+.dgparts{list-style:none;margin:0;padding:0}.dgparts li{display:flex;flex-direction:column;gap:2px;padding:10px 0 10px 28px;border-top:1px solid var(--line);position:relative;color:var(--mute)}.dgparts li:first-child{border:0}.dgparts li::before{content:'';position:absolute;left:2px;top:14px;width:12px;height:12px;border-radius:50%;border:2px solid var(--mute);box-sizing:border-box}.dgparts li.on{color:var(--ink)}.dgparts li.on::before{border-color:var(--acc);background:var(--acc)}.dgparts li.good::before{content:'✓';border:0;top:8px;color:#3ddc84;font-weight:700}.dgparts li.bad::before{content:'✕';border:0;top:8px;color:#ff6b5e;font-weight:700}.dgparts span{font-size:14px}
+.dgleft{font-size:30px;font-weight:700;line-height:1.2;text-align:center;margin:14px 0 10px;font-variant-numeric:tabular-nums}.dgbar{height:8px;border-radius:4px;background:var(--panel2);overflow:hidden;margin-bottom:14px}.dgbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .5s linear}
+.dgsw{display:flex;gap:16px;align-items:center;margin:0}.dgsw span{flex:1}.dgsw small{display:block;color:var(--mute);font-size:14px;line-height:1.5;margin-top:2px}.dgsw input{width:26px;height:26px;flex:none;accent-color:var(--acc)}#dgBox rect.dt{fill:var(--line)}#dgBox rect.du{fill:var(--acc)}#dgBox rect.dx{fill:var(--ink)}.dgax{display:flex;justify-content:space-between;color:var(--mute);font-size:12px}
+.dgl{margin-top:10px}.dgl>div{display:grid;grid-template-columns:98px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}.dgl small{display:block;color:var(--mute);font-size:13px;margin-top:2px}#dgOut{width:100%;margin-top:10px}
 /* ---------- match day ---------- */
 .hb-ready{background:linear-gradient(120deg,#b3261e,#e07828 60%,#ffb13d)!important;border:0!important}.hb-ready b,.hb-ready small{color:#fff!important;text-shadow:0 1px 3px rgba(60,10,0,.6)}.hb-ready svg{stroke:#fff!important}
 .rdhero{text-align:center;padding:26px 18px 22px;border-radius:var(--r);margin-bottom:12px;background:radial-gradient(110% 100% at 50% 0,rgba(224,120,40,.55),transparent 72%),var(--panel);border:1px solid rgba(255,157,59,.45)}.rdhero small{display:block;font-size:14px;color:#ffd9a8}.rdhero b{display:block;font:700 40px/1.1 Cinzel,serif;margin:4px 0 6px}.rdhero span{font-size:15px;line-height:1.45}.rdhero.done b{font:700 68px/1 Rajdhani,Inter,sans-serif;color:#ffe066;text-shadow:0 0 26px rgba(255,177,61,.6)}
@@ -515,6 +522,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
       <button class="hb" data-go="trace"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12c3-1 5 1 4 3s-5 3-7 0 0-7 4-7"/></svg><span><b>Path tracer</b><small>Trace a Bey’s path from a video, compare bits</small></span></button><button class="hb" data-go="fam"><svg viewBox="0 0 24 24"><path d="M12 3c4 3 7 6 7 10a7 7 0 0 1-14 0c0-4 3-7 7-10z"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/></svg><span><b>Familiars</b><small>Your Beys as spirit companions that level up</small></span></button><button class="hb" data-go="ideas"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg><span><b>Game ideas</b><small>Browse what could come next, star your favourites</small></span></button><button class="hb" data-go="locker"><svg viewBox="0 0 24 24"><path d="M8 3l4 3 4-3 4 4-3 3v11H7V10L4 7z"/></svg><span><b>Locker</b><small>Your aurora unlocks looks, moves and stages</small></span></button>
       <button class="hb" data-go="medals"><svg viewBox="0 0 24 24"><circle cx="12" cy="15" r="5"/><path d="M9 10 6 3h4l2 4 2-4h4l-3 7"/></svg><span><b>Medals</b><small>Badges you’ve earned</small></span></button>
       <button class="hb" data-go="coach"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>Coach</b><small>Warm-up and launch cues</small></span></button>
+      <button class="hb" data-go="diag"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span><b>Diagnostics</b><small>Why the Battle Pass drops</small></span></button>
       <button class="hb" data-go="lab"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg><span><b>Test lab</b><small>Decode more from the Battle Pass</small></span></button>
       <button class="hb" data-go="report"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M7 15c3-1 4-7 7-8s4 3 6 2"/></svg><span><b>Report</b><small>Your curves and the technique, drawn out</small></span></button>
       <button class="hb" data-go="analysis"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16l4-5 3 3 5-7"/></svg><span><b>Analysis</b><small>Level, trends, milestones</small></span></button>
@@ -534,6 +542,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
     </div>
     <div class="cstat off" id="cStat"><b id="cStatT">Not connected</b><span id="cStatS">Turn the Battle Pass on, hold its button until it flashes green and orange, then tap Connect.</span></div>
       <p class="mute" id="dropInfo" style="font-size:14px;margin:8px 0 0" hidden></p>
+      <button class="small" data-go="diag" style="margin-top:10px">Keeps disconnecting?</button>
     <div class="panel" id="liveBox">
       <div class="row" style="justify-content:space-between"><h2 style="margin:0">Live data</h2><span class="tag" id="liveCount">0 messages</span></div>
       <p class="mute" id="liveLast" style="font-size:14px;margin:6px 0 8px">Nothing received yet. Once connected, every message from the Battle Pass shows here.</p>
@@ -616,7 +625,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v81 · Dec 15, 2026 · Connection fix</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v82 · Dec 15, 2026 · Diagnostics</p>
     <div class="panel" id="lgBox"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Release timing test</h2><span class="mute" id="lgN"></span></div>
       <p class="mute" style="font-size:14px;margin:6px 0 10px">Finds out how late the app notices your release. It compares the sound of your rip with the moment the launcher button opens. It only measures loudness. No audio is recorded or sent.</p>
       <div class="row"><button class="pri" id="lgGo">Start</button><button id="lgCopy" hidden>Copy for Claude</button></div><p id="lgSay" style="font-size:15px;margin:10px 0 8px"></p><div id="lgOut"></div><textarea id="lgTxt" hidden readonly></textarea></div>
@@ -897,6 +906,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
     <textarea id="csvOut" hidden readonly></textarea>
   </section>
 
+  <section id="tab-diag" hidden><h1>Diagnostics</h1><div id="dgBox"></div></section>
   <section id="tab-scores" hidden><h1>Scores</h1><div id="scBox"></div></section>
   <section id="tab-zen" hidden aria-label="Zen mode"><canvas id="znFx" aria-hidden="true" hidden></canvas><output id="znNum" aria-live="polite">0</output>
     <div class="znui"><button data-zn="exit" id="znExit" aria-label="Leave Zen mode">✕</button><div id="znTop"><button data-zn="scores" id="znScores">My scores</button><button data-zn="voice" id="znVoice" aria-pressed="true">Voice on</button><button data-zn="fx" id="znFxB" aria-pressed="true">Energy on</button></div><div id="znSound" role="group" aria-label="Music"><button data-zn="zen">Zen</button><button data-zn="lock">Lock in</button><button data-zn="off">No music</button></div></div>
@@ -944,7 +954,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v81</div><button id="muteBtn" aria-pressed="false" aria-label="Mute all sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button><nav id="nav">
+<div class="verTag">v82</div><button id="muteBtn" aria-pressed="false" aria-label="Mute all sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
@@ -1248,7 +1258,7 @@ function renderHome() {
 }
 addEventListener('load', () => { try { if (sessionStorage.getItem('ll_tab') === 'trace' && tab !== 'trace') { go('trace'); const s = document.getElementById('trStep'); if (s && !s.textContent) s.textContent = ''; } } catch (e) {} });
 function go(t, force) { if (t === 'battle' && tab !== 'armory' && !force && window.LLArmory) t = 'armory'; tab = t; document.documentElement.classList.toggle('zenroot', t === 'zen'); try { sessionStorage.setItem('ll_tab', t); } catch (e) {} document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x.dataset.t === t)); document.querySelectorAll('section').forEach(s => s.hidden = s.id !== 'tab-' + t); window.scrollTo(0, 0); renderAll(); if (window.LLZen) t === 'zen' ? LLZen.enter() : LLZen.leave(); }
-function renderAll() { refreshGame(true); if (tab === 'tour' && window.LLTour) LLTour.render(); if (tab === 'online' && window.LLOnline) LLOnline.render(); if (tab === 'armory' && window.LLArmory) LLArmory.render(); if (tab === 'battle' && window.LLArmory) LLArmory.gearLine();if (tab === 'trace' && window.LLTrace) LLTrace.compare(); if (tab === 'fam') renderFam(); if (tab === 'battle' && window.LLBattle) LLBattle.render(); if (tab === 'locker') renderLocker(); if (tab === 'medals') renderMedals(); if (tab === 'ready' && window.LLReady) LLReady.render(); if (tab === 'updates' && window.LLUpdates) LLUpdates.render(); if (tab === 'scores' && window.LLScores) LLScores.render(); if (window.LLTrain) LLTrain.render(); if (tab === 'home') renderHome(); if (tab === 'report') renderReport(); if (tab === 'lab') renderLab(); if (tab === 'coach') renderCoach(); if (tab === 'practice') renderPractice(); if (tab === 'analysis') renderAnalysis(); if (tab === 'history') renderHistory(); if (tab === 'settings') renderSettings(); }
+function renderAll() { refreshGame(true); if (tab === 'tour' && window.LLTour) LLTour.render(); if (tab === 'online' && window.LLOnline) LLOnline.render(); if (tab === 'armory' && window.LLArmory) LLArmory.render(); if (tab === 'battle' && window.LLArmory) LLArmory.gearLine();if (tab === 'trace' && window.LLTrace) LLTrace.compare(); if (tab === 'fam') renderFam(); if (tab === 'battle' && window.LLBattle) LLBattle.render(); if (tab === 'locker') renderLocker(); if (tab === 'medals') renderMedals(); if (tab === 'ready' && window.LLReady) LLReady.render(); if (tab === 'updates' && window.LLUpdates) LLUpdates.render(); if (tab === 'scores' && window.LLScores) LLScores.render(); if (tab === 'diag' && window.LLDiag) LLDiag.render(); if (window.LLTrain) LLTrain.render(); if (tab === 'home') renderHome(); if (tab === 'report') renderReport(); if (tab === 'lab') renderLab(); if (tab === 'coach') renderCoach(); if (tab === 'practice') renderPractice(); if (tab === 'analysis') renderAnalysis(); if (tab === 'history') renderHistory(); if (tab === 'settings') renderSettings(); }
 
 /* ---------- voice + sound ---------- */
 let actx = null;
@@ -1393,7 +1403,7 @@ function handle(r, hist) {
       const got = backfill(r, r.counter - 1); if (got) setTimeout(() => toast(`Recovered ${got} missed launch${got > 1 ? 'es' : ''}`), 1200);
       const shp = shapeOf(r.curve, sp); lastCurve = shp ? r.curve : []; lastShape = shp;
       const wrong = isMisread({ sp, src: 'live', curve: r.curve });
-      const s = addShot(sp, { n: r.counter, src: 'live', curve: r.curve, shape: shp, mode: r.mode, raw: lastRaw, bad: wrong }); lastLive = s;
+      const s = addShot(sp, { n: r.counter, src: 'live', curve: r.curve, shape: shp, mode: r.mode, raw: lastRaw, bad: wrong }); lastLive = s; if (window.LLDiag) LLDiag.onLaunch();
       if (wrong) { conn.counter = r.counter; if (window.LLZen) LLZen.miss(); toast(`${fmt(sp)} was a sensor misread, so it isn’t counted`); say('Misread. Not counted. Go again.'); return; } if (lab.test) { s.test = lab.test; saveShot({ ...s }); }
       startTimer(s);
       afterLaunch(s);
@@ -1494,11 +1504,11 @@ async function connectNow(again) {
 let hidAt = 0, backAt = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) hidAt = Date.now(); else backAt = Date.now(); });
 function noteDrop() {
   const now = Date.now(), last = shots.filter(s => s.src === 'live').pop(), l = lsGet('ll_drops', []), away = document.hidden || (hidAt && hidAt > (conn.upAt || 0) && now - backAt < 15000);
-  l.push({ t: now, up: conn.upAt ? Math.round((now - conn.upAt) / 1000) : null, idle: last && last.t >= (conn.upAt || now) ? Math.round((now - last.t) / 1000) : null, away: !!away, loaded: !!conn.attached, bat: conn.battery ?? null }); lsSet('ll_drops', l.slice(-40)); dropInfo();
+  l.push({ t: now, up: conn.upAt ? Math.round((now - conn.upAt) / 1000) : null, idle: last && last.t >= (conn.upAt || now) ? Math.round((now - last.t) / 1000) : null, away: !!away, loaded: !!conn.attached, bat: conn.battery ?? null }); lsSet('ll_drops', l.slice(-200)); dropInfo(); if (window.LLDiag) setTimeout(() => LLDiag.onDrop(l[l.length - 1]), 0);
 }
 function dropInfo() {
   const el = $('dropInfo'); if (!el) return; const d = lsGet('ll_drops', []).filter(x => dayKey(x.t) === dayKey(Date.now())), n = d.length; el.hidden = !n; if (!n) return; const c = f => d.filter(f).length, most = k => k >= 2 && k / n >= .6;
-  const why = most(c(x => x.away)) ? 'Mostly when the app was in the background or the screen was off. Keep this page open on screen.' : most(c(x => x.bat != null && x.bat <= 25)) ? 'The Battle Pass battery was low most times. Try fresh batteries.' : most(c(x => (x.idle ?? x.up ?? 0) >= 60)) ? 'Mostly after a minute or more without a launch, so the Battle Pass may be going to sleep.' : most(c(x => x.idle != null && x.idle <= 5)) ? 'Mostly right after a launch. Check that the Battle Pass is clicked on tight.' : n < 3 ? 'After a few more, the likely reason shows here.' : 'No clear pattern yet. Tap Copy for Claude on the History page and paste it to Claude.';
+  const why = most(c(x => x.away)) ? 'Mostly when the app was in the background or the screen was off. Keep this page open on screen.' : most(c(x => x.bat != null && x.bat <= 25)) ? 'The Battle Pass battery was low most times. Try fresh batteries.' : most(c(x => (x.idle ?? x.up ?? 0) >= 60)) ? 'Mostly after a minute or more without a launch, so the Battle Pass may be going to sleep. Tap “Keeps disconnecting?” to check and fix that.' : most(c(x => x.idle != null && x.idle <= 5)) ? 'Mostly right after a launch. Check that the Battle Pass is clicked on tight.' : n < 3 ? 'After a few more, the likely reason shows here.' : 'No clear pattern yet. Tap “Keeps disconnecting?” to run a check.';
   el.textContent = `Dropped ${n} time${n > 1 ? 's' : ''} today. ${why}`;
 }
 function onDisc() { if (conn.wr && !conn.ending) noteDrop(); const was = !!conn.wr, ended = conn.ending; conn.ending = false; conn.wr = null; conn.attached = false; tiles(); stayAwake(false); step(ended ? 'Session ended' : 'Disconnected'); if (was && ended) { cstat('', 'Session ended', 'The Battle Pass flashed red and let go. It keeps your launches and best. Tap Connect to start again.'); say('Session ended'); return; } if (was) { cstat('bad', 'Disconnected', 'The Battle Pass dropped the connection. Tap Connect to link it again.'); say('Battle Pass disconnected'); retry = 0; clearTimeout(conn.next); conn.next = setTimeout(relink, 1200); } }
@@ -1943,6 +1953,7 @@ $('sTmode').onchange = () => { cfg.tmode = $('sTmode').value; saveCfg(); pickTar
 $('tNew').onclick = () => { pickTarget(); if (target) say('Target ' + target); };
 $('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.t); });
 document.querySelector('.home').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+$('tab-practice').addEventListener('click', e => { if (e.target.closest('[data-go=diag]')) go('diag'); });
 $('btnConnect').onclick = () => connect();
 $('bConn').onclick = () => connect();
 $('btnSync').onclick = syncHistory;
@@ -2018,7 +2029,7 @@ document.addEventListener('click', e => { const pl = e.target.closest('.ideaPlay
 document.addEventListener('click', e => { const b = e.target.closest('.ideaVote'); if (!b) return; e.preventDefault(); cfg.ideaVotes = cfg.ideaVotes || {}; cfg.ideaVotes[b.dataset.id] = !cfg.ideaVotes[b.dataset.id]; saveCfg(); renderIdeas(); beep(1100, .06); });
 setTimeout(renderIdeas, 0);
 window.LL = { get loading() { return cfgLoading; }, busy: () => !!lab.probing, get attached() { return !!conn.attached; }, write, speedOf, goalNow: () => window.LLTrain ? LLTrain.goal() : cfg.goal || 10000, connected: () => !!(conn.wr && conn.wr !== true), countdown, get cfg() { return cfg; }, saveCfg, setMute, say, sayZen, beep, toast, refreshGame, addShot, afterLaunch, tagShot(id, combo) { const x = shots.find(q => q.id === id); if (x && combo) { x.combo = combo.slice(0, 60); saveShot({ ...x }); } }, get shots() { return shots; }, get econ() { return E; }, go };
-window.__ll = { conn, tries: () => retry, decode, handle, addShot, onPage, get shots() { return shots; } };
+window.__ll = { conn, tries: () => retry, steps: () => steps.slice(-60), decode, handle, addShot, onPage, get shots() { return shots; } };
 (async () => {
   if (!window.claude?.use) return;
   claude.use('tts').then(t => { tts = t; }).catch(() => {});
@@ -2045,10 +2056,11 @@ window.__ll = { conn, tries: () => retry, decode, handle, addShot, onPage, get s
 <script src="lagtest.js?v=70"></script>
 <script src="train.js?v=71"></script>
 <script src="ready.js?v=71"></script>
+<script src="diag.js?v=82"></script>
 <script src="scores.js?v=79"></script>
 <script src="zenfx.js?v=75"></script>
 <script src="zen.js?v=81"></script>
-<script src="updates.js?v=81"></script>
+<script src="updates.js?v=82"></script>
 <script src="buttonlab.js"></script>
 <script src="p2.js"></script>
 <script src="familiars.js"></script>

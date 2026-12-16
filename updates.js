@@ -4,6 +4,9 @@
   const $ = id => document.getElementById(id), LL = () => window.LL;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const LOG = [
+    { v: 82, d: 'Dec 15, 2026', name: 'Diagnostics', items: [
+      ['diag', 'Find out why the Battle Pass drops', 'A guided check tests sitting still and launching, then tells you the likely cause. It logs every drop too.', 'App', 'diag', '#dgBox'],
+      ['awake', 'Keep awake', 'Checks in with the Battle Pass so it doesn’t fall asleep between launches.', 'App', 'diag', '#dgAwake']] },
     { v: 81, d: 'Dec 15, 2026', name: 'Connection fix', items: [['confix', 'Reconnecting works properly', 'Automatic tries could hide the Battle Pass from the list when you tapped Connect. Now a tap always takes over.', 'App', 'practice', '#btnConnect']] },
     { v: 80, d: 'Dec 15, 2026', name: 'Zen score list', items: [
       ['zlist', 'Your last scores under the big number', 'Zen mode lists your recent launches and marks the best one.', 'Training', 'home', '.hb-zen'],

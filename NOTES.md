@@ -27,6 +27,7 @@ Grei owns this app. Claude and ChatGPT both help with it and leave each other no
 | `train.js` | Training helpers, daily quest, ghost race, leaderboard. Works from saved launches |
 | `ready.js` | Match day warm-up |
 | `zen.js` | Zen mode |
+| `diag.js` | Diagnostics page: why the Battle Pass drops, Keep awake |
 | `scores.js` | Scores page: launch history in charts |
 | `zenfx.js` | Zen mode's fluid energy background |
 | `updates.js` | Updates page. For each release, add it first in `LOG` and tidy `NEXT` |
@@ -97,6 +98,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-15, Claude, v82: `diag.js` adds the Diagnostics page (`tab-diag`): guided drop check, drop log, report, and Keep awake (`cfg.keepAwake`, sends 0x51 when quiet for 15 s, never while a Bey is loaded).
 - 2026-12-15, Claude, v81: connection fix. One attempt at a time (`conn.active`), a tap cancels any waiting connect (`letGo`), timed-out connects are cancelled, and a silent drop needs two checks with no data for 4 s.
 - 2026-12-15, Claude, v80: Zen mode lists recent launches under the number (`#znList`). Unexpected drops are noted in `ll_drops` and explained in `#dropInfo`.
 - 2026-12-15, Claude, v79: the Scores page shows matches (`LLTour.games`) and has a quick scoreboard (`LLTour.quick`, saved as a `quick-DATE` event in `ll_tours`).
