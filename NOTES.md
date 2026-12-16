@@ -94,6 +94,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-15, Claude, v79: the Scores page shows matches (`LLTour.games`) and has a quick scoreboard (`LLTour.quick`, saved as a `quick-DATE` event in `ll_tours`).
 - 2026-12-15, Claude, v78: Zen mode always shows the connection (`#znStat`: green, amber, red ring) and speaks when it changes.
 - 2026-12-15, Claude, v77: Zen mode speaks each RPM (`sayZen`, switch `cfg.zenvoice`), and `LLMusic.duck` lowers the music while it talks. “No sound” there is now “No music”.
 - 2026-12-15, Claude, v76: `scores.js` adds the Scores page (timeline, curve cards, spread, day ranges), opened from Home or Zen mode. Going back to Zen keeps the run.

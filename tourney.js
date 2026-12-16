@@ -197,7 +197,17 @@
       t.name = f.n.value.trim() || 'Tournament'; t.date = f.d.value; t.to = +f.to.value; D.tours.sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.t - a.t); save(t); sheet = null; $('tnSheet').hidden = true; show({ p: 'tour', t: t.id }); }
   });
   const inMatch = () => { const s = $('tab-tour'); return !!(s && !s.hidden && V.p === 'match' && M() && !over(M())); };
-  window.LLTour = { render, useDb,
+  /* ---------- for the Scores page: every match, and a quick scoreboard with no deck to fill in ---------- */
+  const games = () => D.tours.filter(t => t.kind !== 'test').flatMap(t => t.matches.map(m => ({ id: m.id, t: m.t, where: t.quick ? '' : t.name, opp: m.opp, a: pts(m, 1), b: pts(m, 0), to: m.to, over: over(m), won: won(m), rounds: m.rounds.map(r => ({ w: r.w, f: (FIN[r.f] || ['?'])[0], p: (FIN[r.f] || [0, 0])[1], rpm: r.rpm })) }))).sort((x, y) => x.t - y.t);
+  const quickLast = () => { const l = D.tours.filter(t => t.quick).flatMap(t => t.matches.map(m => ({ t, m }))).sort((x, y) => y.m.t - x.m.t)[0]; return l && Date.now() - Math.max(l.m.t, ...l.m.rounds.map(r => r.t2 || 0)) < 6 * 36e5 ? l : null; };
+  const quick = {
+    fins: FIN, get last() { const l = quickLast(); return l ? { id: l.m.id, a: pts(l.m, 1), b: pts(l.m, 0), to: l.m.to, over: over(l.m), won: won(l.m), n: l.m.rounds.length } : null; },
+    start(to) { const n = new Date(), date = new Date(n - n.getTimezoneOffset() * 6e4).toISOString().slice(0, 10), id = 'quick-' + date; let t = D.tours.find(x => x.id === id); if (!t) { D.gone = D.gone.filter(x => x !== id); t = { id, t: Date.now(), quick: true, kind: 'tour', name: 'Quick games', date, to, deck: blank(), matches: [] }; D.tours.push(t); D.tours.sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.t - a.t); } t.matches.push({ id: uid(), t: Date.now(), opp: '', to, od: blank(), rounds: [] }); save(t); },
+    // the launch you just made goes with the point, once
+    point(w, f) { const l = quickLast(); if (!l || over(l.m)) return; const used = new Set(D.tours.flatMap(t => t.matches.flatMap(m => m.rounds.map(r => r.shot)))), s = f === 'pen' ? null : LL().shots.filter(x => !x.warm && !x.bad && x.player !== 2 && x.sp > 0 && x.t >= l.m.t - 18e4 && Date.now() - x.t < 3e5).pop(), ok = s && !used.has(s.id); l.m.rounds.push({ m: 0, o: 0, w, f, rpm: ok ? s.sp : null, orpm: null, shot: ok ? s.id : null, t2: Date.now() }); save(l.t); },
+    undo() { const l = quickLast(); if (l && l.m.rounds.pop()) save(l.t); }, remove() { const l = quickLast(); if (l) { l.t.matches = l.t.matches.filter(m => m !== l.m); save(l.t); } }
+  };
+  window.LLTour = { games, quick, render, useDb,
     // a real launch fills in this round's RPM; nothing is spoken or counted down during a match, since the judge calls it
     onLaunch(s) { if (!inMatch() || s.warm || s.player === 2) return; readRpm(); live.rpm = s.sp; live.shot = s.id; live.src = `From your Battle Pass: ${fmt(s.sp)} RPM. Now tap how the round ended.`; const a = document.activeElement; if (a && a.id === 'tnRpm') a.blur(); const i = $('tnRpm'); if (i) { i.value = s.sp; $('tnSrc').textContent = live.src; i.classList.remove('got'); void i.offsetWidth; i.classList.add('got'); } },
     quiet: inMatch };

@@ -1,4 +1,4 @@
-/* Scores: your launch history as pictures. Opened from Zen mode or Home.
+/* Scores: your game scores and launch history as pictures. Opened from Zen mode or Home.
    Everything is drawn from saved launches. Warm-ups, misreads and Player 2 are left out. */
 (() => {
   const $ = id => document.getElementById(id), LL = () => window.LL;
@@ -48,6 +48,29 @@
     const m = new Map(); all.forEach(s => { const k = new Date(s.t).setHours(0, 0, 0, 0); (m.get(k) || m.set(k, []).get(k)).push(s.sp); }); const d = [...m].slice(-14).reverse(), f = d.flatMap(x => x[1]), lo = Math.min(...f), hi = Math.max(...f), p = v => hi === lo ? 50 : 100 * (v - lo) / (hi - lo);
     return `<div class="scdays"><div class="scd h"><span>Day</span><span>Lowest to best</span><span>Average</span><span>Best</span></div>${d.map(([k, v]) => { const a = Math.min(...v), b = Math.max(...v), g = avg(v); return `<div class="scd"><span>${dayName(k)}<small>${v.length}</small></span><span class="rg"><i style="left:${p(a)}%;width:${Math.max(1, p(b) - p(a))}%"></i><u style="left:${p(g)}%"></u></span><span>${fmt(g)}</span><b>${fmt(b)}</b></div>`; }).join('')}</div>`;
   }
+  /* ---------- game scores: matches from the Tournament page and the quick scoreboard here ---------- */
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  let allGames = false, sureDel = false;
+  // each point is a block: up is mine, down is theirs, taller is a bigger finish
+  function strip(r) { const w = 11, W = Math.max(44, r.length * w); return `<svg viewBox="0 0 ${W} 46" width="${W}" height="46" aria-hidden="true"><line class="g" x1="0" x2="${W}" y1="23" y2="23"/>${r.map((q, i) => { const h = q.p * 6.5; return `<rect class="${q.w ? 'gw' : 'gl'}" x="${i * w + 1}" y="${q.w ? 22 - h : 24}" width="8" height="${h}" rx="2"/>`; }).join('')}</svg>`; }
+  function gamesPanel() {
+    if (!window.LLTour || !LLTour.games) return ''; const Q = LLTour.quick, q = Q.last, live = q && !q.over, day0 = new Date().setHours(0, 0, 0, 0), from = range === 'all' ? 0 : range === 'week' ? day0 - 6 * 864e5 : day0;
+    const l = LLTour.games().filter(m => m.t >= from && m.rounds.length), done = l.filter(m => m.over), w = done.filter(m => m.won).length, R = l.flatMap(m => m.rounds), cnt = k => { const c = {}; R.filter(r => r.w === k).forEach(r => { c[r.f] = (c[r.f] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1]); };
+    const btn = k => Object.entries(Q.fins).filter(f => f[0] !== 'pen').map(([f, [n, p]]) => `<button class="tfin ${k ? 'w' : 'l'}" data-pt="${k}" data-f="${f}" aria-label="${k ? 'I' : 'They'} got ${n}, ${p}">${n}<b>+${p}</b></button>`).join('');
+    const to = LL().cfg.gameTo || 4, rpm = k => { const v = R.filter(r => r.w === k && r.rpm).map(r => r.rpm); return v.length >= 3 ? avg(v) : 0; }, rw = rpm(1), rl = rpm(0), most = Math.max(1, ...cnt(1).map(x => x[1]), ...cnt(0).map(x => x[1]));
+    const board = live ? `<div class="tscore"><div><small>Me</small><b>${q.a}</b></div><span>First to ${q.to}</span><div><small>Them</small><b>${q.b}</b></div></div><div class="tnl">I got</div><div class="tfins">${btn(1)}</div><div class="tnl">They got</div><div class="tfins">${btn(0)}</div><div class="row scgr">${q.n ? '<button class="small" data-gm="undo">Undo last</button>' : ''}<button class="small danger" data-gm="del">${sureDel ? 'Tap again to delete' : 'Delete game'}</button></div>`
+      : `<div class="scnew"><button class="pri" data-gm="new">Score a game</button><label>First to <select id="scTo">${[3, 4, 5, 7, 10].map(n => `<option${n === to ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>${q && q.n ? `<p class="scnote">${q.won ? 'You won' : 'They won'} ${q.a}–${q.b}. <button class="small" data-gm="undo">Undo last point</button></p>` : ''}`;
+    const fins = cnt(1).length || cnt(0).length ? `<div class="scfin"><span></span><b>Mine</b><b>Theirs</b>${Object.values(Q.fins).map(([n]) => { const a = (cnt(1).find(x => x[0] === n) || [0, 0])[1], b = (cnt(0).find(x => x[0] === n) || [0, 0])[1]; return a || b ? `<span>${n}</span><i><u class="gw" style="width:${75 * a / most}%"></u>${a}</i><i><u class="gl" style="width:${75 * b / most}%"></u>${b}</i>` : ''; }).join('')}</div>` : '';
+    const rows = [...l].reverse(), show = allGames ? rows : rows.slice(0, 5);
+    return `<div class="panel" id="scGames"><h2>Game scores</h2>${board}${l.length ? `${done.length ? `<div class="scwl"><b>${w}–${done.length - w}</b><span>${w} won, ${done.length - w} lost<br>${done.reduce((a, m) => a + m.a, 0)} points for, ${done.reduce((a, m) => a + m.b, 0)} against</span></div>` : ''}
+      ${show.map(m => `<div class="scg"><span><b>${m.over ? m.won ? 'Won' : 'Lost' : 'In play'}</b><small>${esc(m.opp ? 'vs ' + m.opp : m.where || '')}${m.opp || m.where ? '<br>' : ''}${when(m.t)}</small></span><span class="st">${strip(m.rounds)}</span><em>${m.a}–${m.b}</em></div>`).join('')}${rows.length > show.length ? `<button class="small" data-gm="all">Show all ${rows.length}</button>` : ''}
+      <p class="scnote"><span class="k u"></span>Up is your points <span class="k n"></span>Down is theirs. Taller is a bigger finish.</p>${fins}${rw && rl ? `<p class="scnote">Your launches averaged ${fmt(rw)} in rounds you won and ${fmt(rl)} in rounds you lost.</p>` : ''}` : `<p class="scnote">${range === 'all' ? 'No games yet. Tap “Score a game” and tap each finish as it happens.' : 'No games in this range yet.'} Matches from the Tournament page show here too.</p>`}</div>`;
+  }
+  function gameTap(b) {
+    const Q = LLTour.quick, g = b.dataset.gm, y = scrollY; if (b.dataset.pt) { Q.point(+b.dataset.pt, b.dataset.f); const q = Q.last; LL().beep(+b.dataset.pt ? 1320 : 440, .15); if (q && q.over) LL().toast(`${q.won ? 'Game won' : 'Game lost'} ${q.a}–${q.b}`); }
+    else if (g === 'new') { Q.start(LL().cfg.gameTo || 4); sureDel = false; } else if (g === 'undo') Q.undo(); else if (g === 'all') allGames = true; else if (g === 'del') { if (!sureDel) { sureDel = true; setTimeout(() => { if (sureDel) { sureDel = false; render(); } }, 4000); } else { sureDel = false; Q.remove(); } }
+    render(); scrollTo(0, y);
+  }
   function detail(s, best, W) {
     const i = geo.l.indexOf(s), c = shape(s, W, 130, true), cur = $('scCur'); if (cur && i >= 0) cur.innerHTML = `<line x1="${geo.x(i)}" x2="${geo.x(i)}" y1="26" y2="186"/><circle cx="${geo.x(i)}" cy="${geo.y(s.sp)}" r="5"/>`;
     const p = window.LLTrain ? LLTrain.pullName(s) : '', gap = best.sp - s.sp;
@@ -56,12 +79,13 @@
   }
   function render() {
     const el = $('scBox'); if (!el || $('tab-scores').hidden) return; const all = mine(), back = zen ? '<button class="small scback" data-sc="back">‹ Back to Zen mode</button>' : '';
-    if (!all.length) { el.innerHTML = back + '<div class="panel"><p class="mute" style="margin:0">Your scores show up here after your first launch.</p></div>'; return; }
+    if (!all.length) { el.innerHTML = back + gamesPanel() + '<div class="panel"><h2>Launch scores</h2><p class="mute" style="margin:0">Your launches show up here after your first launch.</p></div>'; return; }
     const [l, before, name] = pick(all), W = Math.max(260, Math.min(760, el.clientWidth - 34)), tabs = `<div class="scr" role="group" aria-label="Which launches to show">${RANGES.map(r => `<button data-r="${r[0]}" aria-pressed="${range === r[0]}">${r[1]}</button>`).join('')}</div>`;
-    if (!l.length) { el.innerHTML = back + tabs + '<div class="panel"><p class="mute" style="margin:0">No launches here yet. Try a longer range.</p></div>' + `<div class="panel"><h2>Day by day</h2>${days(all)}</div>`; return; }
+    if (!l.length) { el.innerHTML = back + tabs + gamesPanel() + '<div class="panel"><p class="mute" style="margin:0">No launches here yet. Try a longer range.</p></div>' + `<div class="panel"><h2>Day by day</h2>${days(all)}</div>`; return; }
     const sp = l.map(s => s.sp), best = l[sp.indexOf(Math.max(...sp))], a = avg(sp), diff = before.length >= 3 && l.length >= 3 ? Math.round(a - avg(before.map(s => s.sp))) : null, [tl, win] = timeline(l, W), [sv, sn] = spread(l, W), cv = [...l].reverse().filter(s => curve(s).length > 2);
     el.innerHTML = `${back}${tabs}
-      <div class="panel schero"><small>Best</small><b>${fmt(best.sp)}</b><div><span><b>${fmt(a)}</b>average</span><span><b>${fmt(l.length)}</b>launch${l.length > 1 ? 'es' : ''}</span></div>${diff == null ? '' : `<p>${diff ? `Average is ${fmt(Math.abs(diff))} ${diff > 0 ? 'higher ▲' : 'lower ▼'} than ${name}` : `Same average as ${name}`}</p>`}</div>
+      <div class="panel schero"><small>Best launch</small><b>${fmt(best.sp)}</b><div><span><b>${fmt(a)}</b>average</span><span><b>${fmt(l.length)}</b>launch${l.length > 1 ? 'es' : ''}</span></div>${diff == null ? '' : `<p>${diff ? `Average is ${fmt(Math.abs(diff))} ${diff > 0 ? 'higher ▲' : 'lower ▼'} than ${name}` : `Same average as ${name}`}</p>`}</div>
+      ${gamesPanel()}
       <div class="panel"><h2>Every launch</h2>${tl}<p class="scnote">${win ? `<span class="k d"></span>Each launch <span class="k l"></span>Average of the last ${win}. ` : ''}Tap or slide to pick one.</p><div id="scSel"></div></div>
       <div class="panel"><h2>Launch curves</h2>${cv.length ? `<p class="scnote">Your speed through each pull, newest first. Tap one to see it bigger.</p><div class="scgrid">${cv.slice(0, more).map(s => `<button class="sccard" data-s="${s.id}" aria-label="${fmt(s.sp)} RPM, ${when(s.t)}">${shape(s, 100, 46)}<b>${fmt(s.sp)}</b></button>`).join('')}</div>${cv.length > more ? '<button class="small" data-sc="more">Show 12 more</button>' : ''}` : '<p class="mute scnote">Curves come with launches made while the Battle Pass is connected.</p>'}</div>
       <div class="panel"><h2>Where your scores land</h2>${sv}<p class="scnote" id="scBin">${sn}</p></div>
@@ -71,10 +95,11 @@
   }
   const box = $('scBox');
   box.addEventListener('click', e => {
-    const b = e.target.closest('button'), bin = e.target.closest('[data-bin]'); if (bin) { $('scBin').textContent = bin.dataset.bin; return; } if (!b) return;
+    const b = e.target.closest('button'), bin = e.target.closest('[data-bin]'); if (bin) { $('scBin').textContent = bin.dataset.bin; return; } if (!b) return; if (b.dataset.gm || b.dataset.pt) { gameTap(b); return; }
     if (b.dataset.r) { range = b.dataset.r; sel = null; more = 12; render(); } else if (b.dataset.sc === 'more') { more += 12; render(); } else if (b.dataset.sc === 'back') { zen = false; LLZen.resume(); }
     else if (b.dataset.go) LL().go(b.dataset.go); else if (b.dataset.s) { sel = b.dataset.s; const s = geo.l.find(x => x.id === sel); if (s) { detail(s, geo.best, geo.W); $('scSel').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } }
   });
+  box.addEventListener('change', e => { if (e.target.id === 'scTo') { LL().cfg.gameTo = +e.target.value; LL().saveCfg(); } });
   let held = false; const at = e => { const r = $('scLine').getBoundingClientRect(), X = (e.clientX - r.left) * geo.W / r.width, i = geo.n === 1 ? 0 : Math.max(0, Math.min(geo.n - 1, Math.round((X - geo.L - 6) / (geo.W - geo.L - geo.R - 12) * (geo.n - 1)))), s = geo.l[i]; if (s && s.id !== sel) { sel = s.id; detail(s, geo.best, geo.W); } };
   box.addEventListener('pointerdown', e => { if (e.target.closest('#scLine')) { held = true; at(e); } });
   box.addEventListener('pointermove', e => { if ((held || e.pointerType === 'mouse') && e.target.closest('#scLine')) at(e); });
