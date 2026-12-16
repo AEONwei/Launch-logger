@@ -39,10 +39,11 @@
   function still() { cancelAnimationFrame(roll); const n = $('znNum'); n.setAttribute('aria-live', 'polite'); n.style.setProperty('--s', 1); n.style.setProperty('--g', 0); if (got.length && n.className === 'run') n.textContent = fmt(got[got.length - 1]); }
   const fx = () => window.LLZenFx;
   function mood() { const l = sound() === 'lock'; $('tab-zen').classList.toggle('znlock', l); if (fx()) { fx().mood(sound()); fx().show(live && cfg().zenfx !== false); } const b = $('znFxB'); b.textContent = cfg().zenfx === false ? 'Energy off' : 'Energy on'; b.setAttribute('aria-pressed', cfg().zenfx !== false); }
-  function enter() { if (live) return ui(); live = true; was = null; got = []; still(); num('0', 'wait'); mood(); document.body.classList.add('zenning'); controls(); if (window.LLMusic) LLMusic.zone(false); }
+  let keep = false, back = false; // looking at your scores and coming back carries on the same run
+  function enter() { if (live) return ui(); live = true; was = null; got = back ? got : []; back = keep = false; still(); if (got.length) num(fmt(got[got.length - 1])); else num('0', 'wait'); mood(); document.body.classList.add('zenning'); controls(); if (window.LLMusic) LLMusic.zone(false); }
   function leave() { // called whenever another page opens
     if (!live) return; live = false; still(); if (fx()) { fx().load(false); fx().show(false); } clearTimeout(hide); $('tab-zen').classList.remove('show'); document.body.classList.remove('zenning'); if (window.LLMusic) LLMusic.zone(false);
-    if (got.length) { const n = window.LLTrain ? LLTrain.count().real : 0, over = n >= (cfg().cap || 200); LL().toast(`${got.length} launch${got.length > 1 ? 'es' : ''} · best ${fmt(Math.max(...got))} · average ${fmt(got.reduce((a, x) => a + x, 0) / got.length)}${over ? `. ${n} today, time to rest` : ''}`); }
+    if (got.length && !keep) { const n = window.LLTrain ? LLTrain.count().real : 0, over = n >= (cfg().cap || 200); LL().toast(`${got.length} launch${got.length > 1 ? 'es' : ''} · best ${fmt(Math.max(...got))} · average ${fmt(got.reduce((a, x) => a + x, 0) / got.length)}${over ? `. ${n} today, time to rest` : ''}`); }
   }
   function onLoad() { if (!on()) return false; still(); $('znNum').className = 'charge'; if (fx()) fx().load(true); if (window.LLMusic) LLMusic.zone(true); return true; } // Bey on: the last number dims and the music closes in
   function onUnload() { if (!on()) return; if ($('znNum').className === 'charge') $('znNum').className = 'wait'; if (fx()) fx().load(false); if (window.LLMusic) LLMusic.zone(false); }
@@ -53,12 +54,13 @@
     const k = b.dataset.zn;
     if (k === 'exit') { LL().go(from === 'zen' ? 'home' : from); return; }
     if (k === 'link') { b.disabled = true; setTimeout(() => { b.disabled = false; }, 1500); if (!__ll.conn.wr) $('btnConnect').click(); link(); return; }
+    if (k === 'scores') { keep = true; LLScores.open(true); return; }
     if (k === 'fx') { cfg().zenfx = cfg().zenfx === false; LL().saveCfg(); mood(); controls(); return; }
     cfg().zen = k; LL().saveCfg(); if (k !== 'off' && cfg().mute) LL().setMute(false); mood(); controls();
   });
   document.addEventListener('click', e => { const b = e.target.closest('[data-go=zen]'); if (b) { const s = b.closest('section'); from = s ? s.id.replace('tab-', '') : 'home'; if (!b.closest('.home')) LL().go('zen'); } }, true);
   document.addEventListener('keydown', e => { if (on() && e.key === 'Escape') LL().go(from); });
   setInterval(() => { if (on()) link(); }, 500);
-  window.LLZen = { on, enter, leave, onLoad, onUnload, onLaunch, miss, track: () => on() && sound() !== 'off' ? sound() === 'lock' ? 'lockin' : 'zen' : null };
+  window.LLZen = { resume() { back = keep; LL().go('zen'); }, on, enter, leave, onLoad, onUnload, onLaunch, miss, track: () => on() && sound() !== 'off' ? sound() === 'lock' ? 'lockin' : 'zen' : null };
   if (on()) enter();
 })();

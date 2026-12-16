@@ -4,6 +4,7 @@
   const $ = id => document.getElementById(id), LL = () => window.LL;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const LOG = [
+    { v: 76, d: 'Dec 15, 2026', name: 'Scores', items: [['scores', 'Your scores in pictures', 'Every launch on one line, the speed curve of each pull, where your scores land, and every practice day. Also opens from Zen mode.', 'Training', 'scores', '#scBox']] },
     { v: 75, d: 'Dec 15, 2026', name: 'Zen energy', items: [['energy', 'Living energy in Zen mode', 'Fluid energy gathers when you load a Bey and bursts when you launch, while the number surges up to your RPM.', 'Training', 'home', '.hb-zen']] },
     { v: 74, d: 'Dec 15, 2026', name: 'Reconnect in Zen mode', items: [['relink', 'Reconnect without leaving Zen mode', 'If the Battle Pass drops, a Reconnect button stays on screen while the app keeps trying by itself.', 'Training', 'home', '.hb-zen']] },
     { v: 73, d: 'Dec 15, 2026', name: 'Zen mode', items: [['zen', 'Zen mode', 'A dark screen, one RPM number, and calm or lock-in music. It just waits for you to launch.', 'Training', 'home', '.hb-zen']] },
