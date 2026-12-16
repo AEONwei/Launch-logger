@@ -111,13 +111,15 @@
     w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
     let s = ''; b.forEach(x => s += String.fromCharCode(x)); return 'data:audio/wav;base64,' + btoa(s); }
   const muted = () => !!(window.LL && LL.cfg && LL.cfg.mute);
+  let dk = null; // turns the music down for a moment so a spoken number is easy to hear
+  function duck(ms) { if (!dk || !ctx) return; const t = ctx.currentTime, g = dk.gain; g.cancelScheduledValues(t); g.setTargetAtTime(.3, t, .06); g.setTargetAtTime(1, t + ms / 1000, .35); }
   function unlock() {
     if (muted()) return; // muted means the app holds no audio at all, so calls and other apps aren't interrupted
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     try { if (!keep) { keep = new Audio(silentWav()); keep.loop = true; keep.setAttribute('playsinline', ''); } if (keep.paused) keep.play().catch(() => {}); } catch (e) {}
     try {
       if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = .0001;
-        const comp = ctx.createDynamicsCompressor(); an = ctx.createAnalyser(); an.fftSize = 64; zf = ctx.createBiquadFilter(); zf.type = 'lowpass'; zf.frequency.value = 20000; master.connect(zf); zf.connect(comp); comp.connect(an); an.connect(ctx.destination); }
+        const comp = ctx.createDynamicsCompressor(); an = ctx.createAnalyser(); an.fftSize = 64; zf = ctx.createBiquadFilter(); zf.type = 'lowpass'; zf.frequency.value = 20000; master.connect(zf); zf.connect(comp); comp.connect(an); dk = ctx.createGain(); an.connect(dk); dk.connect(ctx.destination); }
       if (ctx.state !== 'running') ctx.resume();
       // a one-sample blip inside the tap is what actually wakes iOS audio
       const b = ctx.createBuffer(1, 1, 22050), src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.start(0);
@@ -168,5 +170,5 @@
   box.addEventListener('click', () => { unlock(); if (!on()) { LL.cfg.music = true; LL.saveCfg(); } setTimeout(() => { if (ctx && ctx.state === 'running') { hold = Date.now() + 3500; play('win'); want = undefined; } meterText(); }, 120); });
   setInterval(meterText, 500);
   function zone(on) { if (!zf || on === zOn) return; zOn = on; zf.frequency.setTargetAtTime(on ? 650 : 20000, ctx.currentTime, .25); }
-  window.LLMusic = { now: () => cur && cur.name, boss(n) { bossPh = n; }, zone, bowl() { if (ctx && ctx.state === 'running' && !muted()) V.bowl(64, ctx.currentTime + .02); }, mute() { if (muted()) { stop(); want = null; if (ctx) ctx.suspend().catch(() => {}); if (keep) keep.pause(); try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) {} } else { want = undefined; unlock(); } label(); }, toggle() { if (LL.cfg.mute) { LL.cfg.music = true; LL.setMute(false); return true; } LL.cfg.music = !on(); LL.saveCfg(); if (!on()) { stop(); want = null; } else { want = undefined; unlock(); } label(); return on(); }, on, label };
+  window.LLMusic = { duck, now: () => cur && cur.name, boss(n) { bossPh = n; }, zone, bowl() { if (ctx && ctx.state === 'running' && !muted()) V.bowl(64, ctx.currentTime + .02); }, mute() { if (muted()) { stop(); want = null; if (ctx) ctx.suspend().catch(() => {}); if (keep) keep.pause(); try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) {} } else { want = undefined; unlock(); } label(); }, toggle() { if (LL.cfg.mute) { LL.cfg.music = true; LL.setMute(false); return true; } LL.cfg.music = !on(); LL.saveCfg(); if (!on()) { stop(); want = null; } else { want = undefined; unlock(); } label(); return on(); }, on, label };
 })();

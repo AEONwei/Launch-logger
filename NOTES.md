@@ -92,6 +92,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-15, Claude, v77: Zen mode speaks each RPM (`sayZen`, switch `cfg.zenvoice`), and `LLMusic.duck` lowers the music while it talks. “No sound” there is now “No music”.
 - 2026-12-15, Claude, v76: `scores.js` adds the Scores page (timeline, curve cards, spread, day ranges), opened from Home or Zen mode. Going back to Zen keeps the run.
 - 2026-12-15, Claude, v75: `zenfx.js` draws Zen mode's fluid energy (WebGL, lowers its resolution on slow phones, off switch `cfg.zenfx`). The number races up to each RPM.
 - 2026-12-15, Claude, v74: Zen mode keeps the Connect button and status on screen while the Battle Pass is off. Auto-reconnect runs for about ten minutes (`relinkSoon`), a tap takes over from it (`conn.seq`, `conn.picking`), and silent drops are noticed.

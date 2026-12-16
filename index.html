@@ -456,11 +456,11 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 #tab-zen:not([hidden]){position:fixed;inset:0;z-index:80;margin:0;padding:0;max-width:none;display:grid;place-items:center;background:radial-gradient(70% 45% at 50% 50%,#0d1418,#050608);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #znFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;animation:znfade 1.6s ease both}#znFx[hidden]{display:none}@keyframes znfade{from{opacity:0}}
 #znNum{--fit:1;--s:1;--g:0;position:relative;font:600 calc(min(31vw,46vh)*var(--fit))/1 Rajdhani,Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:#f4f9f8;transform:scale(var(--s));text-shadow:0 0 18px rgba(3,6,10,.75),0 0 calc(10px + 46px*var(--g)) rgba(var(--zc,120,225,255),calc(.25 + .75*var(--g)));transition:opacity .9s ease}#znNum.wait{opacity:.22}#znNum.charge{opacity:.28;animation:zncharge 1.7s ease-in-out infinite}@keyframes zncharge{50%{transform:scale(1.045)}}#znNum.run{transition:none;opacity:1}.znlock #znNum{--zc:255,165,80}html[data-calm=on] #znNum{animation:none!important;transition:none}
-#znFxB{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));font-size:15px!important}#tab-zen .znui button,#znConnT{text-shadow:0 0 8px rgba(3,6,10,.9)!important}#tab-zen .znui button{color:#c8d6d6}#tab-zen #znLink{background:rgba(4,8,12,.6)}
+#znTop{position:absolute;right:calc(8px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));display:flex}#znTop button{font-size:15px!important;padding:8px 9px;white-space:nowrap}#znTop button[aria-pressed=false]{opacity:.6}@media(max-width:360px){#znTop button{font-size:13px!important;padding:8px 6px}}#tab-zen .znui button,#znConnT{text-shadow:0 0 8px rgba(3,6,10,.9)!important}#tab-zen .znui button{color:#c8d6d6}#tab-zen #znLink{background:rgba(4,8,12,.6)}
 .znui{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}#tab-zen.show .znui{opacity:1;visibility:visible}#tab-zen.show .znui button{pointer-events:auto}#tab-zen button{background:none;border:0;box-shadow:none;color:#a9bbbc;font:500 16px Inter,sans-serif;min-height:48px;min-width:48px;text-shadow:none}
 #znExit{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));font-size:22px!important}#znSound{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:10px}#znSound button{padding:8px 16px;border-radius:99px}#znSound button[aria-pressed=true]{color:#eef6f5;background:rgba(200,225,225,.12)}
 #znConn{position:absolute;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}#znConn[hidden]{display:none}#znConnT{color:#a9bbbc;font-size:15px;text-align:center}#znConnT:empty{display:none}#znConn.ok #znConnT{color:#8fe0b0}#tab-zen #znLink{pointer-events:auto;padding:10px 22px;border-radius:99px;border:1px solid rgba(170,205,210,.45);color:#e6f1f0;white-space:nowrap}#znConn.ok #znLink{display:none}@media(max-height:480px){#znConn{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px));left:72px;right:72px;flex-direction:row;justify-content:center}}
-#znScores{position:absolute;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));font-size:15px!important}@media(max-height:480px){#znScores{left:76px;transform:none}#znConn{left:180px;right:130px}}
+@media(max-height:480px){#tab-zen.show #znConn{top:calc(64px + env(safe-area-inset-top,0px))}}
 /* ---------- scores ---------- */
 #scBox svg{display:block;max-width:100%}#scBox svg text{fill:var(--mute);font:500 12px Inter,sans-serif;font-variant-numeric:tabular-nums}#scBox svg text.v{fill:var(--ink);font-weight:600;font-size:13px}#scBox .g{stroke:var(--line);stroke-width:1}#scLine{touch-action:pan-y;cursor:crosshair}
 #scBox .dots{stroke:var(--mute);stroke-linecap:round;opacity:.55}#scBox .avg{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}#scBox .area{fill:var(--acc);opacity:.16}#scBox .best{fill:var(--acc);stroke:var(--bg);stroke-width:2}#scBox .bar{fill:var(--mute);opacity:.5}#scBox .bar.on{fill:var(--acc);opacity:1}#scCur line{stroke:var(--ink);opacity:.45}#scCur circle{fill:var(--ink);stroke:var(--bg);stroke-width:2}
@@ -609,7 +609,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v76 · Dec 15, 2026 · Scores</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v77 · Dec 15, 2026 · Zen voice</p>
     <div class="panel" id="lgBox"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Release timing test</h2><span class="mute" id="lgN"></span></div>
       <p class="mute" style="font-size:14px;margin:6px 0 10px">Finds out how late the app notices your release. It compares the sound of your rip with the moment the launcher button opens. It only measures loudness. No audio is recorded or sent.</p>
       <div class="row"><button class="pri" id="lgGo">Start</button><button id="lgCopy" hidden>Copy for Claude</button></div><p id="lgSay" style="font-size:15px;margin:10px 0 8px"></p><div id="lgOut"></div><textarea id="lgTxt" hidden readonly></textarea></div>
@@ -892,7 +892,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
 
   <section id="tab-scores" hidden><h1>Scores</h1><div id="scBox"></div></section>
   <section id="tab-zen" hidden aria-label="Zen mode"><canvas id="znFx" aria-hidden="true" hidden></canvas><output id="znNum" aria-live="polite">0</output>
-    <div class="znui"><button data-zn="exit" id="znExit" aria-label="Leave Zen mode">✕</button><button data-zn="scores" id="znScores">My scores</button><button data-zn="fx" id="znFxB" aria-pressed="true">Energy on</button><div id="znSound" role="group" aria-label="Music"><button data-zn="zen">Zen</button><button data-zn="lock">Lock in</button><button data-zn="off">No sound</button></div></div>
+    <div class="znui"><button data-zn="exit" id="znExit" aria-label="Leave Zen mode">✕</button><div id="znTop"><button data-zn="scores" id="znScores">My scores</button><button data-zn="voice" id="znVoice" aria-pressed="true">Voice on</button><button data-zn="fx" id="znFxB" aria-pressed="true">Energy on</button></div><div id="znSound" role="group" aria-label="Music"><button data-zn="zen">Zen</button><button data-zn="lock">Lock in</button><button data-zn="off">No music</button></div></div>
     <div id="znConn" hidden><span id="znConnT" role="status"></span><button id="znLink" data-zn="link">Connect Battle Pass</button></div></section>
   <section id="tab-ready" hidden><h1>Match day</h1><div id="rdBox"></div></section>
   <section id="tab-updates" hidden><h1>Updates</h1><div id="upBox"></div></section>
@@ -937,7 +937,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v76</div><button id="muteBtn" aria-pressed="false" aria-label="Mute all sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button><nav id="nav">
+<div class="verTag">v77</div><button id="muteBtn" aria-pressed="false" aria-label="Mute all sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
@@ -1256,6 +1256,8 @@ function say(text) {
   if (tts) { tts.speak(text).catch(() => sayLocal(text)); return; }
   sayLocal(text);
 }
+// Zen mode reads the number itself, so it skips the hush that keeps everything else quiet there
+function sayZen(text) { if (cfg.mute) return; if (window.LLMusic && LLMusic.duck) LLMusic.duck(2200); if (tts) tts.speak(text).catch(() => sayLocal(text)); else sayLocal(text); }
 function sayLocal(text) { try { const u = new SpeechSynthesisUtterance(text); u.rate = 1.1; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
 let cdTimer = null;
 function countdown() {
@@ -1989,7 +1991,7 @@ function renderIdeas() { const v = cfg.ideaVotes || {}; document.querySelectorAl
 document.addEventListener('click', e => { const pl = e.target.closest('.ideaPlay'); if (pl) { go('battle', true); setTimeout(() => window.LLBattle && LLBattle.play(pl.dataset.play), 50); return; } });
 document.addEventListener('click', e => { const b = e.target.closest('.ideaVote'); if (!b) return; e.preventDefault(); cfg.ideaVotes = cfg.ideaVotes || {}; cfg.ideaVotes[b.dataset.id] = !cfg.ideaVotes[b.dataset.id]; saveCfg(); renderIdeas(); beep(1100, .06); });
 setTimeout(renderIdeas, 0);
-window.LL = { get loading() { return cfgLoading; }, busy: () => !!lab.probing, get attached() { return !!conn.attached; }, write, speedOf, goalNow: () => window.LLTrain ? LLTrain.goal() : cfg.goal || 10000, connected: () => !!(conn.wr && conn.wr !== true), countdown, get cfg() { return cfg; }, saveCfg, setMute, say, beep, toast, refreshGame, addShot, afterLaunch, tagShot(id, combo) { const x = shots.find(q => q.id === id); if (x && combo) { x.combo = combo.slice(0, 60); saveShot({ ...x }); } }, get shots() { return shots; }, get econ() { return E; }, go };
+window.LL = { get loading() { return cfgLoading; }, busy: () => !!lab.probing, get attached() { return !!conn.attached; }, write, speedOf, goalNow: () => window.LLTrain ? LLTrain.goal() : cfg.goal || 10000, connected: () => !!(conn.wr && conn.wr !== true), countdown, get cfg() { return cfg; }, saveCfg, setMute, say, sayZen, beep, toast, refreshGame, addShot, afterLaunch, tagShot(id, combo) { const x = shots.find(q => q.id === id); if (x && combo) { x.combo = combo.slice(0, 60); saveShot({ ...x }); } }, get shots() { return shots; }, get econ() { return E; }, go };
 window.__ll = { conn, decode, handle, addShot, onPage, get shots() { return shots; } };
 (async () => {
   if (!window.claude?.use) return;
@@ -2012,15 +2014,15 @@ window.__ll = { conn, decode, handle, addShot, onPage, get shots() { return shot
 <script src="loot.js?v=70"></script>
 <script src="battle.js?v=69"></script>
 <script src="vfx.js"></script>
-<script src="music.js?v=73"></script>
+<script src="music.js?v=77"></script>
 <script src="pullspeed.js"></script>
 <script src="lagtest.js?v=70"></script>
 <script src="train.js?v=71"></script>
 <script src="ready.js?v=71"></script>
 <script src="scores.js?v=76"></script>
 <script src="zenfx.js?v=75"></script>
-<script src="zen.js?v=76"></script>
-<script src="updates.js?v=76"></script>
+<script src="zen.js?v=77"></script>
+<script src="updates.js?v=77"></script>
 <script src="buttonlab.js"></script>
 <script src="p2.js"></script>
 <script src="familiars.js"></script>
