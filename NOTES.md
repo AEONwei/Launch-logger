@@ -96,6 +96,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-15, Claude, v81: connection fix. One attempt at a time (`conn.active`), a tap cancels any waiting connect (`letGo`), timed-out connects are cancelled, and a silent drop needs two checks with no data for 4 s.
 - 2026-12-15, Claude, v80: Zen mode lists recent launches under the number (`#znList`). Unexpected drops are noted in `ll_drops` and explained in `#dropInfo`.
 - 2026-12-15, Claude, v79: the Scores page shows matches (`LLTour.games`) and has a quick scoreboard (`LLTour.quick`, saved as a `quick-DATE` event in `ll_tours`).
 - 2026-12-15, Claude, v78: Zen mode always shows the connection (`#znStat`: green, amber, red ring) and speaks when it changes.

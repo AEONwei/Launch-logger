@@ -616,7 +616,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v80 · Dec 15, 2026 · Zen score list</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v81 · Dec 15, 2026 · Connection fix</p>
     <div class="panel" id="lgBox"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Release timing test</h2><span class="mute" id="lgN"></span></div>
       <p class="mute" style="font-size:14px;margin:6px 0 10px">Finds out how late the app notices your release. It compares the sound of your rip with the moment the launcher button opens. It only measures loudness. No audio is recorded or sent.</p>
       <div class="row"><button class="pri" id="lgGo">Start</button><button id="lgCopy" hidden>Copy for Claude</button></div><p id="lgSay" style="font-size:15px;margin:10px 0 8px"></p><div id="lgOut"></div><textarea id="lgTxt" hidden readonly></textarea></div>
@@ -944,7 +944,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v80</div><button id="muteBtn" aria-pressed="false" aria-label="Mute all sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button><nav id="nav">
+<div class="verTag">v81</div><button id="muteBtn" aria-pressed="false" aria-label="Mute all sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
@@ -1429,27 +1429,34 @@ const within = (p, ms, what) => Promise.race([p, new Promise((_, rej) => setTime
 let wake = null, retry = 0;
 async function stayAwake(on) { try { if (on && !wake && navigator.wakeLock && !document.hidden) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } else if (!on && wake) { await wake.release(); wake = null; } } catch (e) {} }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && conn.wr) stayAwake(true); });
-const onNote = e => { const v = e.target.value; onPage(new Uint8Array(v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength))); };
+const onNote = e => { conn.heard = Date.now(); const v = e.target.value; onPage(new Uint8Array(v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength))); };
 async function relink() {
-  if (conn.wr || conn.ending || conn.picking || !conn.dev) return; retry++; cstat('busy', 'Reconnecting…', 'Launches you make now are kept on the Battle Pass and saved when it’s back.'); await connect(conn.dev);
+  if (conn.wr || conn.ending || conn.active || !conn.dev) return; retry++; cstat('busy', 'Reconnecting…', 'Launches you make now are kept on the Battle Pass and saved when it’s back.'); await connect(conn.dev);
   relinkSoon();
 }
-// Keeps trying for about ten minutes after a drop: quickly at first, then every 12 seconds
-function relinkSoon() { clearTimeout(conn.next); conn.next = 0; if (!conn.wr && !conn.picking && conn.dev && retry < 40) conn.next = setTimeout(relink, Math.min(12000, 2500 * Math.max(1, retry))); }
+// Keeps trying for about ten minutes after a drop: quickly at first, then every few seconds
+function relinkSoon() { clearTimeout(conn.next); conn.next = 0; if (!conn.wr && !conn.active && !conn.ending && conn.dev && retry < 40) conn.next = setTimeout(relink, Math.min(5000, 1500 * Math.max(1, retry))); }
+// A connect that's still waiting, or a half-made link, hides the Battle Pass from the device list. Let go of it first.
+function letGo() { try { conn.dev && conn.dev.gatt && conn.dev.gatt.disconnect(); } catch (e) {} }
 // Some browsers drop the link without saying so
-setInterval(() => { const g = conn.dev && conn.dev.gatt; if (conn.wr && g && conn.seen && !g.connected) onDisc(); else if (conn.wr && g && g.connected) conn.seen = true; }, 2000);
+setInterval(() => { const g = conn.dev && conn.dev.gatt; if (conn.wr && g && conn.seen && !g.connected && Date.now() - (conn.heard || 0) > 4000) { if (conn.ending || ++conn.gone >= 2) onDisc(); } else { conn.gone = 0; if (conn.wr && g && g.connected) conn.seen = true; } }, 1500);
+// One attempt at a time. Automatic tries wait while a tapped one is running, and start again if it fails.
 async function connect(again) {
+  const ending = !!conn.wr, k = conn.run = (conn.run || 0) + 1; conn.active = true;
+  try { await connectNow(again); } finally { if (conn.run === k) { conn.active = false; if (!ending) relinkSoon(); } }
+}
+async function connectNow(again) {
   // End session: command 63 makes the Pass flash red 3 times and let go cleanly; it keeps its memory
   if (conn.wr) { step('Ending session (63)'); conn.ending = true; try { await write(0x63); } catch (e) {}
     setTimeout(() => { try { conn.dev && conn.dev.gatt.connected && conn.dev.gatt.disconnect(); } catch (e) {} }, 2000); return; }
   if (!navigator.bluetooth) { cstat('bad', 'Bluetooth not available here', 'On iPhone, open this page in the Bluefy browser. On a computer or Android, use Chrome.'); step('No Bluetooth in this browser'); return; }
   const svcs = [...new Set([cfg.svc.trim().toLowerCase(), ...SVC_GUESS, 'device_information'].filter(Boolean))];
-  let dev = again && again.gatt ? again : null; const my = conn.seq = (conn.seq || 0) + 1, stale = () => my !== conn.seq; if (!dev) { retry = 0; clearTimeout(conn.next); conn.next = 0; conn.picking = true; } // a tap takes over from any automatic try
+  let dev = again && again.gatt ? again : null; const my = conn.seq = (conn.seq || 0) + 1, stale = () => my !== conn.seq; if (!dev) { retry = 0; clearTimeout(conn.next); conn.next = 0; conn.picking = true; letGo(); } // a tap takes over from any automatic try
   if (!dev) try {
     cstat('busy', 'Choose your Battle Pass', 'Pick BEYBLADE_TOOL01 from the list, then tap Pair or Connect.'); step('Opening device list');
     dev = await within(navigator.bluetooth.requestDevice({ filters: [{ namePrefix: 'BEYBLADE' }], optionalServices: svcs }), 120000, 'Device list'); conn.picking = false;
   } catch (e) {
-    conn.picking = false; if (stale()) return; relinkSoon();
+    conn.picking = false; if (stale()) return;
     if (/took too long/.test(e.message)) { step('Device list never answered the page' + (window.top !== window ? ' (page is embedded)' : '')); cstat('bad', 'The browser didn’t hand the Battle Pass to the page', 'Nothing came back from the device list within 2 minutes. Tap Connect and pick BEYBLADE_TOOL01 again.'); return; }
     step('Device list closed: ' + e.name + ' ' + e.message);
     cstat('bad', e.name === 'NotFoundError' ? 'No Battle Pass chosen' : 'Couldn’t open the device list', e.name === 'NotFoundError' ? 'Make sure it’s flashing green and orange, then tap Connect and pick BEYBLADE_TOOL01.' : e.message);
@@ -1458,7 +1465,7 @@ async function connect(again) {
   try {
     step('Chose ' + (dev.name || 'a device')); conn.dev = dev; conn.seen = false; dev.addEventListener('gattserverdisconnected', onDisc);
     cstat('busy', 'Connecting…', 'Talking to ' + (dev.name || 'your Battle Pass') + '. Keep it close.');
-    const server = await within(dev.gatt.connect(), 15000, 'Connecting'); if (stale()) return; conn.server = server; step('Bluetooth link open');
+    const server = await within(dev.gatt.connect(), again ? 30000 : 15000, 'Connecting'); if (stale()) { if (conn.picking) letGo(); return; } conn.server = server; step('Bluetooth link open');
     cstat('busy', 'Finding launch data…', 'Almost there.');
     let services = [];
     try { services = await within(server.getPrimaryServices(), 8000, 'Listing services'); } catch (e) { step('List services failed: ' + e.message); }
@@ -1479,7 +1486,7 @@ async function connect(again) {
   } catch (e) {
     if (stale()) return;
     conn.wr = null; tiles(); step('Failed: ' + e.message);
-    try { dev && dev.gatt.connected && dev.gatt.disconnect(); } catch (x) {}
+    letGo(); // also cancels a connect that timed out but is still waiting
     cstat('bad', 'Not connected', e.message + ' Close BeyGear and BeyMate, put the Battle Pass back in pairing mode and tap Connect again.');
   }
 }
@@ -1981,7 +1988,7 @@ $('importForm').addEventListener('submit', e => {
 // everything with a speed curve, compact, to paste into a chat for analysis
 $('btnClaude').onclick = async () => {
   const withC = shots.filter(s => s.curve && s.curve.length);
-  const txt = 'LAUNCH LOGGER EXPORT v1\n' + JSON.stringify({ n: shots.length, curves: withC.length, drops: lsGet('ll_drops', []), shots: shots.map(s => [s.day, s.t, s.sp, s.src, s.curve && s.curve.length ? s.curve : 0]) });
+  const txt = 'LAUNCH LOGGER EXPORT v1\n' + JSON.stringify({ n: shots.length, curves: withC.length, drops: lsGet('ll_drops', []), steps: steps.slice(-60), shots: shots.map(s => [s.day, s.t, s.sp, s.src, s.curve && s.curve.length ? s.curve : 0]) });
   try { await navigator.clipboard.writeText(txt); toast(`Copied ${shots.length} launches (${withC.length} with curves). Paste it into the chat with Claude.`); }
   catch (e) { const o = $('csvOut'); o.hidden = false; o.value = txt; o.select(); toast('Select all and copy the text below, then paste it to Claude.'); }
 };
@@ -2011,7 +2018,7 @@ document.addEventListener('click', e => { const pl = e.target.closest('.ideaPlay
 document.addEventListener('click', e => { const b = e.target.closest('.ideaVote'); if (!b) return; e.preventDefault(); cfg.ideaVotes = cfg.ideaVotes || {}; cfg.ideaVotes[b.dataset.id] = !cfg.ideaVotes[b.dataset.id]; saveCfg(); renderIdeas(); beep(1100, .06); });
 setTimeout(renderIdeas, 0);
 window.LL = { get loading() { return cfgLoading; }, busy: () => !!lab.probing, get attached() { return !!conn.attached; }, write, speedOf, goalNow: () => window.LLTrain ? LLTrain.goal() : cfg.goal || 10000, connected: () => !!(conn.wr && conn.wr !== true), countdown, get cfg() { return cfg; }, saveCfg, setMute, say, sayZen, beep, toast, refreshGame, addShot, afterLaunch, tagShot(id, combo) { const x = shots.find(q => q.id === id); if (x && combo) { x.combo = combo.slice(0, 60); saveShot({ ...x }); } }, get shots() { return shots; }, get econ() { return E; }, go };
-window.__ll = { conn, decode, handle, addShot, onPage, get shots() { return shots; } };
+window.__ll = { conn, tries: () => retry, decode, handle, addShot, onPage, get shots() { return shots; } };
 (async () => {
   if (!window.claude?.use) return;
   claude.use('tts').then(t => { tts = t; }).catch(() => {});
@@ -2040,8 +2047,8 @@ window.__ll = { conn, decode, handle, addShot, onPage, get shots() { return shot
 <script src="ready.js?v=71"></script>
 <script src="scores.js?v=79"></script>
 <script src="zenfx.js?v=75"></script>
-<script src="zen.js?v=80"></script>
-<script src="updates.js?v=80"></script>
+<script src="zen.js?v=81"></script>
+<script src="updates.js?v=81"></script>
 <script src="buttonlab.js"></script>
 <script src="p2.js"></script>
 <script src="familiars.js"></script>

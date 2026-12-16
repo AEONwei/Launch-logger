@@ -15,7 +15,8 @@
     was = up; const again = !up && !c.picking && (c.next || /^Reconnecting/.test(t)), joining = !up && /^(Connecting|Finding)/.test(t);
     $('znConn').className = up ? 'ok' : again || joining || c.picking ? 'busy' : 'off';
     set('znStatT', up ? 'Connected' : again ? 'Disconnected. Reconnecting…' : joining ? 'Connecting…' : 'Disconnected');
-    set('znConnT', up ? '' : c.picking ? 'Pick BEYBLADE_TOOL01 from the list' : !again && !joining && bad ? (/^(Not connected|Disconnected)$/.test(t) ? 'Couldn’t connect. Turn it on and hold its button until it flashes green and orange.' : t) : '');
+    const tries = __ll.tries ? __ll.tries() : 0;
+    set('znConnT', up ? '' : again && tries >= 2 ? 'Hold its button until it flashes green and orange.' : c.picking ? 'Pick BEYBLADE_TOOL01 from the list' : !again && !joining && bad ? (/^(Not connected|Disconnected)$/.test(t) ? 'Couldn’t connect. Turn it on and hold its button until it flashes green and orange.' : t) : '');
     set('znLink', c.dev ? 'Reconnect Battle Pass' : 'Connect Battle Pass');
   }
   function controls(stay) { const e = $('tab-zen'); e.classList.add('show'); clearTimeout(hide); if (!stay) hide = setTimeout(() => e.classList.remove('show'), 3500); ui(); }
