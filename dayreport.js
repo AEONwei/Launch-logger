@@ -117,7 +117,7 @@
         <div class="dys"><div class="h"><span>Set</span><span>Launches</span><span>Average</span><span>High</span></div>${r.S.map(x => `<div${x === r.top ? ' class="on"' : ''}><span>${clock(x.a)}${x === r.top ? ' ★' : ''}</span><span>${x.v.length}</span><span>${fmt(avg(x.v))}</span><b>${fmt(Math.max(...x.v))}</b></div>`).join('')}</div></div>
       ${pairs ? `<div class="panel"><h2>What made the difference</h2>${pairs}<p class="scnote">Average RPM for the top and bottom third of your pulls in the ${r.one} set. These go together in your data, but that doesn’t prove one causes the other.</p></div>` : ''}
       ${notes.length ? `<div class="panel"><h2>About the numbers</h2><ul class="dyn">${notes.map(n => `<li>${n}</li>`).join('')}</ul></div>` : ''}
-      <div class="row" style="margin-bottom:12px"><button data-dy="copy">Copy report</button><button data-dy="hist">See every launch</button></div><textarea id="dyOut" rows="6" readonly hidden aria-label="Daily report text"></textarea>`;
+      <div class="row" style="margin-bottom:12px"><button data-dy="copy">Copy report</button><button data-dy="hist">See every launch</button><button data-dy="best">See your best 15</button></div><textarea id="dyOut" rows="6" readonly hidden aria-label="Daily report text"></textarea>`;
   }
   const box = $('dayBox');
   box.addEventListener('click', async e => {
@@ -125,7 +125,7 @@
     if (c) { const d = study(c.dataset.cp, all().sort((a, b) => a.t - b.t)), x = +c.getAttribute('x') + c.getAttribute('width') / 2; $('cpRead').innerHTML = `<b>${name(d.k, { month: 'long', day: 'numeric' })}:</b> best ${fmt(d.peak)}, best 25 ${d.top25 ? fmt(d.top25) : 'not enough launches'}, typical ${fmt(d.med)}`; $('cpCur').innerHTML = `<line x1="${x}" x2="${x}" y1="8" y2="220"/>`; return; }
     if (pk) { const k = pk.dataset.pk, i = picks.findIndex(p => p.k === k), y = scrollY; if (i >= 0) picks.splice(i, 1); else { if (picks.length === 3) picks.shift(); picks.push({ k, c: [0, 1, 2].find(c => !picks.some(p => p.c === c)) }); } render(); scrollTo(0, y); return; }
     const b = e.target.closest('[data-dy]'); if (!b) return; if (b.dataset.dy === 'one' || b.dataset.dy === 'cmp') { view = b.dataset.dy; render(); return; } const k = b.dataset.dy, keys = [...new Set(all().map(s => s.day))].sort();
-    if (k === 'hist') { LL().go('history'); const s = $('histDay'); if (s) { s.value = day; s.dispatchEvent(new Event('change')); } }
+    if (k === 'best') { LLBest.open(day); return; } if (k === 'hist') { LL().go('history'); const s = $('histDay'); if (s) { s.value = day; s.dispatchEvent(new Event('change')); } }
     else if (k === 't') { const c = LL().cfg, l = c.tdays || ['2026-12-15', '2026-12-16']; c.tdays = l.includes(day) ? l.filter(x => x !== day) : [...l, day]; LL().saveCfg(); render(); }
     else if (k === 'copy') { try { await navigator.clipboard.writeText(txt); LL().toast('Report copied'); } catch (x) { const o = $('dyOut'); o.hidden = false; o.value = txt; o.select(); LL().toast('Select all and copy the text below.'); } }
     else { day = keys[keys.indexOf(day) + +k] || day; render(); scrollTo(0, 0); } });

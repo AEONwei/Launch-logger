@@ -16,7 +16,7 @@
   const memo = new Map();
   function look(s) { if (!s || !s.curve || !s.curve.length || s.half || s.late) return null; const key = s.id + ':' + s.curve.length; if (!memo.has(key)) memo.set(key, study(s)); return memo.get(key); }
   function study(s) {
-    let g = s.curve.slice(1); const z = g.findIndex(x => !x); if (z >= 0) g = g.slice(0, z); if (g.length < 3) return null;
+    let g = s.curve[0] > 1900 && s.curve[0] < 2700 && s.curve[1] < 1800 ? s.curve.slice() : s.curve.slice(1); const z = g.findIndex(x => !x); if (z >= 0) g = g.slice(0, z); if (g.length < 3) return null;
     let v = g.map(x => K / x); if (v[0] < 2400 && v[1] > v[0] * 1.5) { v = v.slice(1); g = g.slice(1); } // a part turn while the slack comes out
     const near = i => [v[i - 1], v[i + 1]].some(y => y && Math.abs(y - v[i]) / v[i] <= .1); let pk = -1; v.forEach((x, i) => { if (near(i) && (pk < 0 || x > v[pk])) pk = i; }); if (pk < 1 || v[pk] > s.sp * 1.03) return null;
     for (let i = 1; i <= pk; i++) if (v[i] < v[i - 1] * .85 || (i > 1 && v[i] > v[i - 1] * 1.6)) return null; // stray readings inside the pull
@@ -155,5 +155,5 @@
   });
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 150); });
   let link = null; setInterval(() => { if (!open()) return; const c = LL().connected(); if (c !== link) { link = c; render(); } }, 700);
-  window.LLRpm = { render, onLaunch, onCurve, hold, look, best, verdict }; render();
+  window.LLRpm = { open(id) { LL().go('rpm'); sel = id; render(); scrollTo(0, 0); }, render, onLaunch, onCurve, hold, look, best, verdict }; render();
 })();

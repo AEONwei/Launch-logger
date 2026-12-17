@@ -551,6 +551,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
       <button class="hb hb-main" data-go="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span><b>Practice</b><small>Connect your Battle Pass and launch</small></span></button>
       <button class="hb hb-main hb-rpm" data-go="rpm"><svg viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0M12 17l4-6"/><circle cx="12" cy="17" r="1.5"/></svg><span><b>RPM trainer</b><small>Break down one launch and fix it</small></span></button>
       <button class="hb hb-main hb-day" data-go="day"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM8 16v-3M12 16V9M16 16v-5"/></svg><span><b>Daily report</b><small>What went well and what to work on</small></span></button>
+      <button class="hb hb-main hb-best" data-go="best"><svg viewBox="0 0 24 24"><path d="M4 20h16M5 16c4 0 5-9 14-11M5 16c5-1 7-5 14-6M5 16c6-1 9-2 14-2"/></svg><span><b>Best launches</b><small>Your top 15 on one graph</small></span></button>
       <button class="hb hb-main hb-aim" data-go="aim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg><span><b>Aim trainer</b><small>Angle, position and timing</small></span></button>
       <button class="hb hb-main hb-battle" data-go="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg><span><b>Battle</b><small>Your launch power is your damage. Stand against what you won’t accept.</small></span></button>
       <button class="hb hb-main" data-go="online"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg><span><b>Online battle</b><small>Scan a code, both connect your own Battle Pass, see each other’s RPM live</small></span></button>
@@ -661,7 +662,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v92 · Dec 17, 2026 · Missed pulls, ready cue</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v93 · Dec 17, 2026 · Best launches</p>
     <div class="panel" id="lgBox"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Release timing test</h2><span class="mute" id="lgN"></span></div>
       <p class="mute" style="font-size:14px;margin:6px 0 10px">Finds out how late the app notices your release. It compares the sound of your rip with the moment the launcher button opens. It only measures loudness. No audio is recorded or sent.</p>
       <div class="row"><button class="pri" id="lgGo">Start</button><button id="lgCopy" hidden>Copy for Claude</button></div><p id="lgSay" style="font-size:15px;margin:10px 0 8px"></p><div id="lgOut"></div><textarea id="lgTxt" hidden readonly></textarea></div>
@@ -944,6 +945,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
 
   <section id="tab-rpm" hidden><h1>RPM trainer</h1><div id="rpBox"></div></section>
   <section id="tab-day" hidden><h1>Daily report</h1><div id="dayBox"></div></section>
+  <section id="tab-best" hidden><h1>Best launches</h1><div id="blBox"></div></section>
   <section id="tab-aim" hidden><h1>Aim trainer</h1><div id="aimBox"></div></section>
   <section id="tab-diag" hidden><h1>Diagnostics</h1><div id="dgBox"></div></section>
   <section id="tab-scores" hidden><h1>Scores</h1><div id="scBox"></div></section>
@@ -994,7 +996,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v92</div><button id="muteBtn" aria-pressed="false" aria-label="Mute all sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button><nav id="nav">
+<div class="verTag">v93</div><button id="muteBtn" aria-pressed="false" aria-label="Mute all sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
@@ -1082,7 +1084,7 @@ function pullSeen(s) {
   if (br < 0) return c.length <= 11 && c[c.length - 1] <= Math.min(...c) * 1.03 && c.slice(1).every((x, i) => x < c[i] * 1.2 || i === 0) ? { half: true } : null;
   const p = c.slice(0, br); let fast = br === 1 ? p[0] : Infinity; p.forEach((x, i) => { if ([p[i - 1], p[i + 1]].some(y => y && Math.abs(y - x) / x <= .15)) fast = Math.min(fast, x); });
   if (fast < 1e9 && want > fast * 1.06 && SP_K / fast < 12500) return { half: true, about: Math.round(SP_K / fast) };
-  return c[0] < 2500 && c[1] < 1630 ? { late: true } : null;
+  return c[0] < 1900 && c[1] < 1630 ? { late: true } : null; // 1,900 to 2,700 is a real first turn
 }
 function markSeen(s) { const r = pullSeen(s); s.half = !!(r && r.half) || undefined; s.late = !!(r && r.late) || undefined; s.about = r && r.about || undefined; return r; }
 function markMisreads() {
@@ -1315,7 +1317,7 @@ function renderHome() {
 }
 addEventListener('load', () => { try { if (sessionStorage.getItem('ll_tab') === 'trace' && tab !== 'trace') { go('trace'); const s = document.getElementById('trStep'); if (s && !s.textContent) s.textContent = ''; } } catch (e) {} });
 function go(t, force) { if (t === 'battle' && tab !== 'armory' && !force && window.LLArmory) t = 'armory'; tab = t; document.documentElement.classList.toggle('zenroot', t === 'zen'); try { sessionStorage.setItem('ll_tab', t); } catch (e) {} document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x.dataset.t === t)); document.querySelectorAll('section').forEach(s => s.hidden = s.id !== 'tab-' + t); window.scrollTo(0, 0); renderAll(); if (window.LLZen) t === 'zen' ? LLZen.enter() : LLZen.leave(); }
-function renderAll() { refreshGame(true); if (tab === 'tour' && window.LLTour) LLTour.render(); if (tab === 'online' && window.LLOnline) LLOnline.render(); if (tab === 'armory' && window.LLArmory) LLArmory.render(); if (tab === 'battle' && window.LLArmory) LLArmory.gearLine();if (tab === 'trace' && window.LLTrace) LLTrace.compare(); if (tab === 'fam') renderFam(); if (tab === 'battle' && window.LLBattle) LLBattle.render(); if (tab === 'locker') renderLocker(); if (tab === 'medals') renderMedals(); if (tab === 'ready' && window.LLReady) LLReady.render(); if (tab === 'updates' && window.LLUpdates) LLUpdates.render(); if (tab === 'scores' && window.LLScores) LLScores.render(); if (tab === 'diag' && window.LLDiag) LLDiag.render(); if (tab === 'aim' && window.LLAim) LLAim.render(); if (tab === 'day' && window.LLDay) LLDay.render(); if (tab === 'rpm' && window.LLRpm) LLRpm.render(); if (window.LLTrain) LLTrain.render(); if (tab === 'home') renderHome(); if (tab === 'report') renderReport(); if (tab === 'lab') renderLab(); if (tab === 'coach') renderCoach(); if (tab === 'practice') renderPractice(); if (tab === 'analysis') renderAnalysis(); if (tab === 'history') renderHistory(); if (tab === 'settings') renderSettings(); }
+function renderAll() { refreshGame(true); if (tab === 'tour' && window.LLTour) LLTour.render(); if (tab === 'online' && window.LLOnline) LLOnline.render(); if (tab === 'armory' && window.LLArmory) LLArmory.render(); if (tab === 'battle' && window.LLArmory) LLArmory.gearLine();if (tab === 'trace' && window.LLTrace) LLTrace.compare(); if (tab === 'fam') renderFam(); if (tab === 'battle' && window.LLBattle) LLBattle.render(); if (tab === 'locker') renderLocker(); if (tab === 'medals') renderMedals(); if (tab === 'ready' && window.LLReady) LLReady.render(); if (tab === 'updates' && window.LLUpdates) LLUpdates.render(); if (tab === 'scores' && window.LLScores) LLScores.render(); if (tab === 'diag' && window.LLDiag) LLDiag.render(); if (tab === 'aim' && window.LLAim) LLAim.render(); if (tab === 'day' && window.LLDay) LLDay.render(); if (tab === 'best' && window.LLBest) LLBest.render(); if (tab === 'rpm' && window.LLRpm) LLRpm.render(); if (window.LLTrain) LLTrain.render(); if (tab === 'home') renderHome(); if (tab === 'report') renderReport(); if (tab === 'lab') renderLab(); if (tab === 'coach') renderCoach(); if (tab === 'practice') renderPractice(); if (tab === 'analysis') renderAnalysis(); if (tab === 'history') renderHistory(); if (tab === 'settings') renderSettings(); }
 
 /* ---------- voice + sound ---------- */
 let actx = null;
@@ -2120,14 +2122,15 @@ window.__ll = { conn, tries: () => retry, steps: () => steps.slice(-60), decode,
 <script src="train.js?v=71"></script>
 <script src="ready.js?v=92"></script>
 <script src="fix.js?v=87"></script>
-<script src="rpm.js?v=92"></script>
-<script src="dayreport.js?v=92"></script>
+<script src="rpm.js?v=93"></script>
+<script src="dayreport.js?v=93"></script>
 <script src="aim.js?v=83"></script>
 <script src="diag.js?v=91"></script>
 <script src="scores.js?v=92"></script>
 <script src="zenfx.js?v=75"></script>
 <script src="zen.js?v=92"></script>
-<script src="updates.js?v=92"></script>
+<script src="updates.js?v=93"></script>
+<script src="best.js?v=93"></script>
 <script src="export.js?v=91"></script>
 <script src="buttonlab.js"></script>
 <script src="p2.js"></script>
