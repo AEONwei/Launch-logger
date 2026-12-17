@@ -112,6 +112,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-17, Claude, v92: `pullSeen()` marks `half` (number is the string rewinding or a later turn, reads low; `about` = fastest reading seen) and `late` (number right, first turns missing). `half` stays in launch counts, aurora and load limits but is out of RPM trainer, Scores, Match day and Daily report averages. From 2:11 PM on Dec 17, 0 of 57 launches with the Bey loaded 2 s or more had it, against about 40% of quicker ones. RPM trainer shows Ready after 3 s loaded.
 - 2026-12-17, Claude, v91: `export.js` puts an export icon on every page (inside the tap controls in Zen, hidden during a fight). Copies `{ll:1, shots, diag, aim, games}` for launches not in `ll_sent`; tapping again with nothing new recopies the last batch. Main log import ignores the extra fields.
 - 2026-12-17, Claude, v90: a live launch over 10,000 with fewer than 5 curve readings is a misread (first case: 13,686 with 2 readings, Dec 17). Of 1,565 saved launches this marks only that one new.
 - 2026-12-17, Claude, v89: `cfg.music` now covers Zen mode too and has switches in the RPM trainer, Settings and the music meter. It never changes the voice. Picking a Zen track turns it back on. RPM trainer order is now graph, number, difference; sound buttons sit under the launch panel.

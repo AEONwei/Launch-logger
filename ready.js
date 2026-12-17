@@ -6,7 +6,7 @@
   const fmt = n => Math.round(n).toLocaleString('en-US'), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const med = a => { const s = [...a].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : 0; };
   // match power: what the player can repeat, not a record. The middle of the stronger half of the last 40 launches.
-  function power() { const v = LL().shots.filter(s => !s.warm && !s.bad && s.player !== 2).slice(-40).map(s => s.sp).sort((a, b) => b - a); return v.length < 6 ? null : Math.round(med(v.slice(0, Math.ceil(v.length / 2))) / 100) * 100; }
+  function power() { const v = LL().shots.filter(s => !s.warm && !s.bad && !s.half && s.player !== 2).slice(-40).map(s => s.sp).sort((a, b) => b - a); return v.length < 6 ? null : Math.round(med(v.slice(0, Math.ceil(v.length / 2))) / 100) * 100; }
   const body = {
     roll: ['Shoulder rolls', 'Slow rolls backwards, then forwards. Keep them small and easy.'],
     circ: ['Small arm circles', 'Arms low, small circles. Stay in a range that feels good. Nothing sharp.'],

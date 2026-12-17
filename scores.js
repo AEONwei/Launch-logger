@@ -3,7 +3,7 @@
 (() => {
   const $ = id => document.getElementById(id), LL = () => window.LL;
   const fmt = n => Math.round(n).toLocaleString('en-US'), avg = a => a.reduce((x, y) => x + y, 0) / a.length;
-  const mine = () => LL().shots.filter(s => !s.warm && !s.bad && s.player !== 2 && s.sp > 0);
+  const mine = () => LL().shots.filter(s => !s.warm && !s.bad && !s.half && s.player !== 2 && s.sp > 0);
   const when = t => new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const dayName = t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   const BREAK = 15 * 60e3, RANGES = [['session', 'This session'], ['day', 'Today'], ['week', '7 days'], ['all', 'All']];

@@ -14,7 +14,7 @@
 
   /* ---------- one launch ---------- */
   const memo = new Map();
-  function look(s) { if (!s || !s.curve || !s.curve.length) return null; const key = s.id + ':' + s.curve.length; if (!memo.has(key)) memo.set(key, study(s)); return memo.get(key); }
+  function look(s) { if (!s || !s.curve || !s.curve.length || s.half || s.late) return null; const key = s.id + ':' + s.curve.length; if (!memo.has(key)) memo.set(key, study(s)); return memo.get(key); }
   function study(s) {
     let g = s.curve.slice(1); const z = g.findIndex(x => !x); if (z >= 0) g = g.slice(0, z); if (g.length < 3) return null;
     let v = g.map(x => K / x); if (v[0] < 2400 && v[1] > v[0] * 1.5) { v = v.slice(1); g = g.slice(1); } // a part turn while the slack comes out
@@ -42,7 +42,10 @@
   }
 
   /* ---------- time with the Bey loaded ---------- */
-  let onAt = 0, held = null; setInterval(() => { const a = !!(window.__ll && __ll.conn.attached); if (a && !onAt) { onAt = Date.now(); held = null; } else if (!a && onAt) { held = (Date.now() - onAt) / 1000; onAt = 0; } }, 100);
+  let onAt = 0, held = null; setInterval(() => { const a = !!(window.__ll && __ll.conn.attached); if (a && !onAt) { onAt = Date.now(); held = null; } else if (!a && onAt) { held = (Date.now() - onAt) / 1000; onAt = 0; } ready(); }, 100);
+  // the Battle Pass reads the whole pull when the Bey has been in for a few seconds
+  let rdy = null; const HOLD = 3000; function readyText() { return !onAt ? 'Connected. Load a Bey.' : Date.now() - onAt < HOLD ? 'Loaded. Hold on…' : 'Ready. Rip.'; }
+  function ready() { const k = !onAt ? 0 : Date.now() - onAt < HOLD ? 1 : 2; if (k === rdy) return; const was = rdy; rdy = k; const e = $('rpRdy'); if (!e) return; e.textContent = readyText(); e.parentNode.classList.toggle('wait', k === 1); if (k === 2 && was === 1 && open() && coach() && !LL().cfg.countdown) LL().beep(990, .12); }
   const hold = () => { const h = onAt ? (Date.now() - onAt) / 1000 : held; held = null; return h != null && h < 120 ? Math.round(h * 10) / 10 : null; };
 
   /* ---------- live ---------- */
@@ -115,9 +118,9 @@
   }
   const more = k => window.LLFix && LLFix.FIX[k] ? `<button class="small" data-rp="show" data-k="${k}" aria-expanded="${shows === k}" style="margin-top:8px">${shows === k ? 'Hide' : 'Show me how'}</button>${shows === k ? LLFix.html(k) : ''}` : '';
   function onePanel(l, W, b, snd) {
-    const i = sel ? l.findIndex(s => s.id === sel) : l.length - 1, s = l[i] || l[l.length - 1], at = l.indexOf(s), x = look(s), recent = l.slice(-200), beat = Math.round(100 * recent.filter(q => q.sp < s.sp).length / recent.length);
+    const i = sel ? l.findIndex(s => s.id === sel) : l.length - 1, s = l[i] || l[l.length - 1], at = l.indexOf(s), x = look(s), recent = l.filter(q => !q.half).slice(-200), beat = Math.round(100 * recent.filter(q => q.sp < s.sp).length / recent.length);
     const on = lit && lit.id === s.id && window.LLFix, head = `<div class="rph"><button data-rp="-1" aria-label="Launch before"${at > 0 ? '' : ' disabled'}>‹</button><div><b${on ? ` id="rpNum" class="lit ${LLFix.tier(beat)}" style="--d:-${Math.round(performance.now() - lit.t)}ms"` : ''}>${fmt(s.sp)}</b><span>${at === l.length - 1 ? 'Latest launch' : 'Earlier launch'}, ${s.est ? 'about ' : ''}${new Date(s.t).toLocaleString('en-US', { ...(new Date(s.t).toDateString() === new Date().toDateString() ? {} : { month: 'short', day: 'numeric' }), hour: 'numeric', minute: '2-digit', second: s.est ? undefined : '2-digit' })}</span></div><button data-rp="1" aria-label="Launch after"${at < l.length - 1 ? '' : ' disabled'}>›</button></div>`;
-    if (!x) { const w = wait && Date.now() - wait < 2500 && at === l.length - 1; if (w && !b.need) return `<div class="panel" id="rpTop">${quick(null, b, l, W)}${head}${sum(null, b)}</div>`; return `<div class="panel" id="rpTop">${head}<p class="scnote" style="text-align:center">${w ? 'Reading your pull…' : !s.curve || !s.curve.length ? 'This one has no speed curve, so it can’t be broken down. Curves only come while the app is connected.' : 'The sensor reading on this one is too patchy to break down. If that keeps happening, check the Battle Pass is clicked on tight.'}</p>${snd}</div>`; }
+    if (!x) { const w = wait && Date.now() - wait < 2500 && at === l.length - 1; if (w && !b.need) return `<div class="panel" id="rpTop">${quick(null, b, l, W)}${head}${sum(null, b)}</div>`; return `<div class="panel" id="rpTop">${head}<p class="scnote" style="text-align:center">${w ? 'Reading your pull…' : s.half ? `The Battle Pass missed your pull here and timed the string winding back, so this number is too low.${s.about ? ` Your pull got to about <b>${fmt(s.about)}</b>.` : ''} It’s left out of your averages. Next time, load the Bey and wait for <b>Ready</b>.` : s.late ? 'This number is right, but the Battle Pass missed the first turns, so the pull can’t be broken down. Load the Bey and wait for <b>Ready</b>.' : !s.curve || !s.curve.length ? 'This one has no speed curve, so it can’t be broken down. Curves only come while the app is connected.' : 'The sensor reading on this one is too patchy to break down. If that keeps happening, check the Battle Pass is clicked on tight.'}</p>${snd}</div>`; }
     const v = verdict(x, b), tot = b.need ? 0 : x.top - b.top, gone = s.sp > x.top * 1.04;
     const tiles = [tile('Pull length', `${x.turns} turn${x.turns > 1 ? 's' : ''}`, x.turns >= b.full ? 'All the way ✓' : x.turns === b.full - 1 ? 'Just short of your full ' + b.full : `Stopped early. Full is ${b.full}`, x.turns <= b.full - 2 ? 'no' : ''), tile('Pull time', Math.round(x.ms) + ' ms', b.need ? 'Estimated' : `Your best pulls: ${Math.round(b.ms)} ms`), tile('Acceleration', '+' + Math.round(x.rate), b.need ? 'RPM each millisecond' : `RPM each ms. Best pulls: +${Math.round(b.rate)}`), tile('Smoothness', x.dips.length ? `${x.dips.length} hitch${x.dips.length > 1 ? 'es' : ''}` : 'Smooth', x.dips.length ? 'Speed dipped at turn ' + x.dips.join(', ') : 'No dips in speed', x.dips.length ? 'no' : ''), s.hold ? tile('Loaded for', s.hold + ' s', 'From clicking the Bey in to launch') : '', tile('Rank', beat >= 50 ? `Top ${Math.max(1, 100 - beat)}%` : `Beat ${beat}%`, `Of your last ${recent.length} launches`)].join('');
     return `<div class="panel" id="rpTop">${quick(x, b, l, W, on && performance.now() - lit.t < 3000 && !lit.drawn && (lit.drawn = true))}${head}${sum(x, b)}<div class="rpv ${v.k === 'good' ? 'good' : ''}"><b>${v.t}</b><p>${v.d}</p></div>${watch(v, x, b)}${snd}</div>
@@ -138,7 +141,7 @@
   }
   function render() {
     const el = $('rpBox'); if (!el || !open()) return; const l = mine(), up = LL().connected(), b = best(), W = Math.max(260, Math.min(760, el.clientWidth - 34));
-    const bar = `<div class="rpbar"><span class="${up ? 'ok' : 'off'}"><i></i>${up ? 'Connected. Load and rip.' : 'Not connected'}</span>${up ? '' : '<button class="small" data-rp="conn">Connect</button>'}</div>`;
+    const bar = `<div class="rpbar"><span class="${up ? 'ok' : 'off'}"><i></i>${up ? `<b id="rpRdy" role="status">${readyText()}</b>` : 'Not connected'}</span>${up ? '' : '<button class="small" data-rp="conn">Connect</button>'}</div>`;
     const snd = `<div class="rpbar rpsnd"><button class="small" data-rp="voice" aria-pressed="${coach()}">${coach() ? 'Coach voice on' : 'Coach voice off'}</button><button class="small" data-rp="music" aria-pressed="${music()}">${music() ? 'Music on' : 'Music off'}</button></div>`;
     queueMicrotask(() => { if (!window.LLFix) return; LLFix.mount(el); const n = $('rpNum'); if (n && lit && performance.now() - lit.t < 640) LLFix.count(n, LL().shots.find(s => s.id === lit.id).sp, lit.t); });
     el.innerHTML = bar + (l.length ? onePanel(l, W, b, snd) + areas(l, b) + '<div class="panel"><h2>What this can and can’t see</h2><p class="scnote" style="margin:0">It sees how fast the launcher turns through your pull, how long you pulled and when. It can’t see your launch angle, your stance or where the Bey lands. Use the Aim trainer for those. Pull time is an estimate.</p></div>' : '<div class="panel"><p class="mute" style="margin:0">Connect your Battle Pass, load a Bey and rip. Each launch gets broken down here.</p>' + snd + '</div>');

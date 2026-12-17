@@ -41,7 +41,7 @@
   const times = () => cfg().zentimes !== false, clock = (s, sec) => (s.est ? 'about ' : '') + new Date(s.t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', ...(sec && !s.est ? { second: '2-digit' } : {}) });
   let shown = '', latest = null;
   function list(fresh) {
-    if (!on()) return; const el = $('znList'), all = LL().shots.filter(s => !s.warm && !s.bad && s.player !== 2 && s.sp > 0), l = []; for (let i = all.length - 1; i >= 0 && l.length < 60; i--) { if (l.length ? l[l.length - 1].t - all[i].t > 9e5 : Date.now() - all[i].t > 9e5 && !got.length) break; l.push(all[i]); }
+    if (!on()) return; const el = $('znList'), all = LL().shots.filter(s => !s.warm && !s.bad && !s.half && s.player !== 2 && s.sp > 0), l = []; for (let i = all.length - 1; i >= 0 && l.length < 60; i--) { if (l.length ? l[l.length - 1].t - all[i].t > 9e5 : Date.now() - all[i].t > 9e5 && !got.length) break; l.push(all[i]); }
     const best = Math.max(...l.map(s => s.sp)), prev = got.length && l[0] && l[0].sp === got[got.length - 1] ? l.slice(1) : l, wide = innerHeight <= 480;
     const tl = $('znTime'), low = $('znNum').offsetTop + $('znNum').offsetHeight, tt = times() && got.length && latest ? clock(latest, true) : ''; tl.style.top = low + (wide ? 4 : 10) + 'px'; if (tl.textContent !== tt) tl.textContent = tt;
     let n = Math.max(2, Math.min(5, Math.floor(innerWidth / (times() ? 165 : 130)))); if (!wide) { const a = low + (tt ? 40 : 14), b = $('znConn').offsetTop - 14; el.style.top = a + 'px'; n = Math.max(0, Math.min(6, Math.floor((b - a) / 30))); }
