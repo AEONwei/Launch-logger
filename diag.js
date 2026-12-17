@@ -115,6 +115,6 @@
     else if (k === 'copy') { const t = report(); try { await navigator.clipboard.writeText(t); LL().toast('Copied. Paste it into the chat with Claude.'); } catch (x) { const o = $('dgOut'); o.hidden = false; o.value = t; o.select(); LL().toast('Select all and copy the text below.'); } }
   });
   $('dgBox').addEventListener('change', e => { if (e.target.id === 'dgAwake') { LL().cfg.keepAwake = e.target.checked; LL().saveCfg(); LL().toast(e.target.checked ? 'Keep awake is on' : 'Keep awake is off'); } });
-  window.LLDiag = { render, onDrop, onLaunch, T, get run() { return run; }, get ping() { return ping; } };
+  window.LLDiag = { render, report, onDrop, onLaunch, T, get run() { return run; }, get ping() { return ping; } };
   render();
 })();

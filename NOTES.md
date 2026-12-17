@@ -111,6 +111,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-17, Claude, v91: `export.js` puts an export icon on every page (inside the tap controls in Zen, hidden during a fight). Copies `{ll:1, shots, diag, aim, games}` for launches not in `ll_sent`; tapping again with nothing new recopies the last batch. Main log import ignores the extra fields.
 - 2026-12-17, Claude, v90: a live launch over 10,000 with fewer than 5 curve readings is a misread (first case: 13,686 with 2 readings, Dec 17). Of 1,565 saved launches this marks only that one new.
 - 2026-12-17, Claude, v89: `cfg.music` now covers Zen mode too and has switches in the RPM trainer, Settings and the music meter. It never changes the voice. Picking a Zen track turns it back on. RPM trainer order is now graph, number, difference; sound buttons sit under the launch panel.
 - 2026-12-17, Claude, v88: the comparison graph sits right under the number in the RPM trainer (`quick()`, choice in `cfg.rpmVs`), and a new launch scrolls it into view.
