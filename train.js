@@ -65,8 +65,8 @@
     const c = count(), cap = cfg().cap || 100; if (cfg().restOff) return;
     const said = store('ll_rest') || {}, d = dayOf(Date.now()); if (said.d !== d) { said.d = d; said.k = ''; }
     const k = c.real >= cap * 1.5 ? 'stop' : c.real >= cap ? 'cap' : c.real >= cap * .8 ? 'near' : '';
-    if (k && k !== said.k) { said.k = k; store('ll_rest', said); const m = { near: `${cap - c.real} launches left today`, cap: `That's ${c.real} launches. You've reached today's limit`, stop: `${c.real} launches today. Time to stop and rest your shoulder` }[k]; setTimeout(() => { LL().toast(m); LL().say(m); }, 3200); return; }
-    if (list.length && list.length % 40 === 0) setTimeout(() => { LL().toast('40 launches. Take two minutes and shake out your arm'); LL().say('Forty launches. Take two minutes.'); }, 3200);
+    if (k && k !== said.k) { said.k = k; store('ll_rest', said); const m = { near: `${cap - c.real} launches left today`, cap: `That's ${c.real} launches. You've reached today's limit`, stop: `${c.real} launches today. Time to stop and rest your arm` }[k]; setTimeout(() => { LL().toast(m); LL().say(m); }, 3200); return; }
+    if (list.length && list.length % 40 === 0 && c.real % 100 > 2) setTimeout(() => { LL().toast('40 launches. Take two minutes and shake out your arm'); LL().say('Forty launches. Take two minutes.'); }, 3200);
   }
 
   /* ---------- pace: a quiet cue when it's a good time to go again ---------- */

@@ -17,7 +17,7 @@
   }
   function text(l) {
     const days = new Set(l.map(s => s.day)), o = { ll: 1, v: ($('verTag') || document.querySelector('.verTag') || {}).textContent, page: page(), at: Date.now(), shots: l.map(({ raw, ...s }) => s) };
-    o.diag = part(() => LLDiag.report()); o.aim = part(() => LLAim.read().filter(x => !x.t || days.has(new Date(x.t).toLocaleDateString('en-CA')))); o.games = part(() => LLTour.games().filter(g => !g.t || days.has(new Date(g.t).toLocaleDateString('en-CA'))));
+    o.diag = part(() => LLDiag.report()); o.checks = part(() => LLCheck.read().filter(c => days.has(c.d))); o.aim = part(() => LLAim.read().filter(x => !x.t || days.has(new Date(x.t).toLocaleDateString('en-CA')))); o.games = part(() => LLTour.games().filter(g => !g.t || days.has(new Date(g.t).toLocaleDateString('en-CA'))));
     return JSON.stringify(o);
   }
   function mark(p) { if (read('ll_expfrom', null) === null) keep('ll_expfrom', read('ll_sent', []).length ? 0 : new Date().setHours(0, 0, 0, 0)); const ids = p.l.map(s => s.id); if (!ids.length || p.again) return; keep('ll_sent', [...new Set(read('ll_sent', []).concat(ids))]); keep('ll_lastsent', ids); const i = $('sendInfo'); if (i) i.textContent = 'Everything new has been copied.'; }
