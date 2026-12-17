@@ -105,6 +105,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-17, Claude, v86: RPM trainer gets Road to 15,000 (`road()` in `rpm.js`). The target line is a model: the average shape of the player's top tenth scaled to the target (`cfg.rpmTarget`), not a recording.
 - 2026-12-17, Claude, v85: `rpm.js` adds the RPM trainer (`tab-rpm`): four stages of a pull against your top tenth, a weak-spot check and 10-launch focus sets (`cfg.rpmFocus`). Live launches now save `hold`, the seconds the Bey was loaded.
 - 2026-12-17, Claude, v84: `dayreport.js` adds the Daily report (`tab-day`). On claude.ai, pasted-in records are stored one document per day in `days`. Recovered launches over 110% of the best curve-backed launch count as misreads.
 - 2026-12-16, Claude, v83: launch times in Zen mode (`cfg.zentimes`) and on Scores cards; `est` launches show an approximate time. `aim.js` adds the Aim trainer (`tab-aim`, saved in `ll_aim`).

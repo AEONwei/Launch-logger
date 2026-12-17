@@ -4,6 +4,7 @@
   const $ = id => document.getElementById(id), LL = () => window.LL;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const LOG = [
+    { v: 86, d: 'Dec 17, 2026', name: 'Road to 15,000', items: [['road', 'Your pull against a 15K pull', 'See a 15,000 line over your launch, how close each turn is, and what to fix first. Pick a nearer target too.', 'Training', 'rpm', '#rpBox']] },
     { v: 85, d: 'Dec 17, 2026', name: 'RPM trainer', items: [
       ['rpmtr', 'Break down one launch', 'Rip once and see your pull turn by turn over your best pulls, and where you lost RPM.', 'Training', 'rpm', '#rpBox'],
       ['rpmar', 'Where you can improve', 'Checks your last 20, 50 or 200 launches for weak spots, then trains one of them for 10 launches.', 'Training', 'rpm', '#rpAreas']] },
