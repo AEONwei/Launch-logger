@@ -4,6 +4,7 @@
   const $ = id => document.getElementById(id), LL = () => window.LL;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const LOG = [
+    { v: 96, d: 'Dec 17, 2026', name: 'Solo battle naming fix', items: [['solofix', 'Naming your Beyblades works', 'The name boxes no longer close when the keyboard opens. You can also tap a name you’ve used before.', 'Battle', 'solo', '#soBox']] },
     { v: 95, d: 'Dec 17, 2026', name: 'Solo battle', items: [['solob', 'Test two Beyblades by yourself', 'Your first launch goes to the first Beyblade and your second launch goes to the second. Tap who won. Over time you see whether the faster one really wins, and if good positioning beats RPM.', 'Battle', 'solo', '#soBox']] },
     { v: 94, d: 'Dec 17, 2026', name: '1,000 a day, arm check-ins', items: [['cap1000', 'Daily limit is now 1,000', 'Change it any time in Settings.', 'App', 'settings', '#sCap'], ['armck', 'Arm check-ins', 'Every 100 launches a card asks how your arm feels. Tap Good, A little tired or Sore. Tired times a 10-minute break. Sore reminds you to stop. Your answers show in the Daily report.', 'Training', 'settings', '#sCheck']] },
     { v: 93, d: 'Dec 17, 2026', name: 'Best launches', items: [['bestl', 'Review your best launches', 'See your top 5, 10 or 15 of any day on one graph, each in its own color. Tap a line for its time and numbers. Under that: what’s good, what holds you back, trends and what to work on.', 'Training', 'best', '#blBox']] },
