@@ -27,6 +27,7 @@ Grei owns this app. Claude and ChatGPT both help with it and leave each other no
 | `train.js` | Training helpers, daily quest, ghost race, leaderboard. Works from saved launches |
 | `ready.js` | Match day warm-up |
 | `zen.js` | Zen mode |
+| `fix.js` | Slow-motion pull diagrams and the light on new numbers |
 | `rpm.js` | RPM trainer: one launch broken into stages, weak spots, focus sets |
 | `dayreport.js` | Daily report: trends, what went well, what held back, what to work on |
 | `aim.js` | Aim trainer: angle, position, timing and how each launch went |
@@ -106,6 +107,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-17, Claude, v87: `fix.js` adds the slow-motion pull diagrams (`LLFix.html(k)`, `LLFix.replay`) and the light on new numbers (`.lit`). Both respect Calm mode and reduced motion.
 - 2026-12-17, Claude, v86: RPM trainer gets Road to 15,000 (`road()` in `rpm.js`). The target line is a model: the average shape of the player's top tenth scaled to the target (`cfg.rpmTarget`), not a recording.
 - 2026-12-17, Claude, v85: `rpm.js` adds the RPM trainer (`tab-rpm`): four stages of a pull against your top tenth, a weak-spot check and 10-launch focus sets (`cfg.rpmFocus`). Live launches now save `hold`, the seconds the Bey was loaded.
 - 2026-12-17, Claude, v84: `dayreport.js` adds the Daily report (`tab-day`). On claude.ai, pasted-in records are stored one document per day in `days`. Recovered launches over 110% of the best curve-backed launch count as misreads.
