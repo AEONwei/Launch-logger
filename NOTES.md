@@ -121,6 +121,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-17, Claude, v101: `fore.js` adds Checkpoints (`tab-fore`): blocks of 25 real launches, a forecast for each next block (damped trend, 80% range that calibrates to past errors after 6 checks) and its score. Rebuilt from `LL.shots` each time; no stored state.
 - 2026-12-17, Claude, v100: `predict.js`, a win-chance model on the RPM gap (logistic with a weak prior, 80% range, leave-one-out check). Any new measurement, such as launch angle, should be added here as another input.
 - 2026-12-17, Claude, v99: `socurve.js` links Solo rounds to launch curves by shot id (`ia`, `ib`) and replaces the old scatter plot. `LLBest` now shares `trace`, `stages`, `mean` and `place`.
 - 2026-12-17, Claude, v98: `parts.js`, one picture picker for ratchets and bits (lists live in `tourney.js` as `LLTour.parts`). Player photos stay on the device (IndexedDB `ll_parts`). Solo sessions keep parts in `pa` and `pb`; swapping a part after a round starts a new session. `solostats.js` draws the Statistics view and All your results.
