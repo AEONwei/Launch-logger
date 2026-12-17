@@ -117,6 +117,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-17, Claude, v97: `link.js`, a Connect button on every screen while the Battle Pass is off (not on Practice or Zen, which have their own). Any `[data-link]` button in a page does the same. Never press `#btnConnect` while connected, because it ends the session.
 - 2026-12-17, Claude, v96: the phone keyboard fires `resize`, which redrew Solo battle and destroyed the focused field. Redraw only on a width change, and never while a text field in the page has focus. Do the same on any new page with inputs.
 - 2026-12-17, Claude, v95: `solo.js`, Solo battle (tab `solo`, stored in `ll_solo`, or `solo/<id>` docs in claude.ai). Launch 1 is the first Beyblade, launch 2 the second. Launches are tagged with the Beyblade name and `solo`; ones marked Position also get `easy` and stay out of Daily report, Scores and Match day averages. Curves that arrive with the number are now checked for missed pulls straight away.
 - 2026-12-17, Claude, v94: daily limit moves to 1,000 once at Grei's request (`capTo1000`, flag `cfg.cap1k`; new people keep 200). `check.js` asks how the arm feels every `cfg.checkEvery` launches (100; 0 is off). State in `ll_checkst`, answers in `ll_checks`.
