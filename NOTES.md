@@ -119,6 +119,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-17, Claude, v99: `socurve.js` links Solo rounds to launch curves by shot id (`ia`, `ib`) and replaces the old scatter plot. `LLBest` now shares `trace`, `stages`, `mean` and `place`.
 - 2026-12-17, Claude, v98: `parts.js`, one picture picker for ratchets and bits (lists live in `tourney.js` as `LLTour.parts`). Player photos stay on the device (IndexedDB `ll_parts`). Solo sessions keep parts in `pa` and `pb`; swapping a part after a round starts a new session. `solostats.js` draws the Statistics view and All your results.
 - 2026-12-17, Claude, v97: `link.js`, a Connect button on every screen while the Battle Pass is off (not on Practice or Zen, which have their own). Any `[data-link]` button in a page does the same. Never press `#btnConnect` while connected, because it ends the session.
 - 2026-12-17, Claude, v96: the phone keyboard fires `resize`, which redrew Solo battle and destroyed the focused field. Redraw only on a width change, and never while a text field in the page has focus. Do the same on any new page with inputs.

@@ -92,5 +92,5 @@
   });
   box.addEventListener('change', e => { if (e.target.id === 'blSet') { set = +e.target.value; pick = null; render(); } });
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 150); });
-  window.LLBest = { render, open(k) { day = k || null; set = -1; pick = null; LL().go('best'); }, data, learn };
+  window.LLBest = { render, open(k) { day = k || null; set = -1; pick = null; LL().go('best'); }, data, learn, trace, stages, mean, place };
 })();
