@@ -113,8 +113,10 @@
   const muted = () => !!(window.LL && LL.cfg && LL.cfg.mute);
   let dk = null; // turns the music down for a moment so a spoken number is easy to hear
   function duck(ms) { if (!dk || !ctx) return; const t = ctx.currentTime, g = dk.gain; g.cancelScheduledValues(t); g.setTargetAtTime(.3, t, .06); g.setTargetAtTime(1, t + ms / 1000, .35); }
+  let woke = 0; // when a tap last had to wake the audio
   function unlock() {
     if (muted()) return; // muted means the app holds no audio at all, so calls and other apps aren't interrupted
+    if (!ctx || ctx.state !== 'running') woke = Date.now();
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     try { if (!keep) { keep = new Audio(silentWav()); keep.loop = true; keep.setAttribute('playsinline', ''); } if (keep.paused) keep.play().catch(() => {}); } catch (e) {}
     try {
@@ -128,12 +130,12 @@
     label();
   }
   ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, unlock, { capture: true }));
-  function label() { meterText(); const b = $('bMusic'); if (!b) return; b.textContent = !on() ? '♪ Music off' : ctx && ctx.state === 'running' ? '♪ Music on' : '♪ Tap to start'; }
+  function label() { meterText(); const c = $('sMusic'); if (c) c.checked = on(); const r = document.querySelector('[data-rp=music]'); if (r) { r.textContent = on() ? 'Music on' : 'Music off'; r.setAttribute('aria-pressed', on()); } const b = $('bMusic'); if (!b) return; b.textContent = !on() ? '♪ Music off' : ctx && ctx.state === 'running' ? '♪ Music on' : '♪ Tap to start'; }
   setInterval(label, 1000);
 
   /* ---------- what should be playing ---------- */
   function desired() {
-    if (window.LLZen && LLZen.on()) return muted() ? null : LLZen.track(); // Zen mode has its own sound choice
+    if (window.LLZen && LLZen.on()) return on() ? LLZen.track() : null; // Zen mode picks the track, the music switch decides if it plays
     if (!on()) return null;
     const vis = id => { const s = $('tab-' + id); return s && !s.hidden; };
     if (vis('home')) return 'title';
@@ -159,15 +161,15 @@
     else if (!ctx || ctx.state !== 'running') { t = 'Tap to start'; dead = true; }
     else if (cur) t = NAMES[cur.name] || 'Playing';
     else t = want === null ? 'Quiet here' : 'Starting…';
-    mt.textContent = '♪ ' + t; box.classList.toggle('dead', dead);
+    mt.textContent = '♪ ' + t; box.setAttribute('aria-label', on() ? 'Music is on. Turn it off' : 'Music is off. Turn it on'); box.setAttribute('aria-pressed', on()); box.classList.toggle('dead', dead);
   }
   const fd = new Uint8Array(32);
   (function draw() { requestAnimationFrame(draw); mc.clearRect(0, 0, 84, 36);
     if (an) an.getByteFrequencyData(fd); else fd.fill(0);
     for (let i = 0; i < 8; i++) { const v = (fd[i * 2 + 1] + fd[i * 2 + 2]) / 510, h = 3 + v * 30;
       mc.fillStyle = v > .02 ? ['#3fd1a8', '#5bb8c9', '#7a5cff', '#a46cf0', '#ff6fd8', '#ff6fd8', '#a46cf0', '#7a5cff'][i] : '#4a3a36'; mc.fillRect(2 + i * 10, 34 - h, 7, h); } })();
-  // tap the meter: wake audio and play the victory flourish as a sound check, wherever you are
-  box.addEventListener('click', () => { unlock(); if (!on()) { LL.cfg.music = true; LL.saveCfg(); } setTimeout(() => { if (ctx && ctx.state === 'running') { hold = Date.now() + 3500; play('win'); want = undefined; } meterText(); }, 120); });
+  // tap the meter: music on or off. The voice and beeps stay as they are.
+  box.addEventListener('click', () => { if (on() && Date.now() - woke < 900) { want = undefined; return; } const o = LLMusic.toggle(); LL.toast(o ? 'Music on' : 'Music off. Voice stays on.'); if (o) setTimeout(() => { if (ctx && ctx.state === 'running' && !desired()) { hold = Date.now() + 3500; play('win'); want = undefined; } meterText(); }, 120); });
   setInterval(meterText, 500);
   function zone(on) { if (!zf || on === zOn) return; zOn = on; zf.frequency.setTargetAtTime(on ? 650 : 20000, ctx.currentTime, .25); }
   window.LLMusic = { duck, now: () => cur && cur.name, boss(n) { bossPh = n; }, zone, bowl() { if (ctx && ctx.state === 'running' && !muted()) V.bowl(64, ctx.currentTime + .02); }, mute() { if (muted()) { stop(); want = null; if (ctx) ctx.suspend().catch(() => {}); if (keep) keep.pause(); try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) {} } else { want = undefined; unlock(); } label(); }, toggle() { if (LL.cfg.mute) { LL.cfg.music = true; LL.setMute(false); return true; } LL.cfg.music = !on(); LL.saveCfg(); if (!on()) { stop(); want = null; } else { want = undefined; unlock(); } label(); return on(); }, on, label };

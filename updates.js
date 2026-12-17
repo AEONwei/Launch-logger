@@ -4,6 +4,7 @@
   const $ = id => document.getElementById(id), LL = () => window.LL;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const LOG = [
+    { v: 89, d: 'Dec 17, 2026', name: 'Graph on top, music switch', items: [['graphtop', 'Graph above the number', 'The comparison graph is now the first thing you see in the RPM trainer. Your number sits right under it.', 'Training', 'rpm', '#rpTop'], ['musicsw', 'Music off, voice on', 'One switch turns off the background music everywhere and leaves the coach voice alone. Find it in the RPM trainer, in Settings, or tap the small music meter.', 'App', 'rpm', '#rpBox']] },
     { v: 88, d: 'Dec 17, 2026', name: 'Graph under the number', items: [['graphup', 'See the comparison right away', 'Your pull is drawn right under the RPM after each launch. Switch between your best and your target.', 'Training', 'rpm', '#rpBox']] },
     { v: 87, d: 'Dec 17, 2026', name: 'Watch the fix', items: [
       ['watch', 'See how to do each fix', 'A slow-motion drawing shows what to avoid and what to do, with three steps. Or watch your own pull next to your best.', 'Training', 'rpm', '#rpBox'],

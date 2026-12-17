@@ -6,7 +6,7 @@
   const fmt = n => Math.round(n).toLocaleString('en-US');
   let from = 'home', got = [], hide = 0, live = false;
   const on = () => { const e = $('tab-zen'); return !!(e && !e.hidden); };
-  const sound = () => ['zen', 'lock', 'off'].includes(cfg().zen) ? cfg().zen : 'zen';
+  const sound = () => cfg().music === false ? 'off' : ['zen', 'lock', 'off'].includes(cfg().zen) ? cfg().zen : 'zen'; // the app's music switch covers Zen too
   // The connection light is always on screen: green Connected, amber while trying, red ring Disconnected with a Connect button
   let was = null;
   function link() {
@@ -75,7 +75,7 @@
     if (k === 'voice') { const was = voice() && !cfg().mute; cfg().zenvoice = !was; LL().saveCfg(); if (was) hush(); else { if (cfg().mute) LL().setMute(false); LL().sayZen('Voice on'); } mood(); controls(); return; }
     if (k === 'times') { cfg().zentimes = !times(); LL().saveCfg(); mood(); list(); controls(); return; }
     if (k === 'fx') { cfg().zenfx = cfg().zenfx === false; LL().saveCfg(); mood(); controls(); return; }
-    cfg().zen = k; LL().saveCfg(); if (k !== 'off' && cfg().mute) LL().setMute(false); mood(); controls();
+    cfg().zen = k; if (k !== 'off') cfg().music = true; LL().saveCfg(); if (k !== 'off' && cfg().mute) LL().setMute(false); mood(); controls();
   });
   document.addEventListener('click', e => { const b = e.target.closest('[data-go=zen]'); if (b) { const s = b.closest('section'); from = s ? s.id.replace('tab-', '') : 'home'; prime(); if (!b.closest('.home')) LL().go('zen'); } }, true);
   document.addEventListener('keydown', e => { if (on() && e.key === 'Escape') LL().go(from); });
