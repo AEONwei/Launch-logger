@@ -108,6 +108,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-17, Claude, v88: the comparison graph sits right under the number in the RPM trainer (`quick()`, choice in `cfg.rpmVs`), and a new launch scrolls it into view.
 - 2026-12-17, Claude, v87: `fix.js` adds the slow-motion pull diagrams (`LLFix.html(k)`, `LLFix.replay`) and the light on new numbers (`.lit`). Both respect Calm mode and reduced motion.
 - 2026-12-17, Claude, v86: RPM trainer gets Road to 15,000 (`road()` in `rpm.js`). The target line is a model: the average shape of the player's top tenth scaled to the target (`cfg.rpmTarget`), not a recording.
 - 2026-12-17, Claude, v85: `rpm.js` adds the RPM trainer (`tab-rpm`): four stages of a pull against your top tenth, a weak-spot check and 10-launch focus sets (`cfg.rpmFocus`). Live launches now save `hold`, the seconds the Bey was loaded.
