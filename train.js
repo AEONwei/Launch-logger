@@ -72,7 +72,7 @@
   /* ---------- pace: a quiet cue when it's a good time to go again ---------- */
   let paceAt = 0, paceMs = 0, paceRang = true;
   const paceSecs = () => cfg().pace == null ? 6 : +cfg().pace;
-  const quiet = () => !!(window.LLTour && LLTour.quiet && LLTour.quiet());
+  const quiet = () => !!(window.LLTour && LLTour.quiet && LLTour.quiet()) || !!(window.LLSolo && LLSolo.on());
   function pace() { if (!paceSecs() || tabOn('online') || (tabOn('battle') && window.LLBattle && ['rush', 'rhythm'].includes(LLBattle.mode()))) { paceMs = 0; document.querySelectorAll('.tkring').forEach(e => e.classList.add('idle')); return; } paceAt = performance.now(); paceMs = paceSecs() * 1000; paceRang = false; }
   (function ring() {
     requestAnimationFrame(ring); if (!paceMs) return; const k = Math.min(1, (performance.now() - paceAt) / paceMs);

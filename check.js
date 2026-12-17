@@ -8,7 +8,7 @@
   let st = null, due = 0, showAt = 0, askedAt = 0, brk = 0;
   function state(n) { if (!st) st = get('ll_checkst', null); if (!st || st.d !== dayK()) { const e = every() || 100; st = { d: dayK(), next: (Math.floor(Math.max(0, n - 1) / e) + 1) * e, sore: 0 }; due = 0; hide(); save(); } return st; }
   const save = () => put('ll_checkst', st);
-  const busy = () => { try { return !!(window.LLTour && LLTour.quiet && LLTour.quiet()) || !!(window.LLReady && LLReady.on()) || document.querySelector('#tab-battle.infight:not([hidden])') != null || !$('tab-online').hidden; } catch (e) { return false; } };
+  const busy = () => { try { return !!(window.LLTour && LLTour.quiet && LLTour.quiet()) || !!(window.LLReady && LLReady.on()) || !!(window.LLSolo && LLSolo.mid()) || document.querySelector('#tab-battle.infight:not([hidden])') != null || !$('tab-online').hidden; } catch (e) { return false; } };
   function speak(t) { const z = document.body.classList.contains('zenning'); if (z) { if (LL().cfg.zenvoice !== false) LL().sayZen(t); } else LL().say(t); }
 
   function onLaunch(s) {
