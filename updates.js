@@ -4,6 +4,9 @@
   const $ = id => document.getElementById(id), LL = () => window.LL;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const LOG = [
+    { v: 85, d: 'Dec 17, 2026', name: 'RPM trainer', items: [
+      ['rpmtr', 'Break down one launch', 'Rip once and see your pull turn by turn over your best pulls, and where you lost RPM.', 'Training', 'rpm', '#rpBox'],
+      ['rpmar', 'Where you can improve', 'Checks your last 20, 50 or 200 launches for weak spots, then trains one of them for 10 launches.', 'Training', 'rpm', '#rpAreas']] },
     { v: 84, d: 'Dec 17, 2026', name: 'Daily report', items: [
       ['dayrep', 'A report for every day', 'See trends, what went well, what held you back and what to work on. Pick any day with launches.', 'Training', 'day', '#dayBox'],
       ['cmpday', 'Compare days', 'See your best, best 25 and typical launch as lines over time, or lay up to three days on top of each other.', 'Training', 'day', '#dayBox'],

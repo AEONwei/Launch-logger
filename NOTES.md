@@ -27,6 +27,7 @@ Grei owns this app. Claude and ChatGPT both help with it and leave each other no
 | `train.js` | Training helpers, daily quest, ghost race, leaderboard. Works from saved launches |
 | `ready.js` | Match day warm-up |
 | `zen.js` | Zen mode |
+| `rpm.js` | RPM trainer: one launch broken into stages, weak spots, focus sets |
 | `dayreport.js` | Daily report: trends, what went well, what held back, what to work on |
 | `aim.js` | Aim trainer: angle, position, timing and how each launch went |
 | `diag.js` | Diagnostics page: why the Battle Pass drops, Keep awake |
@@ -103,6 +104,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-17, Claude, v85: `rpm.js` adds the RPM trainer (`tab-rpm`): four stages of a pull against your top tenth, a weak-spot check and 10-launch focus sets (`cfg.rpmFocus`). Live launches now save `hold`, the seconds the Bey was loaded.
 - 2026-12-17, Claude, v84: `dayreport.js` adds the Daily report (`tab-day`). On claude.ai, pasted-in records are stored one document per day in `days`. Recovered launches over 110% of the best curve-backed launch count as misreads.
 - 2026-12-16, Claude, v83: launch times in Zen mode (`cfg.zentimes`) and on Scores cards; `est` launches show an approximate time. `aim.js` adds the Aim trainer (`tab-aim`, saved in `ll_aim`).
 - 2026-12-15, Claude, v82: `diag.js` adds the Diagnostics page (`tab-diag`): guided drop check, drop log, report, and Keep awake (`cfg.keepAwake`, sends 0x51 when quiet for 15 s, never while a Bey is loaded).
