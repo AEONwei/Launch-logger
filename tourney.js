@@ -129,7 +129,7 @@
   }
   function results() {
     const k = sheet.k, q = sheet.q.trim().toLowerCase(), b = target()[sheet.i], list = PARTS[k], hit = p => !q || p.n.toLowerCase().includes(q) || p.alt.toLowerCase().includes(q) || (p.n + p.alt).toLowerCase().replace(/[^a-z0-9]/g, '').includes(q.replace(/[^a-z0-9]/g, ''));
-    const recent = usedBefore(k, sheet.who, nm(b)), first = [...new Set([...recent, ...(k === 'b' && sheet.who === 'me' ? D.mine : [])])], pick = (n, alt, left) => `<button class="tpk${b[k] === n ? ' on' : ''}" data-a="part1" data-v="${esc(n)}"><b>${esc(n)}</b>${alt ? `<small>${esc(alt)}</small>` : ''}${left ? '<small>Left spin</small>' : ''}</button>`;
+    const recent = usedBefore(k, sheet.who, nm(b)), first = [...new Set([...recent, ...(k === 'b' && sheet.who === 'me' ? D.mine : [])])], pick = (n, alt, left) => `<button class="tpk${b[k] === n ? ' on' : ''}" data-a="part1" data-v="${esc(n)}">${k !== 'b' && window.LLParts ? `<span class="pim">${LLParts.art(k, n)}</span>` : ''}<b>${esc(n)}</b>${alt ? `<small>${esc(alt)}</small>` : ''}${left ? '<small>Left spin</small>' : ''}</button>`;
     const top = first.map(n => list.find(p => p.n === n) || { n, alt: '' }).filter(hit), rest = list.filter(p => hit(p) && !first.includes(p.n)), exact = list.concat(top).some(p => p.n.toLowerCase() === q || (k === 'b' && p.alt.toLowerCase() === q));
     if (k === 't' && q) rest.sort((x, y) => (y.n.toLowerCase() === q) - (x.n.toLowerCase() === q));
     $('tnRes').innerHTML = (top.length ? `<div class="tnl">${sheet.who === 'me' && k === 'b' ? 'My beys' : 'Used before'}</div><div class="tpks">${top.map(p => pick(p.n, p.alt, p.left)).join('')}</div>` : '') + (rest.length ? `<div class="tnl">All ${PNAME[k]}s</div><div class="tpks">${rest.map(p => pick(p.n, p.alt, p.left)).join('')}</div>` : '') + (q && !exact ? `<button class="small" data-a="part1" data-v="${esc(sheet.q.trim().slice(0, 40))}" style="margin-top:10px">Use “${esc(sheet.q.trim().slice(0, 40))}”</button>` : '') + (k !== 'b' && b[k] ? `<button class="small" data-a="part1" data-v="" style="margin-top:10px">Clear ${PNAME[k]}</button>` : '');
@@ -207,7 +207,7 @@
     point(w, f) { const l = quickLast(); if (!l || over(l.m)) return; const used = new Set(D.tours.flatMap(t => t.matches.flatMap(m => m.rounds.map(r => r.shot)))), s = f === 'pen' ? null : LL().shots.filter(x => !x.warm && !x.bad && x.player !== 2 && x.sp > 0 && x.t >= l.m.t - 18e4 && Date.now() - x.t < 3e5).pop(), ok = s && !used.has(s.id); l.m.rounds.push({ m: 0, o: 0, w, f, rpm: ok ? s.sp : null, orpm: null, shot: ok ? s.id : null, t2: Date.now() }); save(l.t); },
     undo() { const l = quickLast(); if (l && l.m.rounds.pop()) save(l.t); }, remove() { const l = quickLast(); if (l) { l.t.matches = l.t.matches.filter(m => m !== l.m); save(l.t); } }
   };
-  window.LLTour = { games, quick, render, useDb,
+  window.LLTour = { parts: { r: RATS, t: BITS }, games, quick, render, useDb,
     // a real launch fills in this round's RPM; nothing is spoken or counted down during a match, since the judge calls it
     onLaunch(s) { if (!inMatch() || s.warm || s.player === 2) return; readRpm(); live.rpm = s.sp; live.shot = s.id; live.src = `From your Battle Pass: ${fmt(s.sp)} RPM. Now tap how the round ended.`; const a = document.activeElement; if (a && a.id === 'tnRpm') a.blur(); const i = $('tnRpm'); if (i) { i.value = s.sp; $('tnSrc').textContent = live.src; i.classList.remove('got'); void i.offsetWidth; i.classList.add('got'); } },
     quiet: inMatch };
