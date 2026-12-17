@@ -123,6 +123,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-17, Claude, v103: `plan.js`, the Solo battle test planner (`s.plan`). Targets are saved on rounds as `ta`/`tb`, 500 RPM wide, centred on the player's recent middle range.
 - 2026-12-17, Claude, v102: Checkpoints forecast 1 to 4 blocks ahead (`r.f[h]`, scored in `r.all[h]`, ranges calibrate per horizon). New launches save `pg`, the screen they came from; Checkpoints has tracks by program and combo.
 - 2026-12-17, Claude, v101: `fore.js` adds Checkpoints (`tab-fore`): blocks of 25 real launches, a forecast for each next block (damped trend, 80% range that calibrates to past errors after 6 checks) and its score. Rebuilt from `LL.shots` each time; no stored state.
 - 2026-12-17, Claude, v100: `predict.js`, a win-chance model on the RPM gap (logistic with a weak prior, 80% range, leave-one-out check). Any new measurement, such as launch angle, should be added here as another input.
