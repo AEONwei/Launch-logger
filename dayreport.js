@@ -1,0 +1,135 @@
+/* Daily report: every launch from one day, what the numbers say, what went well, what held you back and what to work on.
+   Everything is worked out from the saved launches. Power words only use launches that have a speed curve behind them. */
+(() => {
+  const $ = id => document.getElementById(id), LL = () => window.LL, fmt = n => Math.round(n).toLocaleString('en-US');
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0, q = (a, p) => { const s = [...a].sort((x, y) => x - y), i = (s.length - 1) * p, k = Math.floor(i); return s.length ? s[k] + ((s[k + 1] ?? s[k]) - s[k]) * (i - k) : 0; }, med = a => q(a, .5);
+  const clock = t => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  const D = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); }, name = (k, o = { weekday: 'long', month: 'long', day: 'numeric' }) => D(k).toLocaleDateString('en-US', o), short = k => name(k, { month: 'short', day: 'numeric' });
+  const BREAK = 15 * 60e3, LOW = 3000, all = () => LL().shots.filter(s => s.player !== 2 && s.sp > 0), open = () => !$('tab-day').hidden;
+  let day = null, txt = '';
+
+  // one launch: the fastest speed that a neighbouring reading agrees with, how fast the pull began, and how long it built
+  const memo = new Map();
+  function look(s) {
+    if (!s.curve || !s.curve.length) return null; const key = s.id + s.curve.length; if (memo.has(key)) return memo.get(key);
+    const v = LL().speedOf(s.curve).filter(x => x > 0 && x <= s.sp * 1.03); let top = 0; v.forEach((x, i) => { if (x > top && [v[i - 1], v[i + 1]].some(y => y && Math.abs(y - x) / x <= .1)) top = x; });
+    const pk = v.indexOf(Math.max(...v)), r = v.length < 4 || !top ? null : { top, start: v[0] < v[pk] * .6 ? v[0] : null, len: pk + 1 }; memo.set(key, r); return r;
+  }
+  function sets(l) { const o = []; l.forEach(s => { const p = o[o.length - 1]; if (!p || s.t - p[p.length - 1].t > BREAK) o.push([s]); else p.push(s); }); return o; }
+  // compare the launches high in some measure with those low in it
+  function split(l, f) { const r = l.map(s => ({ s, k: look(s) })).filter(x => x.k && x.k[f] != null); if (r.length < 36) return null; r.sort((a, b) => a.k[f] - b.k[f]); const n = Math.floor(r.length / 3), lo = r.slice(0, n), hi = r.slice(-n), a = avg(lo.map(x => x.s.sp)), b = avg(hi.map(x => x.s.sp)); return { lo: a, hi: b, n, gain: b / a - 1, at: med(hi.map(x => x.k[f])), from: med(lo.map(x => x.k[f])) }; }
+
+  function study(k, A) {
+    const raw = A.filter(s => s.day === k), l = raw.filter(s => !s.bad && !s.warm), good = l.filter(s => s.sp >= LOW), v = good.map(s => s.sp); if (v.length < 5) return { k, n: l.length, few: true, l, raw };
+    const S = sets(l).map(x => ({ l: x, v: x.filter(s => s.sp >= LOW).map(s => s.sp), a: x[0].t, b: x[x.length - 1].t })).filter(x => x.v.length), big = S.filter(x => x.v.length >= 15), checked = good.map(s => ({ s, k: look(s) })).filter(x => x.k).sort((a, b) => b.k.top - a.k.top);
+    const nums = raw.filter(s => s.n != null).map(s => s.n), miss = nums.length ? Math.max(...nums) - Math.min(...nums) + 1 - new Set(nums).size : 0;
+    const r = { k, l, raw, n: l.length, v, med: med(v), avg: avg(v), lo: q(v, .25), hi: q(v, .75), S, big, miss: miss > 0 && miss < 3000 ? miss : 0, bad: raw.filter(s => s.bad).length, est: l.filter(s => s.est).length, low: l.length - good.length, curves: checked.length, best: checked[0] || null, high: Math.max(...v) };
+    r.peak = r.best && checked.length >= good.length * .5 ? r.best.k.top : r.high; r.checked = r.peak !== r.high || !r.best || r.best.s.sp === r.high; const one = S.map(x => x.l.filter(s => s.sp >= LOW)).sort((a, b) => b.filter(look).length - a.filter(look).length)[0] || []; r.start = split(one, 'start'); r.len = split(one, 'len'); r.one = one.length ? clock(one[0].t) : ''; r.over = r.high > r.peak * 1.05; r.starts = med(checked.map(x => x.k.start).filter(Boolean));
+    r.top = big.length ? big.reduce((a, b) => avg(b.v) > avg(a.v) ? b : a) : null; r.weak = big.length > 1 ? big.reduce((a, b) => avg(b.v) < avg(a.v) ? b : a) : null;
+    // the strongest 25 in a row, and how the longest set ended
+    let b = null; good.forEach((s, i) => { if (i < 24 || s.t - good[i - 24].t > 2 * 36e5) return; const a = avg(v.slice(i - 24, i + 1)); if (!b || a > b.a) b = { a, from: good[i - 24].t, to: s.t }; }); r.run = b; r.top25 = b ? b.a : null;
+    const L = big.length ? big.reduce((a, b) => b.v.length > a.v.length ? b : a) : null; if (L && L.v.length >= 60) { const t = Math.floor(L.v.length / 4), blocks = [0, 1, 2, 3].map(i => avg(L.v.slice(i * t, i === 3 ? undefined : (i + 1) * t))), pk = Math.max(...blocks), at = blocks.indexOf(pk); r.long = { n: L.v.length, drop: 1 - blocks[3] / pk, at, after: Math.round((at + 1) * L.v.length / 4), pk, end: blocks[3] }; }
+    return r;
+  }
+  const pct = x => Math.abs(Math.round(x * 100)) + '%', span = x => clock(x.a) + ' to ' + clock(x.b);
+
+  function verdict(r, p) {
+    const good = [], bad = [], next = [], cap = LL().cfg.cap || 200, total = r.n + r.miss, swing = (r.hi - r.lo) / r.med;
+    if (p && r.med > p.med * 1.03) good.push(['Stronger than last time', `Your typical launch was ${fmt(r.med)}, up from ${fmt(p.med)} on ${short(p.k)}.`]);
+    if (r.run) good.push(['Your strongest stretch', `You averaged ${fmt(r.run.a)} over 25 launches in a row, from ${clock(r.run.from)} to ${clock(r.run.to)}. That’s power you can repeat.`]);
+    if (p && !p.few && (p.hi - p.lo) / p.med > swing * 1.15) good.push(['More consistent', `Half your launches landed between ${fmt(r.lo)} and ${fmt(r.hi)}. On ${short(p.k)} that range was ${fmt(p.hi - p.lo)} wide, and this time it was ${fmt(r.hi - r.lo)}.`]);
+    else if (swing <= .14) good.push(['Steady', `Half your launches landed between ${fmt(r.lo)} and ${fmt(r.hi)}.`]);
+    if (p && p.starts && r.starts > p.starts * 1.15) good.push(['Quicker starts', `Your pulls began at about ${fmt(r.starts)}, up from ${fmt(p.starts)} on ${short(p.k)}.`]);
+    if (r.big.length > 2 && avg(r.big[r.big.length - 1].v) > avg(r.big[0].v) * 1.05) good.push(['You built through the day', `Your first long set averaged ${fmt(avg(r.big[0].v))} and your last averaged ${fmt(avg(r.big[r.big.length - 1].v))}.`]);
+
+    if (total > cap * 1.2) bad.push(['A lot of launches', `${r.miss ? 'The Battle Pass counted about ' : 'You made '}${fmt(total)}, and your limit is ${cap}. That’s a heavy load for your shoulder.`]);
+    if (r.start && r.start.gain > .04) bad.push(['Slow starts cost you power', `In your ${r.one} set, the third of your pulls that started slowest averaged ${fmt(r.start.lo)}. The third that started quickest averaged ${fmt(r.start.hi)}.`]);
+    if (r.weak && r.top && avg(r.weak.v) < avg(r.top.v) * .85) bad.push(['One set was much weaker', `${span(r.weak)} averaged ${fmt(avg(r.weak.v))}, against ${fmt(avg(r.top.v))} in your best set.`]);
+    if (r.long && r.long.drop > .03 && r.long.at < 3) bad.push(['You faded late', `In your longest set (${r.long.n} launches), the last quarter averaged ${fmt(r.long.end)}, down ${pct(r.long.drop)} from your peak.`]);
+    if (r.len && r.len.gain > .05) bad.push(['Short pulls', `In your ${r.one} set, pulls that built speed for longer averaged ${fmt(r.len.hi)}. The shortest averaged ${fmt(r.len.lo)}.`]);
+    if (swing > .2) bad.push(['Big swings', `Half your launches landed between ${fmt(r.lo)} and ${fmt(r.hi)}, which is a wide range.`]);
+    if (p && r.med < p.med * .97) bad.push(['Lower than last time', `Your typical launch was ${fmt(r.med)}, down from ${fmt(p.med)} on ${short(p.k)}.`]);
+
+    if (r.start && r.start.gain > .04) next.push(['Start the pull quicker', `Take up the slack first, then speed up smoothly right away. No jerk, and stop if your shoulder hurts. Aim for a starting speed near ${fmt(Math.round(r.start.at / 100) * 100)}. Try 10 launches thinking only about the start.`]);
+    if (total > cap * 1.2 || (r.long && r.long.drop > .03 && r.long.at < 3)) next.push(['Stop while you’re strong', `Keep sets to about 50 launches, and stay near ${cap} for the day.${r.long && r.long.at < 3 && r.long.drop > .03 ? ` In your longest set, your power slipped after about ${r.long.after} launches.` : ''}`]);
+    if (r.len && r.len.gain > .05) next.push(['Use the whole string', 'Pull in one straight line until the string runs out, then stop. Keep it smooth, with no jerk at the end.']);
+    if (swing > .2 && next.length < 3) next.push(['Find your repeatable launch', `Make 10 launches within 500 of ${fmt(r.med)} before you push for more.`]);
+    if (!next.length) next.push(['Keep this going', `Aim for 25 in a row averaging ${fmt(Math.round((r.run ? r.run.a : r.med) / 50) * 50 + 100)}.`]);
+    return { good: good.slice(0, 4), bad: bad.slice(0, 4), next: next.slice(0, 3) };
+  }
+
+  /* ---------- pictures ---------- */
+  const path = p => p.map((a, i) => (i ? 'L' : 'M') + a[0].toFixed(1) + ' ' + a[1].toFixed(1)).join(''), tick = v => v >= 1e4 ? v / 1e3 + 'K' : fmt(v);
+  function axis(lo, hi, W, H, y) { const st = [250, 500, 1000, 2000].find(x => (hi - lo) / x <= 4.01) || 4000; let g = ''; for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) g += `<line class="g" x1="46" x2="${W - 8}" y1="${y(v)}" y2="${y(v)}"/><text x="38" y="${y(v) + 4}" text-anchor="end">${tick(v)}</text>`; return g; }
+  // the day in order: each launch is a dot, the line is the average of the last 10, and it breaks between sets
+  function flow(r, W) {
+    const H = 220, n = r.v.length, gap = 10, w = W - 62, tot = n + gap * (r.S.length - 1), lo = Math.floor(Math.min(...r.v) / 1000) * 1000, hi = Math.ceil(Math.max(...r.v) / 1000) * 1000, y = v => H - 26 - (H - 40) * (v - lo) / (hi - lo); let i = 0, dots = '', lines = '', lab = '', last = -99;
+    r.S.forEach((x, k) => { const x0 = 50 + w * i / tot, pts = x.v.map((v, j) => { const X = 50 + w * (i + j) / tot; dots += `M${X.toFixed(1)} ${y(v).toFixed(1)}h0`; return j >= 4 ? [X, y(avg(x.v.slice(Math.max(0, j - 9), j + 1)))] : null; }).filter(Boolean); if (pts.length > 1) lines += path(pts); if (x0 - last > 62 && x0 < W - 50) { lab += `<text x="${x0}" y="${H - 6}">${clock(x.a)}</text>`; last = x0; } i += x.v.length + gap; });
+    return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Every launch of the day in order">${axis(lo, hi, W, H, y)}<path class="dots" style="stroke-width:${n > 300 ? 3 : 5}" d="${dots}"/><path class="avg" d="${lines}"/>${lab}</svg>`;
+  }
+  /* ---------- compare days ---------- */
+  let view = 'one', picks = null; // picks: up to 3 days, each keeping its own colour slot
+  const HUE = ['#3987e5', '#d95926', '#199e70'];
+  // names at the line ends, pushed apart so they never overlap
+  function ends(l, lo, hi) { const o = l.map(x => ({ ...x })).sort((a, b) => a.y - b.y); o.forEach((x, i) => { x.ly = i ? Math.max(x.y, o[i - 1].ly + 17) : Math.max(lo, x.y); }); const over = o.length ? o[o.length - 1].ly - hi : 0; if (over > 0) for (let i = o.length - 1; i >= 0; i--) o[i].ly = Math.min(o[i].ly, i === o.length - 1 ? hi : o[i + 1].ly - 17); return o; }
+  // three stats on one RPM scale, one point per day
+  const STATS = [['peak', 'Best launch', 'Best'], ['top25', 'Best 25 in a row', 'Best 25'], ['med', 'Typical launch', 'Typical']];
+  function progress(days, W) {
+    const H = 250, R = 74, all = days.flatMap(d => STATS.map(s => d[s[0]]).filter(Boolean)), lo = Math.floor(Math.min(...all) / 1000) * 1000, hi = Math.ceil(Math.max(...all) / 1000) * 1000, x = i => 62 + (W - 62 - R) * (days.length === 1 ? .5 : i / (days.length - 1)), y = v => H - 30 - (H - 46) * (v - lo) / (hi - lo), ev = Math.ceil(days.length / (W / 78));
+    const L = STATS.map(([k, n, t], c) => ({ c, t, p: days.map((d, i) => d[k] ? [x(i), y(d[k])] : null).filter(Boolean) })).filter(z => z.p.length);
+    return `<svg id="cpProg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Best launch, best 25 in a row and typical launch for each day">${axis(lo, hi, W - R + 20, H, y)}<g id="cpCur"></g>${L.map(z => `<path class="ln" style="stroke:${HUE[z.c]}" d="${path(z.p)}"/>${z.p.map(q => `<circle class="pt" style="fill:${HUE[z.c]}" cx="${q[0]}" cy="${q[1]}" r="5"/>`).join('')}`).join('')}${ends(L.map(z => ({ t: z.t, y: z.p[z.p.length - 1][1] })), 16, H - 34).map(z => `<text class="v" x="${W - R + 18}" y="${z.ly + 4}">${z.t}</text>`).join('')}${days.map((d, i) => (days.length - 1 - i) % ev ? '' : `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${short(d.k)}</text>`).join('')}${days.map((d, i) => `<rect data-cp="${d.k}" x="${x(i) - Math.max(20, (W - R - 62) / Math.max(1, days.length - 1) / 2)}" y="0" width="${Math.max(40, (W - R - 62) / Math.max(1, days.length - 1))}" height="${H}" fill="transparent"/>`).join('')}</svg>`;
+  }
+  // each chosen day as one line from its first launch to its last, so a short day and a long day can be laid over each other
+  function curveOf(d) { const n = 30, w = Math.max(6, Math.round(d.v.length * .07)); return Array.from({ length: n }, (_, i) => { const c = (d.v.length - 1) * i / (n - 1); return avg(d.v.slice(Math.max(0, Math.round(c - w)), Math.round(c + w) + 1)); }); }
+  function overlay(sel, W) {
+    const H = 240, R = 58, C = sel.map(x => ({ ...x, p: curveOf(x.d) })), f = C.flatMap(c => c.p), lo = Math.floor(Math.min(...f) / 500) * 500, hi = Math.ceil(Math.max(...f) / 500) * 500, x = i => 50 + (W - 50 - R) * i / 29, y = v => H - 30 - (H - 44) * (v - lo) / (hi - lo || 1);
+    return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Average RPM through each chosen day">${axis(lo, hi, W - R + 12, H, y)}${C.map(c => `<path class="ln" style="stroke:${HUE[c.c]}" d="${path(c.p.map((v, i) => [x(i), y(v)]))}"/><circle class="pt" style="fill:${HUE[c.c]}" cx="${x(29)}" cy="${y(c.p[29])}" r="4.5"/>`).join('')}${ends(C.map(c => ({ t: short(c.d.k), y: y(c.p[29]) })), 14, H - 34).map(z => `<text class="v" x="${W - R + 10}" y="${z.ly + 4}">${z.t}</text>`).join('')}<text x="50" y="${H - 8}">First launch</text><text x="${x(29)}" y="${H - 8}" text-anchor="end">Last</text></svg>`;
+  }
+  // [label, value, how to show it, which way is better]
+  const ROWS = [['Typical launch', d => d.med, fmt, 1], ['Best launch', d => d.peak, fmt, 1], ['Best 25 in a row', d => d.top25, fmt, 1], ['Swing', d => d.hi - d.lo, v => '±' + fmt(v / 2), -1], ['Starting speed', d => d.starts, fmt, 1], ['Over 8,000', d => d.v.filter(v => v >= 8000).length / d.v.length * 100, v => Math.round(v) + '%', 1], ['Launches', d => d.n + d.miss, fmt, 0]];
+  function change(days) { if (days.length < 2) return ''; const a = days[days.length - 2], b = days[days.length - 1], x = b.med - a.med; return Math.abs(x) < 40 ? `Your typical launch on ${short(b.k)} matched ${short(a.k)}.` : `Your typical launch went ${x > 0 ? 'up' : 'down'} ${fmt(Math.abs(x))} from ${short(a.k)} to ${short(b.k)}.`; }
+  function compare(days, W) {
+    if (days.length < 2) return '<div class="panel"><p class="mute" style="margin:0">You need two days with at least 10 launches to compare.</p></div>';
+    if (!picks) picks = days.slice(-3).map((d, c) => ({ k: d.k, c })); picks = picks.filter(p => days.some(d => d.k === p.k)); const sel = picks.map(p => ({ c: p.c, d: days.find(d => d.k === p.k) })).sort((a, b) => a.d.k < b.d.k ? -1 : 1), last = days.slice(-10);
+    return `<div class="panel"><h2>Progress over time</h2><p class="scnote" style="margin-top:0">${change(last)}</p><div class="cpkey">${STATS.map((s, i) => `<span><i style="background:${HUE[i]}"></i>${s[1]}</span>`).join('')}</div>${progress(last, W)}<p class="scnote" id="cpRead" role="status">Tap a day to see its numbers. Higher is better on all three lines.</p></div>
+      <div class="panel"><h2>Days on top of each other</h2><p class="scnote" style="margin-top:0">Pick up to three days. A line that drops toward the right can mean you were tiring.</p><div class="cpdays" role="group" aria-label="Days to compare">${days.slice(-14).map(d => { const p = picks.find(x => x.k === d.k); return `<button data-pk="${d.k}" aria-pressed="${!!p}"><i style="${p ? `background:${HUE[p.c]}` : ''}"></i>${short(d.k)}</button>`; }).join('')}</div>${sel.length ? overlay(sel, W) : '<p class="scnote">Pick a day to draw its line.</p>'}</div>
+      ${sel.length ? `<div class="panel"><h2>Side by side</h2><div class="cpt" style="--n:${sel.length}"><div class="h"><span></span>${sel.map(s => `<span><i style="background:${HUE[s.c]}"></i>${short(s.d.k)}</span>`).join('')}</div>${ROWS.map(([n, f, show, way]) => { const v = sel.map(s => f(s.d) || null), ok = v.filter(x => x != null), top = way && ok.length > 1 ? (way > 0 ? Math.max(...ok) : Math.min(...ok)) : null; return `<div><span>${n}</span>${v.map(x => x == null ? '<span>—</span>' : `<span${x === top ? ' class="top"' : ''}>${x === top ? '★ ' : ''}${show(x)}</span>`).join('')}</div>`; }).join('')}</div><p class="scnote">★ is the best of these days. Swing is how far your usual launches sit either side of the middle, so smaller is steadier. Starting speed is how fast your pull begins.</p></div>` : ''}`;
+  }
+  const pair = (t, a, la, b, lb) => { const m = Math.max(a, b); return `<h3 class="aimh">${t}</h3>${[[la, a], [lb, b]].map(([n, v]) => `<div class="dyp"><span>${n}</span><i><u style="width:${100 * v / m}%"></u></i><b>${fmt(v)}</b></div>`).join('')}`; };
+  const list = (t, l, c) => l.length ? `<div class="panel dyl ${c}"><h2>${t}</h2>${l.map(([a, b]) => `<div><b>${a}</b><p>${b}</p></div>`).join('')}</div>` : '';
+  const isT = k => (LL().cfg.tdays || ['2026-12-15', '2026-12-16']).includes(k) || (window.LLTour && LLTour.games ? LLTour.games().some(g => g.where && LL().shots.length && new Date(g.t).toDateString() === D(k).toDateString()) : false);
+
+  function render() {
+    const el = $('dayBox'); if (!el || !open()) return; const A = all().sort((a, b) => a.t - b.t), keys = [...new Set(A.map(s => s.day))].sort(); if (!keys.length) { el.innerHTML = '<div class="panel"><p class="mute" style="margin:0">Your first report shows here after a day of launches.</p></div>'; return; }
+    if (!keys.includes(day)) day = keys[keys.length - 1]; const at = keys.indexOf(day), W = Math.max(260, Math.min(760, el.clientWidth - 34)), st = keys.map(k => study(k, A)), r = st[at], p = st.slice(0, at).reverse().find(x => !x.few && x.v.length >= 20) || null;
+    const nav = `<div class="dynav"><button data-dy="-1" aria-label="Day before"${at ? '' : ' disabled'}>‹</button><select id="dySel" aria-label="Day">${keys.map(k => `<option value="${k}"${k === day ? ' selected' : ''}>${name(k)}</option>`).reverse().join('')}</select><button data-dy="1" aria-label="Day after"${at < keys.length - 1 ? '' : ' disabled'}>›</button></div>`, tabs = `<div class="dyv" role="group" aria-label="Report view"><button data-dy="one" aria-pressed="${view === 'one'}">One day</button><button data-dy="cmp" aria-pressed="${view === 'cmp'}">Compare days</button></div>`, tag = `<button class="small dytag" data-dy="t" aria-pressed="${isT(day)}">${isT(day) ? 'Tournament day' : 'Mark as tournament day'}</button>`;
+    if (view === 'cmp') { el.innerHTML = tabs + compare(st.filter(x => !x.few && x.v.length >= 10), W); return; }
+    if (r.few) { el.innerHTML = tabs + nav + `<div class="panel"><p class="mute" style="margin:0">Only ${r.n} launch${r.n === 1 ? '' : 'es'} counted this day, which is too few for a report.</p></div>`; return; }
+    const V = verdict(r, p), notes = [];
+    if (r.over) notes.push(`The highest number the Battle Pass showed was ${fmt(r.high)}. ${r.l.find(s => s.sp === r.high).curve ? 'Its speed curve doesn’t back that up, so' : 'It was recovered without a speed curve, so it can’t be checked, and'} this report uses ${fmt(r.peak)} as your best.`);
+    if (r.bad) notes.push(`${r.bad} reading${r.bad > 1 ? 's were' : ' was'} left out as sensor misreads.`); if (r.miss) notes.push(`${fmt(r.miss)} launch${r.miss > 1 ? 'es were' : ' was'} never saved. The Battle Pass only keeps about 50, so older ones are lost if the app isn’t connected.`); if (r.est) notes.push(`${fmt(r.est)} launches were recovered after a disconnect, so their times are estimates.`); if (r.low) notes.push(`${r.low} launch${r.low > 1 ? 'es' : ''} under ${fmt(LOW)} count${r.low > 1 ? '' : 's'} as slips and stay${r.low > 1 ? '' : 's'} out of the averages.`);
+    const pairs = [r.start && r.start.gain > .02 ? pair('How fast the pull started', r.start.hi, 'Quick start', r.start.lo, 'Slow start') : '', r.len && r.len.gain > .02 ? pair('How long it built speed', r.len.hi, 'Long build', r.len.lo, 'Short build') : ''].join('');
+    txt = [`DAILY REPORT, ${name(day)}${isT(day) ? ' (tournament day)' : ''}`, `Typical ${fmt(r.med)}, best ${fmt(r.peak)}, ${fmt(r.n)} launches`, ...[['What went well', V.good], ['What held you back', V.bad], ['Work on next', V.next]].flatMap(([t, l]) => l.length ? ['', t, ...l.map(x => `- ${x[0]}: ${x[1]}`)] : []), '', ...notes].join('\n');
+    el.innerHTML = `${tabs}${nav}${tag}
+      <div class="panel schero"><small>Typical launch</small><b>${fmt(r.med)}</b><div><span><b>${fmt(r.peak)}</b>best</span><span><b>${fmt(r.n)}</b>launches</span><span><b>${r.S.length}</b>set${r.S.length > 1 ? 's' : ''}</span></div>${p ? `<p>${Math.abs(r.med - p.med) < 40 ? 'About the same as' : `${fmt(Math.abs(r.med - p.med))} ${r.med > p.med ? 'higher ▲' : 'lower ▼'} than`} ${short(p.k)}</p>` : ''}</div>
+      ${list('What went well', V.good, 'up')}${list('What held you back', V.bad, 'dn')}${list('Work on next', V.next, 'nx')}
+      <div class="panel"><h2>How the day went</h2>${flow(r, W)}<p class="scnote"><span class="k d"></span>Each launch <span class="k l"></span>Average of the last 10. Gaps are breaks of 15 minutes or more.</p>
+        <div class="dys"><div class="h"><span>Set</span><span>Launches</span><span>Average</span><span>High</span></div>${r.S.map(x => `<div${x === r.top ? ' class="on"' : ''}><span>${clock(x.a)}${x === r.top ? ' ★' : ''}</span><span>${x.v.length}</span><span>${fmt(avg(x.v))}</span><b>${fmt(Math.max(...x.v))}</b></div>`).join('')}</div></div>
+      ${pairs ? `<div class="panel"><h2>What made the difference</h2>${pairs}<p class="scnote">Average RPM for the top and bottom third of your pulls in the ${r.one} set. These go together in your data, but that doesn’t prove one causes the other.</p></div>` : ''}
+      ${notes.length ? `<div class="panel"><h2>About the numbers</h2><ul class="dyn">${notes.map(n => `<li>${n}</li>`).join('')}</ul></div>` : ''}
+      <div class="row" style="margin-bottom:12px"><button data-dy="copy">Copy report</button><button data-dy="hist">See every launch</button></div><textarea id="dyOut" rows="6" readonly hidden aria-label="Daily report text"></textarea>`;
+  }
+  const box = $('dayBox');
+  box.addEventListener('click', async e => {
+    const c = e.target.closest('[data-cp]'), pk = e.target.closest('[data-pk]');
+    if (c) { const d = study(c.dataset.cp, all().sort((a, b) => a.t - b.t)), x = +c.getAttribute('x') + c.getAttribute('width') / 2; $('cpRead').innerHTML = `<b>${name(d.k, { month: 'long', day: 'numeric' })}:</b> best ${fmt(d.peak)}, best 25 ${d.top25 ? fmt(d.top25) : 'not enough launches'}, typical ${fmt(d.med)}`; $('cpCur').innerHTML = `<line x1="${x}" x2="${x}" y1="8" y2="220"/>`; return; }
+    if (pk) { const k = pk.dataset.pk, i = picks.findIndex(p => p.k === k), y = scrollY; if (i >= 0) picks.splice(i, 1); else { if (picks.length === 3) picks.shift(); picks.push({ k, c: [0, 1, 2].find(c => !picks.some(p => p.c === c)) }); } render(); scrollTo(0, y); return; }
+    const b = e.target.closest('[data-dy]'); if (!b) return; if (b.dataset.dy === 'one' || b.dataset.dy === 'cmp') { view = b.dataset.dy; render(); return; } const k = b.dataset.dy, keys = [...new Set(all().map(s => s.day))].sort();
+    if (k === 'hist') { LL().go('history'); const s = $('histDay'); if (s) { s.value = day; s.dispatchEvent(new Event('change')); } }
+    else if (k === 't') { const c = LL().cfg, l = c.tdays || ['2026-12-15', '2026-12-16']; c.tdays = l.includes(day) ? l.filter(x => x !== day) : [...l, day]; LL().saveCfg(); render(); }
+    else if (k === 'copy') { try { await navigator.clipboard.writeText(txt); LL().toast('Report copied'); } catch (x) { const o = $('dyOut'); o.hidden = false; o.value = txt; o.select(); LL().toast('Select all and copy the text below.'); } }
+    else { day = keys[keys.indexOf(day) + +k] || day; render(); scrollTo(0, 0); } });
+  box.addEventListener('change', e => { if (e.target.id === 'dySel') { day = e.target.value; render(); scrollTo(0, 0); } });
+  let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 150); });
+  window.LLDay = { render, study: k => study(k, all().sort((a, b) => a.t - b.t)), text: () => txt, open(k) { day = k || null; LL().go('day'); } }; render();
+})();

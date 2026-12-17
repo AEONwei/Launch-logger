@@ -4,6 +4,10 @@
   const $ = id => document.getElementById(id), LL = () => window.LL;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const LOG = [
+    { v: 84, d: 'Dec 17, 2026', name: 'Daily report', items: [
+      ['dayrep', 'A report for every day', 'See trends, what went well, what held you back and what to work on. Pick any day with launches.', 'Training', 'day', '#dayBox'],
+      ['cmpday', 'Compare days', 'See your best, best 25 and typical launch as lines over time, or lay up to three days on top of each other.', 'Training', 'day', '#dayBox'],
+      ['recmis', 'False highs left out', 'Recovered launches far above your best checked launch no longer count as records.', 'App', 'day', '#dayBox']] },
     { v: 83, d: 'Dec 16, 2026', name: 'Launch times and Aim trainer', items: [
       ['times', 'See when each launch happened', 'Zen mode shows the time under your number and next to each recent launch. Tap Times to hide them.', 'Training', 'home', '.hb-zen'],
       ['aim', 'Aim trainer', 'Pick your angle, position and timing, launch, and tap how it went. See which setup works best.', 'Training', 'aim', '#aimBox']] },
