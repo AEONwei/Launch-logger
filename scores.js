@@ -74,7 +74,7 @@
   function detail(s, best, W) {
     const i = geo.l.indexOf(s), c = shape(s, W, 130, true), cur = $('scCur'); if (cur && i >= 0) cur.innerHTML = `<line x1="${geo.x(i)}" x2="${geo.x(i)}" y1="26" y2="186"/><circle cx="${geo.x(i)}" cy="${geo.y(s.sp)}" r="5"/>`;
     const p = window.LLTrain ? LLTrain.pullName(s) : '', gap = best.sp - s.sp;
-    $('scSel').innerHTML = `<div class="scsel"><b>${fmt(s.sp)}</b><span>${when(s.t)}${p ? '<br>' + p : ''}<br>${gap ? fmt(gap) + ' below the best here' : 'The best here'}</span></div>${c || '<p class="mute scnote">No speed curve was saved for this one.</p>'}`;
+    $('scSel').innerHTML = `<div class="scsel"><b>${fmt(s.sp)}</b><span>${s.est ? 'About ' : ''}${when(s.t)}${p ? '<br>' + p : ''}<br>${gap ? fmt(gap) + ' below the best here' : 'The best here'}</span></div>${c || '<p class="mute scnote">No speed curve was saved for this one.</p>'}`;
     document.querySelectorAll('.sccard').forEach(e => e.setAttribute('aria-pressed', e.dataset.s === s.id));
   }
   function render() {
@@ -87,7 +87,7 @@
       <div class="panel schero"><small>Best launch</small><b>${fmt(best.sp)}</b><div><span><b>${fmt(a)}</b>average</span><span><b>${fmt(l.length)}</b>launch${l.length > 1 ? 'es' : ''}</span></div>${diff == null ? '' : `<p>${diff ? `Average is ${fmt(Math.abs(diff))} ${diff > 0 ? 'higher ▲' : 'lower ▼'} than ${name}` : `Same average as ${name}`}</p>`}</div>
       ${gamesPanel()}
       <div class="panel"><h2>Every launch</h2>${tl}<p class="scnote">${win ? `<span class="k d"></span>Each launch <span class="k l"></span>Average of the last ${win}. ` : ''}Tap or slide to pick one.</p><div id="scSel"></div></div>
-      <div class="panel"><h2>Launch curves</h2>${cv.length ? `<p class="scnote">Your speed through each pull, newest first. Tap one to see it bigger.</p><div class="scgrid">${cv.slice(0, more).map(s => `<button class="sccard" data-s="${s.id}" aria-label="${fmt(s.sp)} RPM, ${when(s.t)}">${shape(s, 100, 46)}<b>${fmt(s.sp)}</b></button>`).join('')}</div>${cv.length > more ? '<button class="small" data-sc="more">Show 12 more</button>' : ''}` : '<p class="mute scnote">Curves come with launches made while the Battle Pass is connected.</p>'}</div>
+      <div class="panel"><h2>Launch curves</h2>${cv.length ? `<p class="scnote">Your speed through each pull, newest first. Tap one to see it bigger.</p><div class="scgrid">${cv.slice(0, more).map(s => `<button class="sccard" data-s="${s.id}" aria-label="${fmt(s.sp)} RPM, ${when(s.t)}">${shape(s, 100, 46)}<b>${fmt(s.sp)}</b><time>${s.est ? '~' : ''}${new Date(s.t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</time></button>`).join('')}</div>${cv.length > more ? '<button class="small" data-sc="more">Show 12 more</button>' : ''}` : '<p class="mute scnote">Curves come with launches made while the Battle Pass is connected.</p>'}</div>
       <div class="panel"><h2>Where your scores land</h2>${sv}<p class="scnote" id="scBin">${sn}</p></div>
       <div class="panel"><h2>Day by day</h2>${days(all)}<p class="scnote">The bar runs from your lowest to your best. The mark is your average. Your last 14 practice days.</p></div>
       <button data-go="history" class="scall">See every launch as a list</button>`;

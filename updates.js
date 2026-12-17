@@ -4,6 +4,9 @@
   const $ = id => document.getElementById(id), LL = () => window.LL;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const LOG = [
+    { v: 83, d: 'Dec 16, 2026', name: 'Launch times and Aim trainer', items: [
+      ['times', 'See when each launch happened', 'Zen mode shows the time under your number and next to each recent launch. Tap Times to hide them.', 'Training', 'home', '.hb-zen'],
+      ['aim', 'Aim trainer', 'Pick your angle, position and timing, launch, and tap how it went. See which setup works best.', 'Training', 'aim', '#aimBox']] },
     { v: 82, d: 'Dec 15, 2026', name: 'Diagnostics', items: [
       ['diag', 'Find out why the Battle Pass drops', 'A guided check tests sitting still and launching, then tells you the likely cause. It logs every drop too.', 'App', 'diag', '#dgBox'],
       ['awake', 'Keep awake', 'Checks in with the Battle Pass so it doesn’t fall asleep between launches.', 'App', 'diag', '#dgAwake']] },

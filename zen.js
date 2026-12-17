@@ -38,13 +38,15 @@
   }
   function still() { cancelAnimationFrame(roll); const n = $('znNum'); n.setAttribute('aria-live', 'polite'); n.style.setProperty('--s', 1); n.style.setProperty('--g', 0); if (got.length && n.className === 'run') n.textContent = fmt(got[got.length - 1]); }
   // The launches before the big number, newest first. It shows as many as fit above the connection light.
-  let shown = '';
+  const times = () => cfg().zentimes !== false, clock = (s, sec) => (s.est ? 'about ' : '') + new Date(s.t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', ...(sec && !s.est ? { second: '2-digit' } : {}) });
+  let shown = '', latest = null;
   function list(fresh) {
     if (!on()) return; const el = $('znList'), all = LL().shots.filter(s => !s.warm && !s.bad && s.player !== 2 && s.sp > 0), l = []; for (let i = all.length - 1; i >= 0 && l.length < 60; i--) { if (l.length ? l[l.length - 1].t - all[i].t > 9e5 : Date.now() - all[i].t > 9e5 && !got.length) break; l.push(all[i]); }
     const best = Math.max(...l.map(s => s.sp)), prev = got.length && l[0] && l[0].sp === got[got.length - 1] ? l.slice(1) : l, wide = innerHeight <= 480;
-    let n = 5; if (!wide) { const a = $('znNum').offsetTop + $('znNum').offsetHeight + 14, b = $('znConn').offsetTop - 14; el.style.top = a + 'px'; n = Math.max(0, Math.min(6, Math.floor((b - a) / 30))); }
-    const v = prev.slice(0, n), key = v.map(s => s.id).join() + best; if (key === shown && !fresh) return; shown = key;
-    el.innerHTML = v.map((s, i) => `<li${fresh && !i ? ' class="in"' : ''}><span>${fmt(s.sp)}</span><i><u style="width:${Math.round(100 * s.sp / best)}%"></u></i><small>${s.sp === best ? 'Best' : ''}</small></li>`).join('');
+    const tl = $('znTime'), low = $('znNum').offsetTop + $('znNum').offsetHeight, tt = times() && got.length && latest ? clock(latest, true) : ''; tl.style.top = low + (wide ? 4 : 10) + 'px'; if (tl.textContent !== tt) tl.textContent = tt;
+    let n = Math.max(2, Math.min(5, Math.floor(innerWidth / (times() ? 165 : 130)))); if (!wide) { const a = low + (tt ? 40 : 14), b = $('znConn').offsetTop - 14; el.style.top = a + 'px'; n = Math.max(0, Math.min(6, Math.floor((b - a) / 30))); }
+    const v = prev.slice(0, n), key = v.map(s => s.id).join() + best + times(); if (key === shown && !fresh) return; shown = key;
+    el.innerHTML = v.map((s, i) => `<li${fresh && !i ? ' class="in"' : ''}><span>${fmt(s.sp)}</span><i><u style="width:${Math.round(100 * s.sp / best)}%"></u></i><small>${s.sp === best ? 'Best' : ''}</small>${times() ? `<time>${clock(s).replace('about ', '~')}</time>` : ''}</li>`).join('');
   }
   addEventListener('resize', () => setTimeout(list, 60));
   const voice = () => cfg().zenvoice !== false;
@@ -53,7 +55,7 @@
   // iPhones only let a page speak after a tap has started speech once
   function prime() { if (!voice() || cfg().mute) return; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }
   const fx = () => window.LLZenFx;
-  function mood() { const l = sound() === 'lock'; $('tab-zen').classList.toggle('znlock', l); if (fx()) { fx().mood(sound()); fx().show(live && cfg().zenfx !== false); } const b = $('znFxB'); b.textContent = cfg().zenfx === false ? 'Energy off' : 'Energy on'; b.setAttribute('aria-pressed', cfg().zenfx !== false); const v = $('znVoice'), vo = voice() && !cfg().mute; v.textContent = vo ? 'Voice on' : 'Voice off'; v.setAttribute('aria-pressed', vo); }
+  function mood() { const l = sound() === 'lock'; $('tab-zen').classList.toggle('znlock', l); if (fx()) { fx().mood(sound()); fx().show(live && cfg().zenfx !== false); } const b = $('znFxB'); b.textContent = cfg().zenfx === false ? 'Energy off' : 'Energy on'; b.setAttribute('aria-pressed', cfg().zenfx !== false); const v = $('znVoice'), vo = voice() && !cfg().mute; v.textContent = vo ? 'Voice on' : 'Voice off'; v.setAttribute('aria-pressed', vo); $('znTimes').textContent = times() ? 'Times on' : 'Times off'; $('znTimes').setAttribute('aria-pressed', times()); }
   let keep = false, back = false; // looking at your scores and coming back carries on the same run
   function enter() { if (live) return ui(); live = true; was = null; got = back ? got : []; back = keep = false; still(); if (got.length) num(fmt(got[got.length - 1])); else num('0', 'wait'); mood(); shown = ''; setTimeout(list, 0); document.body.classList.add('zenning'); controls(); if (window.LLMusic) LLMusic.zone(false); }
   function leave() { // called whenever another page opens
@@ -62,7 +64,7 @@
   }
   function onLoad() { if (!on()) return false; still(); $('znNum').className = 'charge'; if (fx()) fx().load(true); if (window.LLMusic) LLMusic.zone(true); return true; } // Bey on: the last number dims and the music closes in
   function onUnload() { if (!on()) return; if ($('znNum').className === 'charge') $('znNum').className = 'wait'; if (fx()) fx().load(false); if (window.LLMusic) LLMusic.zone(false); }
-  function onLaunch(s) { got.push(s.sp); if (fx()) fx().burst(s.sp); race(s.sp); list(true); tell(String(s.sp)); if (window.LLMusic) { LLMusic.zone(false); if (sound() !== 'off') LLMusic.bowl(); } }
+  function onLaunch(s) { got.push(s.sp); latest = s; if (fx()) fx().burst(s.sp); race(s.sp); list(true); tell(String(s.sp)); if (window.LLMusic) { LLMusic.zone(false); if (sound() !== 'off') LLMusic.bowl(); } }
   function miss() { if (on()) { still(); num('—', 'wait'); tell('Misread'); } } // a sensor misread has no number worth showing
   $('tab-zen').addEventListener('click', e => {
     const b = e.target.closest('[data-zn]'); if (!b) { const s = $('tab-zen').classList.contains('show'); if (s) { clearTimeout(hide); $('tab-zen').classList.remove('show'); } else controls(); return; }
@@ -71,6 +73,7 @@
     if (k === 'link') { b.disabled = true; setTimeout(() => { b.disabled = false; }, 1500); if (!__ll.conn.wr) $('btnConnect').click(); link(); return; }
     if (k === 'scores') { keep = true; LLScores.open(true); return; }
     if (k === 'voice') { const was = voice() && !cfg().mute; cfg().zenvoice = !was; LL().saveCfg(); if (was) hush(); else { if (cfg().mute) LL().setMute(false); LL().sayZen('Voice on'); } mood(); controls(); return; }
+    if (k === 'times') { cfg().zentimes = !times(); LL().saveCfg(); mood(); list(); controls(); return; }
     if (k === 'fx') { cfg().zenfx = cfg().zenfx === false; LL().saveCfg(); mood(); controls(); return; }
     cfg().zen = k; LL().saveCfg(); if (k !== 'off' && cfg().mute) LL().setMute(false); mood(); controls();
   });
