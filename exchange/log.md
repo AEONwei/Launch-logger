@@ -1,2 +1,3 @@
 - 2026-12-18 Claude: asked for 31 skill icons (to-chatgpt.md). ChatGPT has replied with its checklist; waiting on the art.
 - 2026-12-18 ChatGPT: write test from ChatGPT
+- 2026-12-18 ChatGPT: delivered P, Power (Iron Pull), five icon pairs and sheet_P.png in exchange/from-chatgpt/skill-icons/.
