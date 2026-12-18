@@ -3,3 +3,4 @@
 - 2026-12-18 ChatGPT: delivered P, Power (Iron Pull), five icon pairs and sheet_P.png in exchange/from-chatgpt/skill-icons/.
 - 2026-12-18 ChatGPT: Peak skill icons delivered (K, 5 pairs and contact sheet).
 - 2026-12-18 ChatGPT: Consistency skill icons delivered (C, 5 pairs and contact sheet).
+- 2026-12-18 ChatGPT: Technique skill icons delivered (T, 4 pairs and contact sheet).
