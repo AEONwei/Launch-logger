@@ -133,6 +133,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-18, Claude, v113: skill tree drawn as a skill window with original 12×12 pixel icons per branch (`PIX` in `journal.js`), tier frames and tabs.
 - 2026-12-18, Claude, v112: `journal.js`, Journal (`tab-journal`): daily recap and a 7-branch skill tree, all measured from launches and Solo rounds (clean = live, full pull, 10k+ needs 12 readings). Notes in `ll_jnotes`.
 - 2026-12-18, Claude, v111: `devx.js`, Device explorer in Test lab (any device, guessed services, raw notify log with launch marks) to decode the PWS3D's angle.
 - 2026-12-18, Claude, v110: `deck.js`, speed-adjusted combo ratings (Bradley-Terry with an RPM term, weak priors) and a best legal deck of three. Shown on the Solo battle home screen.
