@@ -131,6 +131,7 @@ To roll back, restore the files from one of these commits in a new commit. Don't
 Claude adds a line here for each release.
 
 ## Log
+- 2026-12-18, Claude: Added `singing/`, a separate singing trainer (Pitch Ladder) at /singing/. It shares no code or data with Launch Logger; leave it out of version numbers.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 

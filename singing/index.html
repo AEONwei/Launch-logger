@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a0f14">
+<title>Pitch Ladder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1a0f14;--bg2:#26161d;--bg3:#34202a;--ink:#fbeee9;--dim:#c9aeb4;--co:#ff6b4a;--pk:#ffc9bb;--ok:#5ee0b0;--bad:#ff4d6d;--r:14px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(80px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+h1{font-size:30px;line-height:1.05;margin:0;font-weight:800}
+h2{font-size:22px;margin:0 0 8px;font-weight:800}
+h3{font-size:17px;margin:14px 0 6px}
+p{margin:6px 0}.dim{color:var(--dim)}.small{font-size:13px}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--bg3);background:var(--bg2);cursor:pointer;font-weight:600}
+button.go{background:var(--co);border-color:var(--co);color:#1a0f14}
+button.ok{background:var(--ok);border-color:var(--ok);color:#10241c}
+button:disabled{opacity:.4}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--pk);outline-offset:2px}
+input[type=text],input[type=number],select{min-height:44px;font-size:16px;background:var(--bg2);border:1px solid var(--bg3);border-radius:10px;padding:0 12px;width:100%}
+input[type=range]{width:100%;accent-color:var(--co)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--bg2);border-radius:var(--r);padding:14px;margin:12px 0}
+.wrap{max-width:900px;margin:0 auto;padding:0 14px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:16px 14px 6px;max-width:900px;margin:0 auto;display:flex;justify-content:space-between;align-items:end;gap:10px}
+#micBtn{min-height:36px;font-size:14px}
+#micBtn.on{background:var(--ok);color:#10241c;border-color:var(--ok)}
+nav{position:fixed;left:0;right:0;bottom:0;background:#120a0e;border-top:1px solid var(--bg3);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{border:0;border-radius:0;background:none;min-height:58px;font-size:12px;color:var(--dim);padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button svg{width:22px;height:22px}
+nav button[aria-current=page]{color:var(--co)}
+</style>
+<header>
+  <div><h1>Pitch Ladder</h1><div class="dim small">Learn a melody one note, then one link, at a time</div></div>
+  <button id="micBtn" type="button">Mic off</button>
+</header>
+<div id="micMsg" class="wrap small dim hide"></div>
+
+<!-- LEARN -->
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{min-height:44px;min-width:52px;padding:4px 10px;border-radius:12px;background:var(--bg3);border:2px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-weight:600}
+.chip small{font-weight:400;color:var(--dim);font-size:12px}
+.chip.sel{border-color:var(--pk)}
+.lvl{margin:10px 0}
+.lvl h3{display:flex;justify-content:space-between;align-items:baseline}
+.drills{display:flex;flex-wrap:wrap;gap:6px}
+.dr{min-height:44px;border-radius:12px;background:var(--bg3);border:0;padding:4px 10px;font-size:14px;text-align:left}
+.dr.done{background:#1f3b31;color:var(--ok)}
+.dr .st{color:var(--pk);margin-left:4px}
+.bar{height:8px;background:var(--bg3);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+canvas{display:block;width:100%}
+#wave{height:90px;background:var(--bg3);border-radius:10px;margin:8px 0}
+.songs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.songs button{flex:none}.songs button.cur{background:var(--pk);color:#1a0f14;border-color:var(--pk)}
+</style>
+<main class="wrap">
+<section id="v-learn">
+  <div class="songs" id="songList"></div>
+
+  <div class="card" id="addCard">
+    <h2>Add a part to learn</h2>
+    <p class="dim small">A chorus or bridge works best as a clean vocal or your own humming. With a full mix, beats and chords confuse the note finder.</p>
+    <div class="row">
+      <label class="row" style="flex:1"><span class="sr" style="position:absolute;left:-9999px">Song clip</span><input id="fileIn" type="file" accept="audio/*,video/*"></label>
+    </div>
+    <div class="row" style="margin-top:8px"><button id="humBtn" type="button">Sing or hum it in</button><span class="dim small" id="humTime"></span></div>
+    <div id="trimBox" class="hide">
+      <canvas id="wave"></canvas>
+      <div class="small dim">Start <b id="tsL">0.0</b>s · End <b id="teL">0.0</b>s</div>
+      <input id="ts" type="range" min="0" max="1000" value="0" aria-label="Start of the part">
+      <input id="te" type="range" min="0" max="1000" value="1000" aria-label="End of the part">
+      <div class="row"><button id="trimPlay" type="button">Play part</button><button id="analyze" class="go" type="button">Find the notes</button><span id="anaMsg" class="small dim"></span></div>
+    </div>
+  </div>
+
+  <div id="songBox" class="hide">
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 id="songTitle">Song</h2><div class="row"><button id="renSong" type="button">Rename</button><button id="delSong" type="button">Delete</button></div></div>
+      <label class="small dim" for="lyr">Lyrics or vowels, one word or syllable per note</label>
+      <input id="lyr" type="text" placeholder="ba-by let me love you">
+      <div class="chips" id="chips"></div>
+      <div class="row small">
+        <button id="cUp" type="button" aria-label="Selected note up">Up</button><button id="cDn" type="button" aria-label="Selected note down">Down</button>
+        <button id="cMerge" type="button">Merge next</button><button id="cDel" type="button">Delete</button><button id="cAdd" type="button">Add after</button><button id="cPlay" type="button">Play all</button>
+      </div>
+      <p class="small dim">Tap a note to hear it and select it. Fix any wrong notes before training.</p>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2>Ladder</h2><button id="nextDrill" class="go" type="button">Next drill</button></div>
+      <div class="bar" aria-hidden="true"><i id="ladBar" style="width:0%"></i></div>
+      <p class="small dim" id="ladSum"></p>
+      <div id="ladder"></div>
+    </div>
+  </div>
+</section>
+
+<!-- DRILL (shared) -->
+<style>
+#v-drill .targets{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.tg{min-width:56px;padding:6px 10px;border-radius:12px;background:var(--bg3);text-align:center;line-height:1.15;position:relative;overflow:hidden}
+.tg b{display:block;font-size:18px}.tg small{color:var(--dim);font-size:12px}
+.tg.now{outline:3px solid var(--co)}.tg.hit{background:#1f3b31;color:var(--ok)}
+.tg i{position:absolute;left:0;bottom:0;height:4px;background:var(--ok)}
+.meter{display:grid;grid-template-columns:1fr 120px;gap:14px;align-items:center}
+#meterC{height:260px;background:var(--bg2);border-radius:var(--r)}
+.big{font-size:54px;font-weight:800;line-height:1}
+.res{font-size:22px;font-weight:800;color:var(--ok);text-align:center;min-height:34px}
+</style>
+<section id="v-drill" class="hide">
+  <div class="row"><button id="drBack" type="button">Back</button><b id="drTitle" style="flex:1"></b></div>
+  <div class="targets" id="targets"></div>
+  <div class="meter">
+    <canvas id="meterC"></canvas>
+    <div><div class="dim small">Target</div><div class="big" id="tgtN">-</div><div class="dim small" style="margin-top:10px">You</div><div class="big" id="youN" style="color:var(--pk)">-</div><div id="centsN" class="small dim"></div></div>
+  </div>
+  <div class="res" id="drRes" aria-live="polite"></div>
+  <div class="row" style="justify-content:center;margin-top:8px">
+    <button id="drListen" type="button">Listen</button>
+    <button id="drSing" class="go" type="button">Sing</button>
+    <button id="drGame" type="button">Play in rhythm</button>
+    <button id="drNext" class="ok hide" type="button">Next drill</button>
+  </div>
+  <p class="small dim" style="text-align:center">Hold each note in the green band until its bar fills. Headphones stop the guide tone leaking into the mic.</p>
+</section>
+
+<!-- GAME -->
+<style>
+#gameC{height:min(62vh,480px);background:#120a0e;border-radius:var(--r)}
+.hud{display:flex;justify-content:space-between;font-weight:800;margin:6px 2px}
+#gPop{font-size:20px}
+</style>
+<section id="v-game" class="hide">
+  <div class="row"><select id="gSong" aria-label="Song"></select><select id="gPart" aria-label="Part"></select></div>
+  <div class="row small" style="margin:8px 0">
+    <label class="row">Speed <select id="gSpeed"><option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option></select></label>
+    <label class="row"><input id="gGuide" type="checkbox" checked> Guide tone</label>
+  </div>
+  <div class="hud"><span id="gScore">0</span><span id="gPop" style="color:var(--ok)"></span><span id="gCombo">x0</span></div>
+  <canvas id="gameC"></canvas>
+  <div class="row" style="margin-top:10px"><button id="gStart" class="go" type="button">Start</button><button id="gStop" type="button">Stop</button><span id="gBest" class="small dim"></span></div>
+  <div id="gRes" class="card hide"></div>
+</section>
+
+<!-- TUNER -->
+<style>
+#tuneC{height:120px;background:var(--bg2);border-radius:var(--r);margin-top:10px}
+.tnote{font-size:96px;font-weight:800;line-height:1;text-align:center}
+#needle{height:46px;position:relative;background:linear-gradient(90deg,var(--bad),var(--bg3) 40%,var(--ok) 50%,var(--bg3) 60%,var(--bad));border-radius:10px}
+#needle i{position:absolute;top:-6px;bottom:-6px;width:4px;background:var(--ink);left:50%;border-radius:2px;transition:left .08s}
+</style>
+<section id="v-tuner" class="hide">
+  <div class="card">
+    <div class="tnote" id="tN">-</div>
+    <div style="text-align:center" class="dim" id="tF">Sing a note</div>
+    <div id="needle" style="margin-top:14px"><i id="tI"></i></div>
+    <div class="row small dim" style="justify-content:space-between"><span>flat</span><span id="tC">0 cents</span><span>sharp</span></div>
+    <canvas id="tuneC"></canvas>
+  </div>
+</section>
+
+<!-- WARM-UPS -->
+<style>
+#breathC{width:200px;height:200px;margin:10px auto;border-radius:50%;background:var(--co);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#1a0f14;transform:scale(.55);transition:transform 4s linear}
+</style>
+<section id="v-warm" class="hide">
+  <div class="card">
+    <h2>Breath</h2>
+    <div class="row"><button id="boxBtn" type="button">Box breathing 4-4-4-4</button><button id="hissBtn" type="button">Hiss hold</button></div>
+    <div id="breathC" class="hide">Ready</div>
+    <div id="hissBox" class="hide" style="text-align:center"><div class="big" id="hissT">0.0</div><div class="small dim" id="hissMsg">Breathe in, then hiss "sss" steadily. The timer runs while it hears you.</div><div class="small" id="hissBest"></div></div>
+  </div>
+  <div class="card">
+    <h2>Pitch warm-ups</h2>
+    <p class="small dim">Each one plays, then you sing it back with live checking. Tap "Up a step" to move it higher.</p>
+    <div class="row"><label class="row">Start note <select id="wRoot"></select></label></div>
+    <div class="row" style="margin-top:8px" id="wList"></div>
+  </div>
+</section>
+
+<!-- RANGE -->
+<style>
+#kb{height:70px;background:var(--bg2);border-radius:10px;margin:10px 0}
+</style>
+<section id="v-range" class="hide">
+  <div class="card">
+    <h2>Range finder</h2>
+    <p class="small dim">Glide down to your lowest comfortable note and hold it, then up to your highest. A note counts once you hold it for half a second.</p>
+    <div class="row" style="justify-content:space-around;text-align:center">
+      <div><div class="dim small">Lowest</div><div class="big" id="rLo">-</div></div>
+      <div><div class="dim small">Now</div><div class="big" id="rNow" style="color:var(--pk)">-</div></div>
+      <div><div class="dim small">Highest</div><div class="big" id="rHi">-</div></div>
+    </div>
+    <canvas id="kb"></canvas>
+    <div class="row"><button id="rReset" type="button">Reset</button><button id="rSave" class="go" type="button">Save today's range</button></div>
+    <div id="rHist" class="small dim" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<!-- CATCHER -->
+<section id="v-catch" class="hide">
+  <div class="card">
+    <h2>Melody catcher</h2>
+    <p class="small dim">Got an idea? Record it. You keep the audio and the notes, and can turn it into a ladder.</p>
+    <div class="row"><button id="cRec" class="go" type="button">Record idea</button><span id="cTime" class="small dim"></span></div>
+    <div id="cNew" class="hide">
+      <div class="chips" id="cChips"></div>
+      <audio id="cAudio" controls style="width:100%"></audio>
+      <input id="cName" type="text" placeholder="Name this idea" style="margin:6px 0">
+      <input id="cLyr" type="text" placeholder="Lyrics (optional)">
+      <div class="row" style="margin-top:8px"><button id="cSave" class="go" type="button">Save idea</button><button id="cToss" type="button">Discard</button></div>
+    </div>
+  </div>
+  <div id="cList"></div>
+</section>
+</main>
+
+<nav id="nav">
+  <button data-v="learn" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4v-4h4v-4h4V8h4"/></svg>Learn</button>
+  <button data-v="game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M7 12h4M9 10v4M16 11h.01M18 13h.01"/></svg>Game</button>
+  <button data-v="tuner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16a8 8 0 0 1 16 0M12 16l4-6"/></svg>Tuner</button>
+  <button data-v="warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Warm-up</button>
+  <button data-v="range"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/></svg>Range</button>
+  <button data-v="catch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Catch</button>
+</nav>
+
+<!-- settings sheet -->
+<div class="wrap"><details class="card small"><summary>Settings</summary>
+  <label>Pitch tolerance: <b id="tolL">35</b> cents<input id="tol" type="range" min="15" max="80" value="35"></label>
+  <label>Hold time per note: <b id="holdL">0.30</b>s<input id="hold" type="range" min="10" max="100" value="30"></label>
+  <label>Transpose song: <b id="trL">0</b> semitones<input id="tr" type="range" min="-12" max="12" value="0"></label>
+  <label class="row"><input id="oct" type="checkbox" checked> Any octave counts (sing a song in your own range)</label>
+  <label>Guide volume<input id="vol" type="range" min="0" max="100" value="45"></label>
+  <label class="row"><input id="raw" type="checkbox"> Raw mic (no echo cancelling; use with headphones)</label>
+</details></div>
+
+<script src="core.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
