@@ -123,8 +123,11 @@
     const p = PIX[id], k = { a: p.c[0], b: p.c[1], c: p.c[2], d: p.c[3] }; let r = '';
     p.m.forEach((row, y) => row.padEnd(12, '.').slice(0, 12).split('').forEach((ch, x) => { if (k[ch]) r += `<rect x="${x + 2}" y="${y + 2}" width="1" height="1" fill="${k[ch]}"/>`; }));
     const fr = st === 'lk' ? '#555a6b' : TIER[Math.min(tier, 4)];
-    return `<svg class="jpx ${st}${big ? ' big' : ''}" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x=".5" y=".5" width="15" height="15" rx="2" fill="#141a2e" stroke="${fr}"/><rect x="1" y="1" width="14" height="1" fill="#ffffff" opacity=".18"/><g${st === 'lk' ? ' filter="url(#jgray)"' : ''}>${r}</g>${st === 'lk' ? '<g><rect x="10" y="10" width="5" height="5" fill="#141a2e"/><rect x="11" y="12" width="3" height="3" fill="#9aa0b4"/><rect x="11.5" y="10.5" width="2" height="2" fill="none" stroke="#9aa0b4" stroke-width=".7"/></g>' : ''}</svg>`;
+    // ChatGPT's 32×32 icon for this exact skill level, drawn inside the tier frame; the hand-made pixels above are the fallback
+    const png = `icons/skills/${id}${tier + 1}.png`, art = ART[id] && ART[id] > tier ? `<image href="${png}" x="0" y="0" width="16" height="16" style="image-rendering:pixelated"/>` : r;
+    return `<svg class="jpx ${st}${big ? ' big' : ''}" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x=".5" y=".5" width="15" height="15" rx="2" fill="#141a2e"/><g${st === 'lk' ? ' filter="url(#jgray)"' : ''}>${art}</g><rect x=".5" y=".5" width="15" height="15" rx="2" fill="none" stroke="${fr}"/><rect x="1" y="1" width="14" height="1" fill="#ffffff" opacity=".12"/>${st === 'lk' ? '<g><rect x="10" y="10" width="5" height="5" fill="#141a2e"/><rect x="11" y="12" width="3" height="3" fill="#9aa0b4"/><rect x="11.5" y="10.5" width="2" height="2" fill="none" stroke="#9aa0b4" stroke-width=".7"/></g>' : ''}</svg>`;
   }
+  const ART = { P: 5, K: 5, C: 5, T: 4, E: 3, L: 5, D: 4 }; // levels with a drawn icon in icons/skills
   let tab = null;
   function drawTree() {
     const m = measure(Date.now()), t = tree(m), done = Object.values(t.all).filter(x => x.ok).length, tot = Object.keys(t.all).length, nx = focus(t, m)[0];
