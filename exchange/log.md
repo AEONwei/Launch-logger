@@ -1,0 +1,1 @@
+- 2026-12-18 Claude: asked for 31 skill icons (to-chatgpt.md). ChatGPT has replied with its checklist; waiting on the art.
