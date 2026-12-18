@@ -127,6 +127,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-18, Claude, v107: `spin.js`, spin timers in Solo battle; rounds keep `sa`/`sb` seconds, timed from each Beyblade's own launch.
 - 2026-12-17, Claude, v106: Discreet is a button (`data-tm=disc`) and is saved in `cfg.tmdisc` as well as `ll_tmdisc`, since browser storage can come back empty.
 - 2026-12-17, Claude, v105: Tournament mode Discreet switch and fade slider (`ll_tmdisc`), no beeps while on.
 - 2026-12-17, Claude, v104: `tmode.js`, Tournament mode (`tab-tmode`, `ll_tmode`): Won/Lost buttons that save the newest unused launch from the last 5 minutes. In the export as `tmode`.
