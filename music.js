@@ -1,5 +1,5 @@
 // Original score for Launch Logger, synthesized live with Web Audio (no recordings).
-// title: a slow harp-and-flute theme in A minor for the home screen.
+// title: a slow harp-and-flute theme in A minor for the home screen. town, meadow, hop, stroll: bouncy everyday screens. clash: plays while a Bey is loaded.
 // battle: a four-beat fanfare, then a driving D-minor loop. win: a short major flourish.
 (() => {
   const $ = id => document.getElementById(id);
@@ -31,6 +31,13 @@
     kick: (m, t) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + .15); o.connect(g).connect(master); env(g, t, .002, .5, .2); o.start(t); o.stop(t + .25); },
     snare: (m, t) => noise(t, .14, .22, 1800),
     hat: (m, t) => noise(t, .04, .06, 7000),
+    // bright and bouncy for the everyday screens: a mallet, a little bell, an oom-pah bass and a soft shaker
+    pluck: (m, t) => { osc('sine', m, t, .34, .13, .004); osc('triangle', m + 12, t, .14, .03, .003); },
+    bell: (m, t, d) => { osc('sine', m, t, Math.max(.5, d), .085, .004); osc('sine', m + 24, t, .22, .016, .003); },
+    oom: (m, t, d) => { osc('triangle', m, t, Math.max(.22, d * .8), .2, .006, 650); },
+    tap: (m, t) => noise(t, .025, .03, 8000),
+    // the loaded theme: short string stabs
+    str: (m, t, d) => { osc('sawtooth', m, t, Math.min(.32, d), .05, .008, 2300); osc('sawtooth', m + .1, t, Math.min(.32, d), .035, .008, 1800); },
     timp: (m, t, d) => { osc('sine', m, t, d, .4, .005); noise(t, .08, .1, 400); }
   };
   let nbuf = null;
@@ -80,7 +87,31 @@
     [[38, [62, 69, 65, 69]], [38, [62, 69, 64, 69]], [34, [58, 65, 62, 65]], [36, [60, 67, 64, 67]]].forEach(([r, f], bar) => { const b = bar * 16; ev.push([b, r, 16, 'drone']); ev.push([b, f[0], 16, 'swell']); ev.push([b, f[1], 16, 'swell']);
       [0, 4, 8, 12].forEach(s => ev.push([b + s, 0, 1, 'thud'])); for (let s = 0; s < 16; s += 2) { ev.push([b + s, f[(s / 2) % 4], 1, 'felt']); ev.push([b + s + 1, 0, 1, 'tick']); } });
     return { bpm: 72, sub: 4, len: 64, intro: [], loop: ev }; })();
-  const TRACKS = { zen: ZEN, lockin: LOCKIN, title: TITLE, battle: BATTLE, win: WIN, phase2: shift(BATTLE, -3, 168), phase3: shift(BATTLE, -5, 186) };
+  /* ---------- everyday screens: original bouncy tunes, light and happy ---------- */
+  // mk: chords are [bass root, [chord tones]] per bar, melody is [midi, eighths] pairs, three = waltz time
+  function mk(bpm, chords, mel, three) { const B = three ? 6 : 8, ev = [];
+    chords.forEach(([r, ch], bar) => { const b = bar * B; if (three) { ev.push([b, r, 2, 'oom']); [2, 4].forEach(s => ch.forEach(m => ev.push([b + s, m, 1, 'pluck']))); }
+      else { [0, 4].forEach(s => ev.push([b + s, r, 2, 'oom'])); [2, 6].forEach(s => ev.push([b + s, r + 7, 2, 'oom'])); [1, 3, 5, 7].forEach(s => ch.forEach(m => ev.push([b + s, m, 1, 'pluck']))); }
+      for (let s = 0; s < B; s++) ev.push([b + s, 0, 1, 'tap']); });
+    return { bpm, sub: 2, len: chords.length * B, intro: [], loop: ev.concat(seq(mel, 'bell')) }; }
+  const TOWN = mk(128, [[36, [64, 67]], [33, [64, 69]], [41, [65, 69]], [43, [67, 71]], [36, [64, 67]], [33, [64, 69]], [38, [65, 69]], [43, [67, 71]]],
+    [[76, 1], [79, 1], [84, 2], [83, 1], [81, 1], [79, 2], [81, 1], [79, 1], [76, 2], [72, 1], [74, 1], [76, 2], [77, 1], [81, 1], [84, 2], [81, 1], [77, 1], [81, 2], [79, 3], [77, 1], [76, 2], [74, 2],
+     [76, 1], [79, 1], [84, 2], [86, 1], [84, 1], [83, 2], [84, 1], [81, 1], [76, 2], [81, 1], [83, 1], [84, 2], [86, 2], [84, 1], [81, 1], [77, 2], [81, 2], [79, 2], [83, 2], [86, 2], [null, 2]]);
+  const STROLL = mk(100, [[43, [71, 74]], [40, [67, 71]], [36, [64, 67]], [38, [66, 69]], [43, [71, 74]], [40, [67, 71]], [33, [64, 69]], [38, [66, 72]]],
+    [[71, 2], [74, 1], [79, 3], [76, 2], [74, 1], [71, 3], [72, 2], [76, 1], [79, 2], [76, 1], [78, 2], [76, 1], [74, 3], [71, 2], [74, 1], [79, 2], [81, 1], [83, 3], [79, 2], [76, 1], [81, 2], [76, 1], [72, 2], [76, 1], [74, 3], [78, 2], [81, 1]], true);
+  const HOP = mk(144, [[38, [66, 69]], [35, [66, 71]], [43, [67, 71]], [45, [69, 73]], [38, [66, 69]], [42, [69, 73]], [43, [67, 71]], [45, [69, 73]]],
+    [[78, 1], [81, 1], [86, 1], [81, 1], [78, 1], [81, 1], [86, 2], [86, 1], [85, 1], [83, 2], [78, 1], [83, 1], [86, 2], [79, 1], [83, 1], [86, 2], [83, 1], [79, 1], [83, 2], [81, 2], [85, 2], [88, 2], [null, 2],
+     [78, 1], [81, 1], [86, 1], [88, 1], [90, 2], [88, 1], [86, 1], [85, 2], [81, 2], [78, 2], [85, 2], [83, 1], [86, 1], [79, 2], [83, 1], [86, 1], [88, 2], [81, 3], [85, 1], [88, 2], [81, 2]]);
+  const MEADOW = shift(TOWN, 5, 118);
+  /* ---------- a Bey is loaded: serious battle music, E minor, driving strings and brass ---------- */
+  const CLASH = (() => { const ev = [], bars = [[40, [64, 67, 71]], [36, [64, 67, 72]], [38, [66, 69, 74]], [35, [63, 66, 71]], [40, [64, 67, 71]], [36, [64, 67, 72]], [33, [64, 69, 72]], [35, [63, 66, 71]]];
+    bars.forEach(([r, ch], bar) => { const b = bar * 16; [0, 0, 12, 0, 0, 12, 0, 0, 12, 0, 0, 12, 0, 10, 12, 7].forEach((o, i) => ev.push([b + i, r + o, 1, 'bass']));
+      [0, 3, 6, 10, 12].forEach(s => ch.forEach(m => ev.push([b + s, m, 2, 'str']))); ch.forEach(m => ev.push([b, m - 12, 16, 'pad']));
+      ev.push([b, r - 12 + 12, 4, 'timp']); [0, 8, 11].forEach(s => ev.push([b + s, 0, 1, 'kick'])); [4, 12].forEach(s => ev.push([b + s, 0, 1, 'snare'])); for (let s = 0; s < 16; s++) ev.push([b + s, 0, 1, 'hat']); });
+    const mel = [[76, 6], [71, 2], [76, 2], [78, 2], [79, 4], [79, 6], [78, 2], [76, 4], [72, 4], [74, 6], [69, 2], [74, 2], [76, 2], [78, 4], [75, 8], [78, 4], [71, 4],
+      [76, 4], [79, 4], [83, 6], [81, 2], [79, 4], [76, 4], [72, 4], [76, 4], [81, 6], [79, 2], [78, 4], [76, 4], [75, 6], [76, 2], [78, 8]];
+    return { bpm: 168, sub: 4, len: 128, intro: [], loop: ev.concat(seq(mel, 'brass')) }; })();
+  const TRACKS = { town: TOWN, stroll: STROLL, hop: HOP, meadow: MEADOW, clash: CLASH,  zen: ZEN, lockin: LOCKIN, title: TITLE, battle: BATTLE, win: WIN, phase2: shift(BATTLE, -3, 168), phase3: shift(BATTLE, -5, 186) };
   let bossPh = 0;
 
   /* ---------- scheduler ---------- */
@@ -138,17 +169,22 @@
     if (window.LLZen && LLZen.on()) return on() ? LLZen.track() : null; // Zen mode picks the track, the music switch decides if it plays
     if (!on()) return null;
     const vis = id => { const s = $('tab-' + id); return s && !s.hidden; };
+    // a Bey in the launcher: battle music, and it holds a few seconds after the launch so it doesn't flicker
+    if (!vis('battle') && window.LL && LL.attached) heldTo = Date.now() + 6000; if (!vis('battle') && Date.now() < heldTo) return 'clash';
     if (vis('home')) return 'title';
+    if (vis('tmode')) return LL.cfg.tmdisc && LL.cfg.tmdisc.on ? null : 'hop'; // Discreet stays silent
+    if (vis('practice') || vis('aim')) return 'town'; if (vis('rpm')) return 'meadow'; if (vis('solo')) return 'hop';
     if (vis('battle')) { const st = window.LLBattle && LLBattle.state ? LLBattle.state() : 'idle'; return st === 'fight' ? (bossPh >= 2 ? 'phase' + bossPh : 'battle') : st === 'win' ? 'win' : 'title'; }
-    return null;
+    return 'stroll';
   }
+  let heldTo = 0;
   setInterval(() => {
     if (!unlocked || Date.now() < hold) return; const d = desired();
     if (d === want) return; want = d;
     if (!d) stop(); else if (d === 'win') { if (!cur || cur.name !== 'win') play('win'); } else play(d);
   }, 300);
   /* ---------- the meter: bars move only when sound is really being made ---------- */
-  const NAMES = { zen: 'Zen', lockin: 'Lock in', title: 'Title theme', battle: 'Battle theme', win: 'Victory', phase2: 'Boss · Phase 2', phase3: 'Boss · Last Stand' };
+  const NAMES = { town: 'Town theme', stroll: 'Stroll', hop: 'Hop', meadow: 'Meadow', clash: 'Loaded · Battle', zen: 'Zen', lockin: 'Lock in', title: 'Title theme', battle: 'Battle theme', win: 'Victory', phase2: 'Boss · Phase 2', phase3: 'Boss · Last Stand' };
   const box = document.createElement('button'); box.id = 'musicMeter'; box.type = 'button';
   box.innerHTML = '<canvas width="84" height="36"></canvas><span></span>';
   const st = document.createElement('style');
