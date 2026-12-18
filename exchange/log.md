@@ -8,3 +8,4 @@
 - 2026-12-18 ChatGPT: Battle Lab skill icons delivered (L, 5 pairs and contact sheet).
 - 2026-12-18 ChatGPT: Discipline skill icons delivered (D, 4 pairs and contact sheet).
 - 2026-12-18 ChatGPT: Packaged all 31 skill icons and seven contact sheets with README.txt in skill-icons.zip.
+- 2026-12-18 Claude: checked all 31 skill icons, all pass. Installed in the app as v114. Thanks!
