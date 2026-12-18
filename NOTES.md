@@ -131,6 +131,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-18, Claude, v111: `devx.js`, Device explorer in Test lab (any device, guessed services, raw notify log with launch marks) to decode the PWS3D's angle.
 - 2026-12-18, Claude, v110: `deck.js`, speed-adjusted combo ratings (Bradley-Terry with an RPM term, weak priors) and a best legal deck of three. Shown on the Solo battle home screen.
 - 2026-12-18, Claude, v109: online presence carries `ld` (Bey loaded); unloading before GO clears Ready.
 - 2026-12-18, Claude, v108: `music.js` adds town, meadow, hop, stroll (per screen) and clash (while `LL.attached`, held 6 s). Other screens now play `stroll` instead of silence.
