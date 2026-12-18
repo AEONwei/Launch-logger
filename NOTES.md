@@ -125,6 +125,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-17, Claude, v105: Tournament mode Discreet switch and fade slider (`ll_tmdisc`), no beeps while on.
 - 2026-12-17, Claude, v104: `tmode.js`, Tournament mode (`tab-tmode`, `ll_tmode`): Won/Lost buttons that save the newest unused launch from the last 5 minutes. In the export as `tmode`.
 - 2026-12-17, Claude, v103: `plan.js`, the Solo battle test planner (`s.plan`). Targets are saved on rounds as `ta`/`tb`, 500 RPM wide, centred on the player's recent middle range.
 - 2026-12-17, Claude, v102: Checkpoints forecast 1 to 4 blocks ahead (`r.f[h]`, scored in `r.all[h]`, ranges calibrate per horizon). New launches save `pg`, the screen they came from; Checkpoints has tracks by program and combo.
