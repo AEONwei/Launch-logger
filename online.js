@@ -29,7 +29,7 @@
   const myLast = () => st.mine[st.mine.length - 1] || null;
   function myState() {
     const l = myLast();
-    return { v: 1, nm: myName(), bp: !!(LL() && LL().connected()), l: l ? { id: String(l.id).slice(0, 64), sp: l.sp } : null, best: myBest(), n: st.mine.length, avg: myAvg() == null ? null : Math.round(myAvg()), mt: st.matchAt, rd: st.R, ry: st.ready ? 1 : 0, md: st.md, ...st.tm };
+    return { v: 1, nm: myName(), bp: !!(LL() && LL().connected()), l: l ? { id: String(l.id).slice(0, 64), sp: l.sp } : null, best: myBest(), n: st.mine.length, avg: myAvg() == null ? null : Math.round(myAvg()), mt: st.matchAt, rd: st.R, ry: st.ready ? 1 : 0, ld: LL() && LL().attached ? 1 : 0, md: st.md, ...st.tm };
   }
   function pushPresence(extra = {}) {
     if (!room) return;
@@ -153,7 +153,7 @@
     const pr = p.presence, l = pr.l && typeof pr.l === 'object' ? { id: clean(pr.l.id, 64), sp: num(pr.l.sp) } : null;
     st.opp = { nm: clean(pr.nm, 16) || 'Opponent', bp: !!pr.bp, best: num(pr.best), n: num(pr.n), avg: num(pr.avg), l, guest: p.guest };
     const int = k => typeof pr[k] === 'number' && isFinite(pr[k]) && pr[k] >= 0 ? Math.round(pr[k]) : 0;
-    Object.assign(st.opp, { mt: int('mt'), rd: int('rd'), ry: !!pr.ry, md: Math.min(int('md'), 5), td: Math.min(int('td'), 1e8), th: int('th'), hr: int('hr'), ld: Math.min(int('ld'), 1e7) }); st.oldPeer = pr.rd == null;
+    Object.assign(st.opp, { ld: !!pr.ld, mt: int('mt'), rd: int('rd'), ry: !!pr.ry, md: Math.min(int('md'), 5), td: Math.min(int('td'), 1e8), th: int('th'), hr: int('hr'), ld: Math.min(int('ld'), 1e7) }); st.oldPeer = pr.rd == null;
     if (fresh) { if (!back) st.lastOppId = l ? l.id : null; LL() && LL().toast(st.opp.nm + ' joined the room'); LL() && LL().beep(990, .12); if (host) hideCode(true);
       if (!back) { if (st.matchAt) newMatch(Math.max(Date.now(), st.matchAt + 1)); st.oppSeen = null; } pushPresence(); }
     // they started a new match after we did: follow them
@@ -340,7 +340,8 @@
     $('olKill').hidden = !st.md || hpNow() <= 0; if (st.md && $('olKill').dataset.f !== String(st.matchAt)) { $('olKill').dataset.f = st.matchAt; LLLoot.setup($('olKill'), 'team', true); }
     $('olBoss').hidden = !st.md; $('olFoes').hidden = !st.md; $('olLog').hidden = !!st.md;
     const c = $('olReady'); c.textContent = st.ready ? 'Ready ✓ (tap to cancel)' : 'Ready'; c.classList.toggle('pri', !st.ready); c.disabled = !st.opp;
-    $('olReadyTxt').textContent = !st.opp ? 'Waiting for the other player.' : st.ready && !st.opp.ry ? `Waiting for ${st.opp.nm}…` : st.opp.ry && !st.ready ? `${st.opp.nm} is ready. Your turn.` : 'When you’re both ready, both phones count down. Loading your Bey counts as Ready.';
+    const me = LL().attached ? 'Your Bey is loaded' : 'Your Bey isn’t loaded', th = st.opp ? `${st.opp.nm}’s ${st.opp.ld ? 'is loaded' : 'isn’t loaded yet'}` : '';
+    $('olReadyTxt').textContent = !st.opp ? 'Waiting for the other player.' : st.ready && !st.opp.ry ? `${me}. Waiting for ${st.opp.nm}: ${th}.` : st.opp.ry && !st.ready ? `${st.opp.nm} is ready${st.opp.ld ? ' and loaded' : ''}. Load yours and both phones count down together.` : `Load your Bey to get ready. When both Beys are loaded, both phones count down together. ${me}. ${th}.`;
     if (!st.md) return;
     const f = foe(), q = rule(), hp = hpNow(), img = $('olFoe'); drawFoe();
     $('olFoes').innerHTML = B().foes.map((m, i) => `<button class="small${st.md === i + 1 ? ' pri' : ''}" data-foe="${i}"${B().unlocked(i) || st.md === i + 1 ? '' : ' disabled'}>${B().unlocked(i) || st.md === i + 1 ? m.name : '🔒'}</button>`).join('');
@@ -366,6 +367,7 @@
   $('olTest').onclick = () => { if (!room) return; pushPresence({ ping: Date.now() }); LL() && LL().toast(st.opp ? 'Link check sent to ' + st.opp.nm : 'Nobody else is in the room yet'); };
   // Battle Pass connects or drops: tell the other phone
   setInterval(() => { if (!room) return; const bp = !!(LL() && LL().connected()); if (bp !== st.bp) { st.bp = bp; pushPresence(); render(); } }, 2000);
+  let wasLd = false; setInterval(() => { if (!room) return; const ld = !!(LL() && LL().attached); if (ld === wasLd) return; wasLd = ld; if (!ld && st.ready && Date.now() > st.goAt + 1500) { st.ready = false; LL().toast('Bey unloaded. You’re not ready any more'); } pushPresence(); render(); }, 300);
   addEventListener('pagehide', () => { stopCam(); });
 
   // a code in the link (if the viewer passes it through), or a room this tab was in before a reload

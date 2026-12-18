@@ -129,6 +129,7 @@ Claude adds a line here for each release.
 
 Newest first. Format: date, who, version or branch, what changed, what's left.
 
+- 2026-12-18, Claude, v109: online presence carries `ld` (Bey loaded); unloading before GO clears Ready.
 - 2026-12-18, Claude, v108: `music.js` adds town, meadow, hop, stroll (per screen) and clash (while `LL.attached`, held 6 s). Other screens now play `stroll` instead of silence.
 - 2026-12-18, Claude, v107: `spin.js`, spin timers in Solo battle; rounds keep `sa`/`sb` seconds, timed from each Beyblade's own launch.
 - 2026-12-17, Claude, v106: Discreet is a button (`data-tm=disc`) and is saved in `cfg.tmdisc` as well as `ll_tmdisc`, since browser storage can come back empty.
