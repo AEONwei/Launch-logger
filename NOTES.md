@@ -141,6 +141,7 @@ Newest first. Format: date, who, version or branch, what changed, what's left.
 - 2026-12-18, Claude, v114: ChatGPT's 31 skill icons in `icons/skills/` (32×32, from the `chatgpt` branch mailbox). `ART` in `journal.js` lists which levels have one.
 - 2026-12-18, Claude, v115: Solo battle quick bar (`.soqb`) above the launch boxes: two win buttons, one-tap Undo that puts the round's launches back in the slots (`gone1`, Bring it back for 60 s), and finish chips (`data-so="fin"`) for the last round. Test `t115`.
 - 2026-12-18, Claude, v116: Solo battle `s.lead` ('a'/'b') sets who launches first; `first()` swaps from it. Goes first buttons (`.sogf`, `data-so="lead"`) are locked while a round has a launch.
+- 2026-12-19, Claude, v117: Solo battle Quick battle (`data-so="quick"`, `.soqk`) starts a session named Beyblade 1 / Beyblade 2 with `quick: true`. Quick sessions are left out of `sessions()`, the board, the deck, name suggestions and the form prefill. Test `t117`.
 - 2026-12-18, Claude, v113: skill tree drawn as a skill window with original 12×12 pixel icons per branch (`PIX` in `journal.js`), tier frames and tabs.
 - 2026-12-18, Claude, v112: `journal.js`, Journal (`tab-journal`): daily recap and a 7-branch skill tree, all measured from launches and Solo rounds (clean = live, full pull, 10k+ needs 12 readings). Notes in `ll_jnotes`.
 - 2026-12-18, Claude, v111: `devx.js`, Device explorer in Test lab (any device, guessed services, raw notify log with launch marks) to decode the PWS3D's angle.
