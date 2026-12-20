@@ -75,6 +75,7 @@ To roll back, restore the files from one of these commits in a new commit. Don't
 | v115 | `3021099` |
 | v116 | `ec4c756` |
 | v117 | `2891997` |
+| v118 | `345e57f` |
 | v113 | `88802ac` |
 | v112 | `f647ed8` |
 | v111 | `dea7f1f` |
