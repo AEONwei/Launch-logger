@@ -3,7 +3,7 @@
    so a few rounds move it gently and many rounds decide it. The range is the middle 80% of what the rounds allow.
    LLPredict.fit(R) → {n, at(a, b) → {p, lo, hi, far}} or null under 3 rounds · panel(R, N, W, ask) · live(R, N, a, b) · check(R) how often it would have been right */
 (() => {
-  const fmt = n => Math.round(n).toLocaleString('en-US'), HUE = { a: '#4cc9f0', b: '#ffa14a' }, sg = x => 1 / (1 + Math.exp(-x)), VP = 1 / 2.25, Q0 = .4, VQ = 1 / .49; // prior: p ~ N(0, 1.5²), q ~ N(0.4, 0.7²)
+  const fmt = n => Math.round(n).toLocaleString('en-US'), HUE = window.LLSoloHue || (window.LLSoloHue = { a: '#4cc9f0', b: '#ffa14a' }), sg = x => 1 / (1 + Math.exp(-x)), VP = 1 / 2.25, Q0 = .4, VQ = 1 / .49; // prior: p ~ N(0, 1.5²), q ~ N(0.4, 0.7²)
   const use = R => R.filter(r => r.a && r.b && r.w !== 'd');
   function solve(G) {
     const X = G.map(r => (r.a - r.b) / 1000), Y = G.map(r => r.w === 'a' ? 1 : 0); let p = 0, q = Q0, A, B, C, D;

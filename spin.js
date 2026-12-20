@@ -1,7 +1,7 @@
 /* Spin time for Solo battle. After both launches, a timer runs for each Beyblade from its own launch. Tap its button when it stops.
    Rounds keep sa and sb in seconds. LLSpin.panel(slot, stop, N) the timer · stats(R, N) the results panel · tick() keeps the clocks moving. */
 (() => {
-  const HUE = { a: '#4cc9f0', b: '#ffa14a' }, avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null, f1 = x => x == null ? '–' : x.toFixed(1), fmt = n => Math.round(n).toLocaleString('en-US');
+  const HUE = window.LLSoloHue || (window.LLSoloHue = { a: '#4cc9f0', b: '#ffa14a' }), avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null, f1 = x => x == null ? '–' : x.toFixed(1), fmt = n => Math.round(n).toLocaleString('en-US');
   const from = x => x && (x.t || x.t0), sec = x => Math.min(600, (Date.now() - from(x)) / 1000);
   function panel(slot, stop, N) {
     return `<div class="panel spP"><h2>Spin time</h2><div class="spG">${['a', 'b'].map(k => { const on = stop[k] != null; return `<button type="button" class="spB${on ? ' on' : ''}" data-so="stop" data-k="${k}" style="--c:${HUE[k]}" aria-pressed="${on}"><small>${N[k]}</small><b ${on ? '' : `data-run="${k}"`}>${f1(on ? stop[k] : sec(slot[k]))}</b><span>${on ? 'stopped · tap to undo' : 'Tap when it stops'}</span></button>`; }).join('')}</div><p class="scnote">Each clock started at that Beyblade’s launch. Skip it if one bursts or flies out.</p></div>`;

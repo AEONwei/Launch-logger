@@ -2,7 +2,7 @@
    (and where the win chance is least sure), at speeds you can really reach. Rounds still count with whatever you actually launched.
    LLPlan.pick(R, base) → {g, a: [lo, hi], b: [lo, hi], why} · hit(c, sp) · aims(R, N) the hit-rate panel. Targets are saved on each round as ta and tb. */
 (() => {
-  const fmt = n => Math.round(n).toLocaleString('en-US'), avg = a => a.reduce((x, y) => x + y, 0) / a.length, W = 250, HUE = { a: '#4cc9f0', b: '#ffa14a' };
+  const fmt = n => Math.round(n).toLocaleString('en-US'), avg = a => a.reduce((x, y) => x + y, 0) / a.length, W = 250, HUE = window.LLSoloHue || (window.LLSoloHue = { a: '#4cc9f0', b: '#ffa14a' });
   // what this player can really launch right now: the middle of their last 150 real launches
   function reach() { const l = LL.shots.filter(s => !s.warm && !s.bad && !s.half && s.player !== 2 && s.sp > 0).slice(-150).map(s => s.sp).sort((a, b) => a - b); if (l.length < 20) return { lo: 6000, hi: 9500, mid: 8000 }; const q = p => l[Math.floor(p * (l.length - 1))]; return { lo: Math.max(4000, Math.round(q(.15) / 250) * 250), hi: Math.round(q(.85) / 250) * 250, mid: Math.round(q(.5) / 250) * 250 }; }
   function pick(R) {

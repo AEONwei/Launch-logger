@@ -6,7 +6,7 @@
    Curves come from LLBest.trace, looked up by the launch ids (ia, ib) kept in each round. */
 (() => {
   const fmt = n => n == null || !isFinite(n) ? '–' : Math.round(n).toLocaleString('en-US'), avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null, med = a => { const b = [...a].sort((x, y) => x - y), n = b.length; return n % 2 ? b[n >> 1] : (b[n / 2 - 1] + b[n / 2]) / 2; };
-  const HUE = { a: '#4cc9f0', b: '#ffa14a' }, other = k => k === 'a' ? 'b' : 'a', ST = [['start', 'Start', 'turn 1'], ['build', 'Build', 'turns 2–4'], ['drive', 'Drive', 'turns 5–7'], ['finish', 'Finish', 'turn 8 on']], B = () => window.LLBest;
+  const HUE = window.LLSoloHue || (window.LLSoloHue = { a: '#4cc9f0', b: '#ffa14a' }), other = k => k === 'a' ? 'b' : 'a', ST = [['start', 'Start', 'turn 1'], ['build', 'Build', 'turns 2–4'], ['drive', 'Drive', 'turns 5–7'], ['finish', 'Finish', 'turn 8 on']], B = () => window.LLBest;
   let view = 'round', at = -1, ix = null, il = -1;
   function shot(id) { const l = LL.shots; if (il !== l.length) { ix = new Map(l.map(s => [s.id, s])); il = l.length; } return id ? ix.get(id) : null; }
   const tr = (r, k) => { const s = shot(r['i' + k]); return s && !s.bad ? B().trace(s) : null; }, panel = (h, b, n = '') => `<div class="panel"><h2>${h}</h2>${b}${n ? `<p class="scnote">${n}</p>` : ''}</div>`;

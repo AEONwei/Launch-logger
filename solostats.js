@@ -3,7 +3,7 @@
    LLSoloStats.all(sessions, by): every Beyblade, blade, ratchet or bit across all sessions. */
 (() => {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), fmt = n => n == null || !isFinite(n) ? '–' : Math.round(n).toLocaleString('en-US'), avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
-  const PT = { spin: 1, over: 2, burst: 2, xtreme: 3 }, FN = { spin: 'Spin', over: 'Over', burst: 'Burst', xtreme: 'Xtreme' }, FO = { n: 'Normal', p: 'Power', t: 'Position' }, HUE = { a: '#4cc9f0', b: '#ffa14a' }, other = k => k === 'a' ? 'b' : 'a', pc = (n, m) => m ? Math.round(n / m * 100) : 0;
+  const PT = { spin: 1, over: 2, burst: 2, xtreme: 3 }, FN = { spin: 'Spin', over: 'Over', burst: 'Burst', xtreme: 'Xtreme' }, FO = { n: 'Normal', p: 'Power', t: 'Position' }, HUE = window.LLSoloHue || (window.LLSoloHue = { a: '#4cc9f0', b: '#ffa14a' }), other = k => k === 'a' ? 'b' : 'a', pc = (n, m) => m ? Math.round(n / m * 100) : 0;
   const sd = a => { if (a.length < 3) return null; const m = avg(a); return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1)); }, pts = l => l.reduce((x, r) => x + (PT[r.f] || 0), 0);
   // Wilson range: where the real win rate probably sits
   const range = (w, n) => { const z = 1.96, p = w / n, d = 1 + z * z / n, c = p + z * z / (2 * n), e = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)); return [Math.max(0, Math.round((c - e) / d * 100)), Math.min(100, Math.round((c + e) / d * 100))]; };
