@@ -63,9 +63,10 @@
   function axis(lo, hi, W, H, y) { const st = [250, 500, 1000, 2000].find(x => (hi - lo) / x <= 4.01) || 4000; let g = ''; for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) g += `<line class="g" x1="46" x2="${W - 8}" y1="${y(v)}" y2="${y(v)}"/><text x="38" y="${y(v) + 4}" text-anchor="end">${tick(v)}</text>`; return g; }
   // the day in order: each launch is a dot, the line is the average of the last 10, and it breaks between sets
   function flow(r, W) {
-    const H = 220, n = r.v.length, gap = 10, w = W - 62, tot = n + gap * (r.S.length - 1), lo = Math.floor(Math.min(...r.v) / 1000) * 1000, hi = Math.ceil(Math.max(...r.v) / 1000) * 1000, y = v => H - 26 - (H - 40) * (v - lo) / (hi - lo); let i = 0, dots = '', lines = '', lab = '', last = -99;
+    const H = 220, n = r.v.length, gap = 10, w = W - 62, tot = n + gap * (r.S.length - 1), lo = Math.floor(Math.min(...r.v) / 1000) * 1000, hi = Math.max(Math.ceil(Math.max(...r.v) / 1000) * 1000, Math.max(...r.v) > 8500 ? 1e4 + 500 : 0), y = v => H - 26 - (H - 40) * (v - lo) / (hi - lo); let i = 0, dots = '', lines = '', lab = '', last = -99;
     r.S.forEach((x, k) => { const x0 = 50 + w * i / tot, pts = x.v.map((v, j) => { const X = 50 + w * (i + j) / tot; dots += `M${X.toFixed(1)} ${y(v).toFixed(1)}h0`; return j >= 4 ? [X, y(avg(x.v.slice(Math.max(0, j - 9), j + 1)))] : null; }).filter(Boolean); if (pts.length > 1) lines += path(pts); if (x0 - last > 62 && x0 < W - 50) { lab += `<text x="${x0}" y="${H - 6}">${clock(x.a)}</text>`; last = x0; } i += x.v.length + gap; });
-    return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Every launch of the day in order">${axis(lo, hi, W, H, y)}<path class="dots" style="stroke-width:${n > 300 ? 3 : 5}" d="${dots}"/><path class="avg" d="${lines}"/>${lab}</svg>`;
+    const ten = hi >= 1e4 && lo < 1e4 ? `<line x1="46" x2="${W - 8}" y1="${y(1e4)}" y2="${y(1e4)}" stroke="#ffb547" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${W - 10}" y="${y(1e4) - 5}" text-anchor="end" style="fill:#ffb547">10K</text>` : '';
+    return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Every launch of the day in order">${axis(lo, hi, W, H, y)}${ten}<path class="dots" style="stroke-width:${n > 300 ? 3 : 5}" d="${dots}"/><path class="avg" d="${lines}"/>${lab}</svg>`;
   }
   // the road to 10K: how many tries it took to reach 10,000, per set and across the day, and the trend per 100 tries
   const TEN = 1e4, ok10 = s => s.sp >= TEN && (!s.curve || s.curve.filter(x => x > 0).length >= 12);
