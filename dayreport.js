@@ -67,6 +67,21 @@
     r.S.forEach((x, k) => { const x0 = 50 + w * i / tot, pts = x.v.map((v, j) => { const X = 50 + w * (i + j) / tot; dots += `M${X.toFixed(1)} ${y(v).toFixed(1)}h0`; return j >= 4 ? [X, y(avg(x.v.slice(Math.max(0, j - 9), j + 1)))] : null; }).filter(Boolean); if (pts.length > 1) lines += path(pts); if (x0 - last > 62 && x0 < W - 50) { lab += `<text x="${x0}" y="${H - 6}">${clock(x.a)}</text>`; last = x0; } i += x.v.length + gap; });
     return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Every launch of the day in order">${axis(lo, hi, W, H, y)}<path class="dots" style="stroke-width:${n > 300 ? 3 : 5}" d="${dots}"/><path class="avg" d="${lines}"/>${lab}</svg>`;
   }
+  // the road to 10K: how many tries it took to reach 10,000, per set and across the day, and the trend per 100 tries
+  const TEN = 1e4, ok10 = s => s.sp >= TEN && (!s.curve || s.curve.filter(x => x > 0).length >= 12);
+  function road(r) {
+    const T = r.l, first = T.findIndex(ok10), hits = T.filter(ok10).length, v = r.v, n = v.length;
+    let slope = 0; if (n >= 20) { const mx = (n - 1) / 2, my = avg(v); let a = 0, b = 0; v.forEach((y, x) => { a += (x - mx) * (y - my); b += (x - mx) ** 2; }); slope = a / b * 100; }
+    const trend = n < 20 ? '' : Math.abs(slope) < 30 ? `Across the day your launches stayed level, within ${fmt(30)} RPM per 100 tries.` : `Across the day your launches ${slope > 0 ? 'rose' : 'fell'} about ${fmt(Math.abs(slope))} RPM per 100 tries.`;
+    const head = first < 0 ? `No launch reached 10,000 this day. Your best was ${fmt(r.peak)}.` : `Your first 10K came on try <b>${first + 1}</b> of the day. You hit 10K+ <b>${hits}</b> time${hits === 1 ? '' : 's'} in ${fmt(T.length)} tries${hits > 1 ? `, about 1 in every ${Math.round(T.length / hits)}` : ''}.`;
+    const sets = r.S.map(x => { const i = x.l.findIndex(ok10), h = x.l.filter(ok10).length; return `<div><span>${clock(x.a)}</span><span>${i < 0 ? '—' : fmt(i + 1)}</span><span>${h}</span><b>${h ? '1 in ' + Math.round(x.l.length / h) : '—'}</b></div>`; }).join('');
+    const B = []; for (let i = 0; i < T.length; i += 10) { const c = T.slice(i, i + 10), g = c.filter(s => s.sp >= LOW).map(s => s.sp); B.push({ a: i + 1, b: i + c.length, av: avg(g), hi: g.length ? Math.max(...g) : 0, h: c.filter(ok10).length }); }
+    const top = Math.max(...B.map(x => x.av)), blocks = B.map(x => `<div${x.av === top ? ' class="on"' : ''}><span>${x.a}–${x.b}${x.av === top ? ' ★' : ''}</span><span>${x.av ? fmt(x.av) : '—'}</span><span>${x.hi ? fmt(x.hi) : '—'}</span><b>${x.h || ''}</b></div>`).join('');
+    return `<div class="panel"><h2>Road to 10K</h2><p style="margin:0 0 6px">${head}</p>${trend ? `<p class="scnote" style="margin-top:0">${trend}</p>` : ''}
+      <h3 class="aimh">Each set</h3><div class="dys"><div class="h"><span>Set</span><span>Tries to 10K</span><span>10K+ hits</span><span>How often</span></div>${sets}</div>
+      <h3 class="aimh">Every 10 tries</h3><div class="dys"><div class="h"><span>Tries</span><span>Average</span><span>Best</span><span>10K+</span></div>${blocks}</div>
+      <p class="scnote">Tries count every pull in order, slips included. A 10K only counts when its speed curve backs it up. ★ marks your strongest 10.</p></div>`;
+  }
   /* ---------- compare days ---------- */
   let view = 'one', picks = null; // picks: up to 3 days, each keeping its own colour slot
   const HUE = ['#3987e5', '#d95926', '#199e70'];
@@ -115,6 +130,7 @@
       ${list('What went well', V.good, 'up')}${list('What held you back', V.bad, 'dn')}${list('Work on next', V.next, 'nx')}
       <div class="panel"><h2>How the day went</h2>${flow(r, W)}<p class="scnote"><span class="k d"></span>Each launch <span class="k l"></span>Average of the last 10. Gaps are breaks of 15 minutes or more.</p>
         <div class="dys"><div class="h"><span>Set</span><span>Launches</span><span>Average</span><span>High</span></div>${r.S.map(x => `<div${x === r.top ? ' class="on"' : ''}><span>${clock(x.a)}${x === r.top ? ' ★' : ''}</span><span>${x.v.length}</span><span>${fmt(avg(x.v))}</span><b>${fmt(Math.max(...x.v))}</b></div>`).join('')}</div></div>
+      ${road(r)}
       ${pairs ? `<div class="panel"><h2>What made the difference</h2>${pairs}<p class="scnote">Average RPM for the top and bottom third of your pulls in the ${r.one} set. These go together in your data, but that doesn’t prove one causes the other.</p></div>` : ''}
       ${notes.length ? `<div class="panel"><h2>About the numbers</h2><ul class="dyn">${notes.map(n => `<li>${n}</li>`).join('')}</ul></div>` : ''}
       <div class="row" style="margin-bottom:12px"><button data-dy="copy">Copy report</button><button data-dy="hist">See every launch</button><button data-dy="best">See your best 15</button></div><textarea id="dyOut" rows="6" readonly hidden aria-label="Daily report text"></textarea>`;
