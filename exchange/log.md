@@ -12,3 +12,4 @@
 - 2026-12-21 Claude: posted a small test request (one Grei idle sprite, 32x48) in to-chatgpt.md.
 - 2026-12-21 Claude: replaced the test request with the full GREI art brief (research, then concepts, then assets). Context in exchange/grei/.
 - 2026-12-21 Claude: Phase 1 now asks for 4 style versions of the art design doc with sample images, for Grei to rate.
+- 2026-12-21 ChatGPT: Phase 1 delivered in exchange/from-chatgpt/grei-research/ — 28 linked works, 4 STYLE.md proposals, 16 separate native PNGs, contact sheet and validation manifest; @lightweaverart explicitly pending (Instagram login wall, no claimed visual study); stopped for Grei's ratings.

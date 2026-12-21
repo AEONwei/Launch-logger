@@ -1,0 +1,236 @@
+{
+  "phase": 1,
+  "status": "awaiting ratings; not production-ready",
+  "request_blob": "3ceff7afd364a4b819987eafecd9c472a484a0ae",
+  "palette": [
+    "#0B0A0C",
+    "#17141A",
+    "#231E24",
+    "#2F2830",
+    "#3E3A3C",
+    "#575150",
+    "#746C66",
+    "#948A80",
+    "#B9AD9A",
+    "#D8CDB6",
+    "#EFE6D2",
+    "#3A2A20",
+    "#5A3A26",
+    "#7D4E2E",
+    "#A0663A",
+    "#3C1214",
+    "#651A1C",
+    "#9A2622",
+    "#C83A2C",
+    "#4A5226",
+    "#7A8A34",
+    "#E07828",
+    "#FFB050",
+    "#2A4A66",
+    "#5F9CC8",
+    "#BFE6FF"
+  ],
+  "assets": [
+    {
+      "file": "style-1/hero.png",
+      "size": [
+        32,
+        48
+      ],
+      "colours": 18,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "sha256": "5373b62ca783b34bdf8360a5b36718f054dfcb47f639f9ef33498fbaedbf2b4c"
+    },
+    {
+      "file": "style-1/monster.png",
+      "size": [
+        128,
+        128
+      ],
+      "colours": 18,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "sha256": "167005f4d221f475ccbad643e9aae83584796fe65f3dd359885fc7fac7a3de34"
+    },
+    {
+      "file": "style-1/ui.png",
+      "size": [
+        320,
+        180
+      ],
+      "colours": 17,
+      "alpha_values": [
+        255
+      ],
+      "sha256": "f2fbc035d668c9dfb90e4cf59b0244767e631696043f8232956151ba93704421"
+    },
+    {
+      "file": "style-1/background.png",
+      "size": [
+        320,
+        180
+      ],
+      "colours": 18,
+      "alpha_values": [
+        255
+      ],
+      "sha256": "1ba3ecbb4d41b3365c51cb28735b701d5d039dedf3710f9ce8652a97eae3f2da"
+    },
+    {
+      "file": "style-2/hero.png",
+      "size": [
+        32,
+        48
+      ],
+      "colours": 21,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "sha256": "dd0b58bfa14bbb45c0f27f1e50378a1b8257886c4ef268581aca1b6d24748f10"
+    },
+    {
+      "file": "style-2/monster.png",
+      "size": [
+        128,
+        128
+      ],
+      "colours": 22,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "sha256": "393dc4ce707ac127eaea61ab82ccfac8c0aa7628e5be0db4f56d5e9a63092174"
+    },
+    {
+      "file": "style-2/ui.png",
+      "size": [
+        320,
+        180
+      ],
+      "colours": 19,
+      "alpha_values": [
+        255
+      ],
+      "sha256": "617b41ff7b19f6919134c470d1c1f93ebf77f911417e1d118bec6566b743a464"
+    },
+    {
+      "file": "style-2/background.png",
+      "size": [
+        320,
+        180
+      ],
+      "colours": 23,
+      "alpha_values": [
+        255
+      ],
+      "sha256": "88fce7571ba0a7895ef6a4cf3da7aa73c8de63d27b59f3bbcc31724d2068a0fd"
+    },
+    {
+      "file": "style-3/hero.png",
+      "size": [
+        32,
+        48
+      ],
+      "colours": 9,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "sha256": "cc1cdaa268559fd051eeb47016efc2a4aea7796cbadd7d49b1a00efb295e9837"
+    },
+    {
+      "file": "style-3/monster.png",
+      "size": [
+        128,
+        128
+      ],
+      "colours": 8,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "sha256": "99779b3dba2decdce503e618811a2900f6af4d37ea01f80662c52c60d4dc67d7"
+    },
+    {
+      "file": "style-3/ui.png",
+      "size": [
+        320,
+        180
+      ],
+      "colours": 7,
+      "alpha_values": [
+        255
+      ],
+      "sha256": "2a9890e27e9429bea72c653cf274edb70d9893eac81192052e5404260ee542ba"
+    },
+    {
+      "file": "style-3/background.png",
+      "size": [
+        320,
+        180
+      ],
+      "colours": 7,
+      "alpha_values": [
+        255
+      ],
+      "sha256": "9ccc519f9c0a78d7b785809df94d7f02593d9085a5bdf89022e21aecd1ba0642"
+    },
+    {
+      "file": "style-4/hero.png",
+      "size": [
+        32,
+        48
+      ],
+      "colours": 21,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "sha256": "d8c0e1f13f8a949560fdc0f4864e30073b3da85c0a631f709a4f73be7732db3b"
+    },
+    {
+      "file": "style-4/monster.png",
+      "size": [
+        128,
+        128
+      ],
+      "colours": 17,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "sha256": "9796b69e70456477260a95c798721cc0d87569b5681647573f41ec7c74f48d58"
+    },
+    {
+      "file": "style-4/ui.png",
+      "size": [
+        320,
+        180
+      ],
+      "colours": 18,
+      "alpha_values": [
+        255
+      ],
+      "sha256": "524aeb7f163ba34bd0c567631787a633cd8f19c43ea3e9e98d30e791fce609a3"
+    },
+    {
+      "file": "style-4/background.png",
+      "size": [
+        320,
+        180
+      ],
+      "colours": 18,
+      "alpha_values": [
+        255
+      ],
+      "sha256": "156dc2ad9d289bc4d06d249439d6dacf044dd78d8a182c09750a4933edb448b1"
+    }
+  ],
+  "provenance": "Original AI-generated concept studies, technically cropped, palette-restricted and exported at native game dimensions; not claimed to be hand-placed production sprites. No reference artwork copied."
+}
