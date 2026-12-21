@@ -83,6 +83,13 @@
       <h3 class="aimh">Every 10 tries</h3><div class="dys"><div class="h"><span>Tries</span><span>Average</span><span>Best</span><span>10K+</span></div>${blocks}</div>
       <p class="scnote">Tries count every pull in order, slips included. A 10K only counts when its speed curve backs it up. ★ marks your strongest 10.</p></div>`;
   }
+  // today's launches as one chart, for the RPM trainer and anywhere else that wants it
+  function todayPanel(W) {
+    const t = new Date(), k = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+    const r = study(k, all().sort((a, b) => a.t - b.t)); if (r.few) return `<div class="panel"><h2>Today’s launches</h2><p class="scnote" style="margin:0">Your chart of every launch starts after 5 launches today.</p></div>`;
+    const T = r.l, first = T.findIndex(ok10), hits = T.filter(ok10).length;
+    return `<div class="panel dyc"><h2>Today’s launches</h2><div class="dys" style="margin:0 0 6px"><div class="h"><span>Launches</span><span>Typical</span><span>Best</span><span>10K+</span></div><div><span>${fmt(r.n)}</span><span>${fmt(r.med)}</span><span>${fmt(r.peak)}</span><b>${hits}${first >= 0 ? ` <small style="font-weight:400;color:var(--mute)">(first on try ${first + 1})</small>` : ''}</b></div></div>${flow(r, W)}<p class="scnote"><span class="k d"></span>Each launch <span class="k l"></span>Average of the last 20. Dashed line is 10K. <button class="small" data-rp="dayrep">Full daily report</button></p></div>`;
+  }
   /* ---------- compare days ---------- */
   let view = 'one', picks = null; // picks: up to 3 days, each keeping its own colour slot
   const HUE = ['#3987e5', '#d95926', '#199e70'];
@@ -148,5 +155,5 @@
     else { day = keys[keys.indexOf(day) + +k] || day; render(); scrollTo(0, 0); } });
   box.addEventListener('change', e => { if (e.target.id === 'dySel') { day = e.target.value; render(); scrollTo(0, 0); } });
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 150); });
-  window.LLDay = { render, study: k => study(k, all().sort((a, b) => a.t - b.t)), text: () => txt, open(k) { day = k || null; LL().go('day'); } }; render();
+  window.LLDay = { render, todayPanel, study: k => study(k, all().sort((a, b) => a.t - b.t)), text: () => txt, open(k) { day = k || null; LL().go('day'); } }; render();
 })();

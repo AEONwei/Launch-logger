@@ -490,6 +490,7 @@ table.pt{width:100%;border-collapse:collapse;font:13px Inter,sans-serif}table.pt
 .aimr{display:grid;grid-template-columns:86px 1fr 62px 48px;gap:10px;align-items:center;min-height:34px;font-size:14px;font-variant-numeric:tabular-nums}.aimr i{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.aimr u{display:block;height:100%;border-radius:0 5px 5px 0;background:var(--acc)}.aimr b,.aimr em{text-align:right;font-style:normal;font-weight:500}.aimr em{color:var(--mute)}
 /* ---------- daily report ---------- */
 .dynav{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;margin-bottom:8px}.dynav button{min-height:48px;font-size:22px;padding:0}.dynav select{min-height:48px;text-align:center;text-align-last:center}.dynav button:disabled{opacity:.35}.dytag{margin-bottom:12px}.dytag[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.dyc svg{display:block;max-width:100%}.dyc svg text{fill:var(--mute);font:500 12px Inter,sans-serif;font-variant-numeric:tabular-nums}.dyc .g{stroke:var(--line)}.dyc .dots{stroke:var(--mute);stroke-linecap:round;opacity:.5;fill:none}.dyc .avg{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
 #dayBox svg{display:block;max-width:100%}#dayBox svg text{fill:var(--mute);font:500 12px Inter,sans-serif;font-variant-numeric:tabular-nums}#dayBox svg text.v{fill:var(--ink);font-weight:600;font-size:13px}#dayBox .g{stroke:var(--line)}#dayBox .dots{stroke:var(--mute);stroke-linecap:round;opacity:.5;fill:none}#dayBox .avg{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}#dayBox .best{fill:var(--acc);stroke:var(--bg);stroke-width:2}#dayBox .mid{fill:var(--mute);opacity:.4}
 .dyl>div{position:relative;padding:10px 0 10px 30px;border-top:1px solid var(--line)}.dyl h2+div{border:0;padding-top:2px}.dyl b{font-size:16px}.dyl p{margin:3px 0 0;color:var(--mute);font-size:15px;line-height:1.5}.dyl>div::before{position:absolute;left:2px;font-weight:700;font-size:17px}.dyl.up>div::before{content:'✓';color:#3ddc84}.dyl.dn>div::before{content:'!';left:7px;color:#ffb547}.dyl.nx>div::before{content:'→';color:var(--acc)}
 .dys{margin-top:8px;font-size:14px;font-variant-numeric:tabular-nums}.dys>div{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;min-height:36px;align-items:center;border-top:1px solid var(--line)}.dys>.h{border:0;min-height:24px;color:var(--mute);font-size:12px}.dys>div>:nth-child(n+2){text-align:right}.dys .on{font-weight:600}
@@ -664,7 +665,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
   </section>
 
   <section id="tab-lab" hidden>
-    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v126 · Dec 21, 2026 · Chart at the top</p>
+    <h1>Test lab</h1><p class="mute" style="margin:-8px 0 8px;font-size:12px">App version v127 · Dec 21, 2026 · Launch chart in the RPM trainer</p>
     <div class="panel" id="lgBox"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Release timing test</h2><span class="mute" id="lgN"></span></div>
       <p class="mute" style="font-size:14px;margin:6px 0 10px">Finds out how late the app notices your release. It compares the sound of your rip with the moment the launcher button opens. It only measures loudness. No audio is recorded or sent.</p>
       <div class="row"><button class="pri" id="lgGo">Start</button><button id="lgCopy" hidden>Copy for Claude</button></div><p id="lgSay" style="font-size:15px;margin:10px 0 8px"></p><div id="lgOut"></div><textarea id="lgTxt" hidden readonly></textarea></div>
@@ -1000,7 +1001,7 @@ nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:12px;posi
 </div>
 
 <div id="toast" hidden></div>
-<div class="verTag">v126</div><button id="dayPill" aria-label="Launches today, open the daily report"><small>Today</small><span id="dayPillN">0</span></button><button id="muteBtn" aria-pressed="false" aria-label="Mute all sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button><nav id="nav">
+<div class="verTag">v127</div><button id="dayPill" aria-label="Launches today, open the daily report"><small>Today</small><span id="dayPillN">0</span></button><button id="muteBtn" aria-pressed="false" aria-label="Mute all sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button><nav id="nav">
   <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
   <button data-t="practice"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Practice</button>
   <button data-t="battle"><svg viewBox="0 0 24 24"><path d="M4 20 14 10M14 4l6 6-4 1-3-3zM4 20l2-5 3 3z"/></svg>Battle</button>
@@ -2135,14 +2136,14 @@ window.__ll = { conn, tries: () => retry, steps: () => steps.slice(-60), decode,
 <script src="train.js?v=95"></script>
 <script src="ready.js?v=95"></script>
 <script src="fix.js?v=87"></script>
-<script src="rpm.js?v=93"></script>
-<script src="dayreport.js?v=126"></script>
+<script src="rpm.js?v=127"></script>
+<script src="dayreport.js?v=127"></script>
 <script src="aim.js?v=83"></script>
 <script src="diag.js?v=91"></script>
 <script src="scores.js?v=95"></script>
 <script src="zenfx.js?v=75"></script>
 <script src="zen.js?v=92"></script>
-<script src="updates.js?v=126"></script>
+<script src="updates.js?v=127"></script>
 <script src="check.js?v=95"></script>
 <script src="best.js?v=99"></script>
 <script src="fore.js?v=104"></script>
