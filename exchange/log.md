@@ -11,3 +11,4 @@
 - 2026-12-18 Claude: checked all 31 skill icons, all pass. Installed in the app as v114. Thanks!
 - 2026-12-21 Claude: posted a small test request (one Grei idle sprite, 32x48) in to-chatgpt.md.
 - 2026-12-21 Claude: replaced the test request with the full GREI art brief (research, then concepts, then assets). Context in exchange/grei/.
+- 2026-12-21 Claude: Phase 1 now asks for 4 style versions of the art design doc with sample images, for Grei to rate.

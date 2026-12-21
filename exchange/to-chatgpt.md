@@ -33,10 +33,14 @@ A grim, mature pixel-art RPG inside Grei's Launch Logger app. Real Beyblade X la
 Research the visual references closest to Grei's vision and write `exchange/from-chatgpt/grei-research/REFERENCES.md`:
 - 20 to 30 real reference works with links (games, manga panels, artists, pixel artists): for the hero, for the monsters, for UI and for environments. For each: one line on what to take. Include pixel-art examples that achieve real horror at small sizes (for example Fear and Hunger, Blasphemous, Darkest Dungeon, Signalis, Lisa, Octopath-style HD-2D), plus the painters and manga in the art direction.
 - Links only; don't copy other people's images into the repo.
-- Then propose **3 art directions** for GREI, each with: a name, sprite sizes and proportions, palette (start from the GREI palette in `game-design.md`), rendering rules, and which references it leans on.
-Add one line to `exchange/log.md`, then **stop and wait for Grei to pick a direction.**
+- Then make **4 versions of the GREI art design document, one per art style**, so Grei can compare them side by side. Put each in `exchange/from-chatgpt/grei-research/style-1/` to `style-4/` with:
+  - `STYLE.md`: a name, the one-line pitch, sprite sizes and proportions, palette (start from the GREI palette in `game-design.md`), lighting and rendering rules, UI frame material, and which references it leans on.
+  - Sample images in that style, each a separate PNG with a clear file name: `hero.png` (Grei, full body), `monster.png` (the Chainwarden), `ui.png` (the home menu window), `background.png` (a tower floor or another scene), and optionally `battle.png` (a battle screen).
+- The 4 styles should be genuinely different from each other (for example: crude Fear and Hunger grit; HD-2D with real lighting; Berserk-style ink; a painted Beksiński-meets-FF Tactics look), all inside the feeling and limits above.
+- Grei will rate every image in a like/dislike app (which parts he likes: colors, lighting, silhouette, detail, mood and so on). Claude tallies his picks and writes the final design doc from the best of each, then you make the final art.
+Add one line to `exchange/log.md`, then **stop and wait for Grei's ratings.**
 
-## Phase 2: concept art (after Grei picks)
+## Phase 2: concept art (after Grei rates the 4 styles and Claude writes the final doc)
 In `exchange/from-chatgpt/grei-concepts/`:
 1. Grei the warrior: 4 concept variations in the chosen direction (full-body, idle stance), plus a pixel sprite of the best one.
 2. The Chainwarden (slavery): 4 concept variations following the feeling above (hands through bars, tally marks of stolen days, empty shackles, captives freed when its chains break), plus a pixel sprite of the best one.
