@@ -29,7 +29,9 @@ A grim, mature pixel-art RPG inside Grei's Launch Logger app. Real Beyblade X la
 - No sexual imagery. Nothing a living religion worships becomes a monster.
 - No text or logos inside the art.
 
-## Phase 1: research and reference board (no drawing yet)
+## Phase 1: research, then 4 style versions
+
+Grei has no time to gather references himself. He has already named his sources (all in `art-direction.md`). Find the right aspects in them yourself, make your best guess, and show him variations; he will react to those.
 Research the visual references closest to Grei's vision and write `exchange/from-chatgpt/grei-research/REFERENCES.md`:
 - 20 to 30 real reference works with links (games, manga panels, artists, pixel artists): for the hero, for the monsters, for UI and for environments. For each: one line on what to take. Include pixel-art examples that achieve real horror at small sizes (for example Fear and Hunger, Blasphemous, Darkest Dungeon, Signalis, Lisa, Octopath-style HD-2D), plus the painters and manga in the art direction.
 - Links only; don't copy other people's images into the repo.
