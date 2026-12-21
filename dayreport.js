@@ -61,10 +61,10 @@
   /* ---------- pictures ---------- */
   const path = p => p.map((a, i) => (i ? 'L' : 'M') + a[0].toFixed(1) + ' ' + a[1].toFixed(1)).join(''), tick = v => v >= 1e4 ? v / 1e3 + 'K' : fmt(v);
   function axis(lo, hi, W, H, y) { const st = [250, 500, 1000, 2000].find(x => (hi - lo) / x <= 4.01) || 4000; let g = ''; for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) g += `<line class="g" x1="46" x2="${W - 8}" y1="${y(v)}" y2="${y(v)}"/><text x="38" y="${y(v) + 4}" text-anchor="end">${tick(v)}</text>`; return g; }
-  // the day in order: each launch is a dot, the line is the average of the last 10, and it breaks between sets
+  // the day in order: each launch is a dot, the line is the average of the last 20, and it breaks between sets
   function flow(r, W) {
     const H = 220, n = r.v.length, gap = 10, w = W - 62, tot = n + gap * (r.S.length - 1), lo = Math.floor(Math.min(...r.v) / 1000) * 1000, hi = Math.max(Math.ceil(Math.max(...r.v) / 1000) * 1000, Math.max(...r.v) > 8500 ? 1e4 + 500 : 0), y = v => H - 26 - (H - 40) * (v - lo) / (hi - lo); let i = 0, dots = '', lines = '', lab = '', last = -99;
-    r.S.forEach((x, k) => { const x0 = 50 + w * i / tot, pts = x.v.map((v, j) => { const X = 50 + w * (i + j) / tot; dots += `M${X.toFixed(1)} ${y(v).toFixed(1)}h0`; return j >= 4 ? [X, y(avg(x.v.slice(Math.max(0, j - 9), j + 1)))] : null; }).filter(Boolean); if (pts.length > 1) lines += path(pts); if (x0 - last > 62 && x0 < W - 50) { lab += `<text x="${x0}" y="${H - 6}">${clock(x.a)}</text>`; last = x0; } i += x.v.length + gap; });
+    r.S.forEach((x, k) => { const x0 = 50 + w * i / tot, pts = x.v.map((v, j) => { const X = 50 + w * (i + j) / tot; dots += `M${X.toFixed(1)} ${y(v).toFixed(1)}h0`; return j >= 9 ? [X, y(avg(x.v.slice(Math.max(0, j - 19), j + 1)))] : null; }).filter(Boolean); if (pts.length > 1) lines += path(pts); if (x0 - last > 62 && x0 < W - 50) { lab += `<text x="${x0}" y="${H - 6}">${clock(x.a)}</text>`; last = x0; } i += x.v.length + gap; });
     const ten = hi >= 1e4 && lo < 1e4 ? `<line x1="46" x2="${W - 8}" y1="${y(1e4)}" y2="${y(1e4)}" stroke="#ffb547" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${W - 10}" y="${y(1e4) - 5}" text-anchor="end" style="fill:#ffb547">10K</text>` : '';
     return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Every launch of the day in order">${axis(lo, hi, W, H, y)}${ten}<path class="dots" style="stroke-width:${n > 300 ? 3 : 5}" d="${dots}"/><path class="avg" d="${lines}"/>${lab}</svg>`;
   }
@@ -129,7 +129,7 @@
     el.innerHTML = `${tabs}${nav}${tag}
       <div class="panel schero"><small>Typical launch</small><b>${fmt(r.med)}</b><div><span><b>${fmt(r.peak)}</b>best</span><span><b>${fmt(r.n)}</b>launches</span><span><b>${r.S.length}</b>set${r.S.length > 1 ? 's' : ''}</span></div>${p ? `<p>${Math.abs(r.med - p.med) < 40 ? 'About the same as' : `${fmt(Math.abs(r.med - p.med))} ${r.med > p.med ? 'higher ▲' : 'lower ▼'} than`} ${short(p.k)}</p>` : ''}</div>
       ${list('What went well', V.good, 'up')}${list('What held you back', V.bad, 'dn')}${list('Work on next', V.next, 'nx')}
-      <div class="panel"><h2>How the day went</h2>${flow(r, W)}<p class="scnote"><span class="k d"></span>Each launch <span class="k l"></span>Average of the last 10. Gaps are breaks of 15 minutes or more.</p>
+      <div class="panel"><h2>How the day went</h2>${flow(r, W)}<p class="scnote"><span class="k d"></span>Each launch <span class="k l"></span>Average of the last 20. Gaps are breaks of 15 minutes or more.</p>
         <div class="dys"><div class="h"><span>Set</span><span>Launches</span><span>Average</span><span>High</span></div>${r.S.map(x => `<div${x === r.top ? ' class="on"' : ''}><span>${clock(x.a)}${x === r.top ? ' ★' : ''}</span><span>${x.v.length}</span><span>${fmt(avg(x.v))}</span><b>${fmt(Math.max(...x.v))}</b></div>`).join('')}</div></div>
       ${road(r)}
       ${pairs ? `<div class="panel"><h2>What made the difference</h2>${pairs}<p class="scnote">Average RPM for the top and bottom third of your pulls in the ${r.one} set. These go together in your data, but that doesn’t prove one causes the other.</p></div>` : ''}
