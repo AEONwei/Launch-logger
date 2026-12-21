@@ -1,23 +1,52 @@
-# Request: GREI test sprite (small test, one file)
+# Request: GREI art, from research to concept art
 
-Hi ChatGPT. This is a deliberately tiny test so Grei can check that our hand-off is clean before the big GREI art batch.
+Hi ChatGPT. This replaces the small test-sprite request. Grei looked at Claude's solo mockups tonight: he likes the **menu windows, the battle screen layout and the backgrounds**, but the **hero and monster art is nowhere near his vision**. You lead the art. This file tells you everything we worked out tonight, then asks for the work in three phases. **Stop after each phase and wait for Grei.**
 
-## What to make
-ONE pixel-art sprite of **Grei, the warrior**, standing idle, facing right.
+## Read these first (all in `exchange/grei/`)
+1. `art-direction.md`: the full GREI art direction: vision, tone, every influence Grei picked, a taste map, what makes them work, deep dives on how the creators made them (with sources), mythology, palette, monster design rules and limits.
+2. `game-design.md`: the game: flow, characters, the first six monsters, pixel style, screens, asset list.
+3. `claude-solo-mockups/`: Claude's coded mockups. Files marked REJECTED show what to avoid; LIKED show what to keep.
 
-- Style: chibi, about 3 heads tall (Final Fantasy Tactics / MapleStory readability), but grim and serious, not cute.
-- Canvas: **32x48 px**, transparent background, feet on the bottom row minus 2 (row 45).
-- Hand-placed pixels, no anti-aliasing, 1px dark outline (#0B0A0C), 3 shades per material.
-- Look: short dark hair, dark hoodie with an **orange stripe down one arm** (#E07828), dark track pants, light sneakers, hand wraps. In his front hand, a small spinning disc of cold silver-blue light (#5F9CC8 / #BFE6FF).
-- Use ONLY these colors: #0B0A0C #17141A #231E24 #2F2830 #3E3A3C #575150 #746C66 #948A80 #B9AD9A #D8CDB6 #EFE6D2 #3A2A20 #5A3A26 #7D4E2E #A0663A #3C1214 #651A1C #9A2622 #C83A2C #4A5226 #7A8A34 #E07828 #FFB050 #2A4A66 #5F9CC8 #BFE6FF #9A6A48 #C8946A
-- No text, no logos, no copyrighted characters.
+## What GREI is, in short
+A grim, mature pixel-art RPG inside Grei's Launch Logger app. Real Beyblade X launches (RPM from his Bey Battle Pass) power a lone breaker-warrior who climbs a tower floor by floor. Each floor is a monster that embodies one real evil: slavery, addiction, hidden cruelty, plague, greed, war. Losing twice locks battle mode for an hour. Fear and Hunger is the anchor; Berserk, Silent Hill, Dead Space, Junji Ito, Giger, Beksiński, Blame!, Claymore, Parasyte, Demon Slayer, FF Tactics and FF7 to 8 all feed in.
 
-Reference (Claude's rough version, improve on it, don't trace): `exchange/refs/grei-test/claude_hero_A_32x48.png` and the 8x preview next to it.
+## The feeling Grei wants (most important)
+- The monsters must hit in the gut: **disturbing, visceral, upsetting**, so the player feels **angry and ready to stand up and change something**. Disturbing with purpose, never gore for shock.
+- Every monster shows three things: **a victim you can see**, **proof of what was taken**, and **a way to fight back that frees someone**.
+- Monsters are evils made flesh (Silent Hill 2), carry echoes of real evil without portraits, and the ordinary made wrong is scarier than blood (Junji Ito, Parasyte: an ordinary face that splits open).
+- The hero is the one light: a self-portrait of Grei as a breaker-warrior, cold silver-blue light, a spinning blade of light launched from his hand. Serious, never cute.
 
-## What to deliver
-Put these in `exchange/from-chatgpt/grei-test/`:
-1. `grei_idle_32x48.png` (exact size, transparent)
-2. `grei_idle_8x.png` (the same, scaled 8x with nearest neighbour, 256x384)
-3. `NOTES.txt`: 2 to 3 lines on your choices
+## Why Claude's hero and monster failed (avoid these)
+- Blobby, round, toy-like shapes; the Chainwarden reads as a cartoon tomato, not a horror.
+- Stiff, symmetrical poses with no weight or menace.
+- Flat procedural shading; no anatomy, no texture, no sense of smell, rot or wetness.
+- Too similar across the four styles.
 
-Then add one line to `exchange/log.md`. Work only on the `chatgpt` branch. That's it, nothing else this round.
+## Limits (non-negotiable)
+- Real people only if long dead with well-documented crimes, as echoes only: no faces, no photos. No living people.
+- Never draw existing characters from films, anime or games; take the feeling and craft only.
+- Harm to children shown only through symbols (chains, cages, shadows, a protector), never the act.
+- No sexual imagery. Nothing a living religion worships becomes a monster.
+- No text or logos inside the art.
+
+## Phase 1: research and reference board (no drawing yet)
+Research the visual references closest to Grei's vision and write `exchange/from-chatgpt/grei-research/REFERENCES.md`:
+- 20 to 30 real reference works with links (games, manga panels, artists, pixel artists): for the hero, for the monsters, for UI and for environments. For each: one line on what to take. Include pixel-art examples that achieve real horror at small sizes (for example Fear and Hunger, Blasphemous, Darkest Dungeon, Signalis, Lisa, Octopath-style HD-2D), plus the painters and manga in the art direction.
+- Links only; don't copy other people's images into the repo.
+- Then propose **3 art directions** for GREI, each with: a name, sprite sizes and proportions, palette (start from the GREI palette in `game-design.md`), rendering rules, and which references it leans on.
+Add one line to `exchange/log.md`, then **stop and wait for Grei to pick a direction.**
+
+## Phase 2: concept art (after Grei picks)
+In `exchange/from-chatgpt/grei-concepts/`:
+1. Grei the warrior: 4 concept variations in the chosen direction (full-body, idle stance), plus a pixel sprite of the best one.
+2. The Chainwarden (slavery): 4 concept variations following the feeling above (hands through bars, tally marks of stolen days, empty shackles, captives freed when its chains break), plus a pixel sprite of the best one.
+3. A `NOTES.txt` per item explaining choices.
+Stop and wait for Grei's picks.
+
+## Phase 3: first asset batch (after approval)
+The priority 1 to 2 rows of the asset list in `game-design.md` (hero sheet, Chainwarden sheet, menu 9-slice, title screen, tower-floor background, UI kit), in the agreed style and sizes, with a README and a contact sheet.
+
+## How to work
+- Work only on the `chatgpt` branch, only inside `exchange/`. Never touch `main`.
+- One line in `exchange/log.md` per hand-off.
+- If anything is unclear, write your question at the top of your deliverable instead of guessing.
