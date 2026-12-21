@@ -49,6 +49,9 @@ In `exchange/from-chatgpt/grei-concepts/`:
 3. A `NOTES.txt` per item explaining choices.
 Stop and wait for Grei's picks.
 
+## New in the game design (for later phases)
+Grei added rescued allies: some monsters hold or haunt a woman; beating the monster frees her, trust is built in bond scenes (Persona-like), and she can join the party with a Tactics-style class (Mender, Warder, Seer, Hexbreaker, Drummer). All allies are clearly adults, people with their own stories (not prizes), non-sexual. Full section in the design doc; ally designs come after the Phase 2 hero and Chainwarden.
+
 ## Phase 3: first asset batch (after approval)
 The priority 1 to 2 rows of the asset list in `game-design.md` (hero sheet, Chainwarden sheet, menu 9-slice, title screen, tower-floor background, UI kit), in the agreed style and sizes, with a README and a contact sheet.
 
