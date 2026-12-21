@@ -84,6 +84,7 @@ To roll back, restore the files from one of these commits in a new commit. Don't
 | v124 | `639062d` |
 | v125 | `75e5ba4` |
 | v126 | `c529dbe` |
+| v127 | `2c0bc07` |
 | v113 | `88802ac` |
 | v112 | `f647ed8` |
 | v111 | `dea7f1f` |
