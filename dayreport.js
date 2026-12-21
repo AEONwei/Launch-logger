@@ -84,6 +84,9 @@
       <p class="scnote">Tries count every pull in order, slips included. A 10K only counts when its speed curve backs it up. ★ marks your strongest 10.</p></div>`;
   }
   // today's launches as one chart, for the RPM trainer and anywhere else that wants it
+  function todayChart(W) {
+    const h = todayPanel(W); return h.replace('<div class="panel dyc"><h2>Today’s launches</h2>', '<div class="dyc rptoday"><h3 class="aimh">Today’s launches</h3>');
+  }
   function todayPanel(W) {
     const t = new Date(), k = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
     const r = study(k, all().sort((a, b) => a.t - b.t)); if (r.few) return `<div class="panel"><h2>Today’s launches</h2><p class="scnote" style="margin:0">Your chart of every launch starts after 5 launches today.</p></div>`;
@@ -155,5 +158,5 @@
     else { day = keys[keys.indexOf(day) + +k] || day; render(); scrollTo(0, 0); } });
   box.addEventListener('change', e => { if (e.target.id === 'dySel') { day = e.target.value; render(); scrollTo(0, 0); } });
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 150); });
-  window.LLDay = { render, todayPanel, study: k => study(k, all().sort((a, b) => a.t - b.t)), text: () => txt, open(k) { day = k || null; LL().go('day'); } }; render();
+  window.LLDay = { render, todayPanel, todayChart, study: k => study(k, all().sort((a, b) => a.t - b.t)), text: () => txt, open(k) { day = k || null; LL().go('day'); } }; render();
 })();
