@@ -158,6 +158,7 @@ Newest first. Format: date, who, version or branch, what changed, what's left.
 - 2026-12-19, Claude, v119: Home mode colors (`.hb-main.hb-<mode>` gradients; small tiles by `data-go`). Back button `#navBack`, made in `go()`, which keeps `navStack`; `goBack()` pops it (falls back to home). Test `t119`.
 - 2026-12-20, Claude, v120: Solo battle Restart round (`.sorr`, reuses `data-so="redo"`) shows under the quick bar while a round has a launch; it clears the slots and says who goes first. Test in `t117`.
 - 2026-12-20, Claude, v121: Won button `.socw` (`data-so="win"`) in each launch box under the RPM; `.rdy` fills it once both launches are in. Quick sessions hide Focus and parts in the boxes.
+- 2026-12-23, Claude, v129: `flow()` draws dots in three paths (under 9K, 9K+, 10K+), bigger for fewer launches; avg line fainter; tap/drag readout via `FL[id]` + `flPick` (document pointerdown/pointermove on `svg[data-fl]`) shows launch #, RPM and time. Test `t129`.
 - 2026-12-21, Claude, v128: `LLDay.todayChart(W)` is the compact form of `todayPanel`; `rpm.js` `onePanel` puts it in `#rpTop` after `sum()` and before the `.rpv` verdict (Biggest opening). The separate panel from v127 is gone.
 - 2026-12-21, Claude, v127: `LLDay.todayPanel(W)` (dayreport.js) builds a Today's launches panel (stats row + `flow()` chart); `rpm.js` render inserts it after the main panel; `data-rp=dayrep` opens the full report. Test `t127`.
 - 2026-12-21, Claude, v126: daily report order is now hero, How the day went, Road to 10K, then the three advice lists.
