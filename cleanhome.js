@@ -6,7 +6,7 @@
     { id: 'launch', t: 'Practice my launches', s: 'Power, consistency and feel', c: '#5fd3ff', items: [
       ['zen', 'Zen mode', 'One number. Just launch'], ['practice', 'Practice', 'Connect and launch with full stats'],
       ['rpm', 'RPM trainer', 'Break down one launch and fix it'], ['aim', 'Aim trainer', 'Hit a target RPM'],
-      ['trace', 'Launch tracer', 'See the shape of each pull']] },
+      ['trace', 'Launch tracer', 'See the shape of each pull'], ['pws', 'PWS3D', 'Connect your Battle Bypass and map its controls']] },
     { id: 'battle', t: 'Battle and test combos', s: 'Find what wins', c: '#ff8a5c', items: [
       ['solo', 'Solo battle', 'Launch both Beyblades and log who wins'], ['battle', 'Battle', 'Your launch power is your damage'],
       ['online', 'Online', 'Battle a friend on another phone'], ['lab', 'Lab', 'Test ideas side by side']] },
